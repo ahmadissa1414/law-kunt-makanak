@@ -2,7 +2,7 @@
 import { NARRATORS } from './data.js';
 import { avatar } from './avatar.js';
 import { gx, ar, pick } from './text.js';
-import { today, taskById, GEMS, BONUS, TIER_NAME, streakDay, doubled, msToReset, taskCount } from './tasks.js';
+import { today, taskById, GEMS, BONUS, TIER_NAME, streakDay, doubled, msToReset } from './tasks.js';
 
 const QUIPS = [
   ['maqult', 'المهام هذي بتعلمك شي… بس ما بقول لك وش هو. ما قلت لك؟'],
@@ -64,6 +64,5 @@ export function tasksScreen(gender, curAge) {
     </div>
     <div class="card bonus ${s.bonus ? 'done' : ''}">${s.bonus ? '🎉 [خلصت|خلصتي] الثلاث و[أخذت|أخذتي]' : '🎁 [خلّص|خلّصي] الثلاث و[تاخذ|تاخذين]'} ${ar(BONUS * (x2 ? 2 : 1))} 💎 زيادة</div>
     <div class="quote"><div class="frame sm">${avatar(nar.look, 54)}</div><div><b>${nar.name}</b><p>«${q}»</p></div></div>
-    <p class="hint">في اللعبة ${ar(taskCount())} مهمة. كل يوم تطلع لك ٣ جديدة، وما ترجع لك مهمة طلعت قبل.</p>
   </main>`, g);
 }
