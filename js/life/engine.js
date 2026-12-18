@@ -120,6 +120,9 @@ export function startLife(profile, past) {
 
 // ---------- أدوات ----------
 
+export const hist = (L) => (L.h ||= { debtYears: 0, joblessYears: 0, retiredYears: 0, stressYears: 0, calmYears: 0, happyYears: 0, healthyYears: 0, maxJob: 0, jobs: 0, married: false, maxKids: 0, maxDebt: 0 });
+export const acts = (L, id) => L.acts?.[id] || 0;
+
 export const tpFor = (L) => (isKid(L) ? 3 : 5);
 
 export function fx(L, o = {}) {
@@ -315,6 +318,20 @@ export function newYear(L, pickEvents) {
   const sp = spouse(L);
   for (const k of kids(L)) if (k.age === 18) later(L, px(`${k.name} {صار عمره|صار عمرها} ١٨! الحين {يسوق ويطلب|تسوق وتطلب} فلوس بنزين.`, k.gender));
 
+  // سجل الحياة: يستخدم في النهايات
+  const h = hist(L);
+  if (debtTotal(L) > 0) h.debtYears++;
+  if (w.kind === 'jobless') h.joblessYears++;
+  if (w.kind === 'retired') h.retiredYears++;
+  if (L.st.stress >= 65) h.stressYears++;
+  if (L.st.stress <= 30) h.calmYears++;
+  if (L.st.happy >= 70) h.happyYears++;
+  if (L.st.health >= 75) h.healthyYears++;
+  if (w.kind === 'job') h.maxJob = Math.max(h.maxJob, w.years);
+  if (sp) h.married = true;
+  h.maxKids = Math.max(h.maxKids, kids(L).length);
+  h.maxDebt = Math.max(h.maxDebt, debtTotal(L));
+
   // الثروة عند الخمسين، والقمة
   if (L.age === 50) L.wealth50 = netWorth(L);
   L.peak = Math.max(L.peak, netWorth(L));
@@ -417,6 +434,7 @@ export function doAction(L, id, arg) {
   const has = (k) => L.p.traits.includes(k);
   const t = (s) => T(L, s);
   L.tp--;
+  (L.acts ||= {})[id] = (L.acts[id] || 0) + 1;
   switch (id) {
     case 'study': fx(L, { perf: 10, stress: 4, happy: -2 }); return t(pick(['[قفلت|قفلتي] الجوال و[ذاكرت|ذاكرتي]، والدرجات بدت تحس فيك.', '[سهرت|سهرتي] على المذاكرة، و[المعلم لاحظ|المعلمة لاحظت].', '[ذاكرت|ذاكرتي] مع [صديقك|صديقتك] وطلعتوا أذكى من المنهج.', '[سويت|سويتي] جدول مذاكرة ملون، و[مشيت|مشيتي] عليه ثلاث أيام كاملة… إنجاز!', '[شرحت|شرحتي] الدرس لزملائك، و[اكتشفت|اكتشفتي] إن أحسن طريقة [تفهم|تفهمين] فيها: إنك [تشرح|تشرحين].']));
     case 'work': fx(L, { perf: 10, stress: 6 }); return t(pick(['[جيت|جيتي] بدري و[رحت|رحتي] متأخر، ومديرك بدا يحفظ اسمك.', '[خلصت|خلصتي] مشروع كان معلق من سنة، والفريق صفق لك.', '[اشتغلت|اشتغلتي] زيادة، بس ظهرك بدا يشتكي.', '[رتبت|رتبتي] ملفات القسم كلها، والحين الكل يسألك وين الأشياء.', '[رديت|رديتي] على ١٢٠ إيميل في يوم واحد، والإيميل رقم ١٢١ كان «شكراً».']));
@@ -498,6 +516,7 @@ export function hunt(L) {
   if (w.kind === 'job' && sal <= old) { fx(L, { stress: 2 }); return t(`[لقيت|لقيتي] عرض بـ${SAR(sal)}، بس راتبك الحالي أحسن. [بقيت|بقيتي] مكانك.`); }
   const title = w.edu === 'degree' ? (L.p.gender === 'f' ? pick(['أخصائية', 'محللة', 'منسقة مشاريع']) : pick(['أخصائي', 'محلل', 'منسق مشاريع'])) : (L.p.gender === 'f' ? pick(['موظفة مبيعات', 'موظفة خدمة عملاء']) : pick(['موظف مبيعات', 'موظف خدمة عملاء']));
   Object.assign(w, { kind: 'job', title, salary: sal, years: 0 });
+  hist(L).jobs++;
   fx(L, { happy: 10, stress: -8, rep: 3 });
   note(L, t(`[توظفت|توظفتي] ${title}`), 4);
   return t(`🎉 [توظفت|توظفتي]! ${title} براتب ${SAR(sal)} بالشهر.`);

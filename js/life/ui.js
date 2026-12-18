@@ -21,6 +21,8 @@ const ADVICE = ['لا [تستعجل|تستعجلين] في القرارات ال
 export const loadLife = () => { try { return JSON.parse(localStorage.getItem(LIFE_KEY)); } catch { return null; } };
 export const album = () => { try { return JSON.parse(localStorage.getItem(ALBUM_KEY)) || {}; } catch { return {}; } };
 export const gems = () => +(localStorage.getItem(GEMS_KEY) || 0);
+const ARCH_KEY = 'lkm.archive.v1';
+export const archive = () => { try { return JSON.parse(localStorage.getItem(ARCH_KEY)) || []; } catch { return []; } };
 
 const TIPS = {
   wasfa: ['نوم ٧ ساعات أحسن من أي فيتامين.', 'امش[|ي] نص ساعة كل يوم، والباقي علي.', 'قلل[|ي] السكر والملح، وكثر[|ي] الموية.', 'الفحص الدوري مرة بالسنة يكشف المشكلة وهي صغيرة.',
@@ -315,14 +317,17 @@ export function createLifeUI({ app, goHome, onNewLife }) {
   }
 
   function end() {
-    const e = endingOf(L);
     const alb = album();
+    const arch = archive();
+    const e = endingOf(L, alb, arch[arch.length - 1]?.ending);
     const isNew = !alb[e.key];
     alb[e.key] = (alb[e.key] || 0) + 1;
     localStorage.setItem(ALBUM_KEY, JSON.stringify(alb));
     const g = gemsFor(L, isNew);
     localStorage.setItem(GEMS_KEY, String(gems() + g));
     L.ending = { key: e.key, isNew, gems: g, sum: lifeSummary(L) };
+    arch.push({ name: L.p.name, gender: L.p.gender, look: L.p.look, born: genBorn(L), age: L.age, ending: e.key, city: L.city.name, parent: L.parent || null, gen: L.gen || 1, net: netWorth(L), kids: kids(L).length, at: Date.now() });
+    localStorage.setItem(ARCH_KEY, JSON.stringify(arch.slice(-200)));
     V = { view: 'end' };
     save();
     render();
@@ -354,6 +359,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const pp = nl.people.find((x) => x.role === pRole);
     if (pp) { pp.alive = false; pp.name = parent.name; }
     nl.gen = (L.gen || 1) + 1;
+    nl.parent = { name: L.p.name, gender: L.p.gender };
     open(nl);
   }
 

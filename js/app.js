@@ -6,6 +6,7 @@ import { writePast, pastLimits } from './past.js';
 import { gx, ar, SAR, pick, esc, gname } from './text.js';
 import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { GEN_TAG, genOf } from './life/roasts.js';
+import { albumScreen } from './album.js';
 import { ENDINGS } from './life/endings.js';
 
 const KEY = 'lkm.v1';
@@ -79,10 +80,12 @@ function home() {
       <div><b>${esc(sv.name)}</b><small>${ar(sv.age)} سنة، ${esc(sv.city)}</small></div>
       <button class="btn pill blue" data-act="open-saved">ابدأ</button>
     </div>` : ''}
-    <div class="soon">
-      <span>📖 النهايات ${ar(found)} من ${ar(ENDINGS.length)}</span><span>💎 ${ar(gems())}</span>
-      <small>الألبوم والمهام والمتجر قريباً</small>
-    </div>
+    <nav class="bar-bottom">
+      <button data-act="album"><i>📖</i><b>الألبوم</b><small>${ar(found)}/${ar(ENDINGS.length)}</small></button>
+      <button class="soon-b" disabled><i>🎯</i><b>المهام</b><small>قريباً</small></button>
+      <button class="soon-b" disabled><i>🛍️</i><b>المتجر</b><small>قريباً</small></button>
+      <div class="gems"><i>💎</i><b>${ar(gems())}</b></div>
+    </nav>
   </section>`;
 }
 
@@ -290,7 +293,7 @@ function shell(body) {
 
 function render() {
   const views = { name: nameStep, age: ageStep, look: lookStep, traits: traitsStep, analysis: analysisStep, place: placeStep, past: pastStep, ready: readyStep };
-  app.innerHTML = S.screen === 'home' ? home() : t(shell(views[S.screen]()));
+  app.innerHTML = S.screen === 'home' ? home() : S.screen === 'album' ? albumScreen(S) : t(shell(views[S.screen]()));
   const nm = document.getElementById('name');
   if (nm) nm.addEventListener('input', () => {
     S.p.name = nm.value;
@@ -351,6 +354,9 @@ const actions = {
   new() { S = fresh(); go('name'); },
   'open-saved'() { S = fresh(); S.fromSaved = true; go('ready'); },
   home() { go('home'); },
+  album() { S.atab = 'end'; S.asel = null; go('album'); },
+  atab(el) { S.atab = el.dataset.v; S.asel = null; render(); },
+  acard(el) { S.asel = S.asel === el.dataset.v ? null : el.dataset.v; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   restart() { S = fresh(); go('name'); },
   'start-life'() { lifeUI.begin(saved.profile, saved.past); window.scrollTo(0, 0); },
   'continue-life'() { lifeUI.open(loadLife()); window.scrollTo(0, 0); },
