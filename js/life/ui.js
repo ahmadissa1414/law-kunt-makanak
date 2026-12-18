@@ -4,12 +4,14 @@ import { avatar } from '../avatar.js';
 import { gx, px, ar, SAR, pick, esc, gname, chance, rint, roundTo } from '../text.js';
 import {
   T, tpFor, newYear, finishYear, actionsFor, doAction, startLife, repPhrase, mood, MOOD_WORD, jobLine, roleName, alive,
-  person, relTo, fx, debtTotal, invTotal, netWorth, TRIPS, INV_NAMES, heirOf, kids,
+  person, relTo, fx, debtTotal, invTotal, netWorth, TRIPS, INV_NAMES, heirOf, kids, advance,
 } from './engine.js';
+import { DREAMS, dreamOf, dreamProg, dreamJabs } from './dreams.js';
+import { finaleView, FINAL_GEN, FINAL_GEMS } from './finale.js';
 import { pickEvents, getEvent } from './events.js';
 import { endingOf, lifeSummary, gemsFor, ENDINGS } from './endings.js';
 import { writePast } from '../past.js';
-import { roastFor, JABS, EVENT_JABS, REACT, genBorn } from './roasts.js';
+import { roastFor, JABS, ANYJAB, EVENT_JABS, REACT, genBorn } from './roasts.js';
 import { track } from '../tasks.js';
 import { TRAITS, HABITS } from '../data.js';
 
@@ -118,6 +120,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
         ${debt ? `<div class="line warn">🧾 ديون: ${SAR(debt)}</div>` : ''}
         ${inv ? `<div class="line">📈 استثمارات: ${SAR(inv)}</div>` : ''}
         <div class="line mood">المزاج: ${t(MOOD_WORD[m])}</div>
+        ${dreamOf(L) ? `<div class="dreambar"><span>${dreamOf(L).icon} حلمك</span><div class="bar"><i style="width:${Math.round(dreamProg(L) * 100)}%"></i></div><b>${ar(Math.round(dreamProg(L) * 100))}٪</b></div>` : ''}
       </div>
     </div>`;
   }
@@ -131,7 +134,8 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       <div class="acts">${acts.map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}</div>
       ${V.toast ? `<div class="toast2">${t(V.toast)}</div>` : ''}
       ${V.toast && V.jab ? nq(V.jab[0], V.jab[1], 'jab') : ''}
-      <div class="footer"><button class="btn big green" data-l="year">سنة جديدة +١</button></div>`;
+      <div class="footer two"><button class="btn big green" data-l="year">${{ 1: 'سنة جديدة +١', 2: 'كمّل +سنتين', 3: 'كمّل +٣ سنين' }[L.pace || 1]}</button><button class="btn ff" data-l="ff">⏩ ٥ سنين</button></div>
+      <p class="whisper">${t('«⏩» [يقدّم|يقدّمين] ٥ سنين، ويوقف إذا صار شي مهم.')}</p>`;
   }
 
   function eventView() {
@@ -206,7 +210,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
   function narrComment(s) {
     const aliveN = Object.entries(L.narr).filter(([, n]) => n.alive).map(([k]) => k);
     // الطقطقة على وضعك لها الأولوية
-    const roasts = roastFor(L).filter(([k]) => aliveN.includes(k));
+    const roasts = [...roastFor(L), ...dreamJabs(L)].filter(([k]) => aliveN.includes(k));
     if (!s.seed && roasts.length && chance(0.7)) { const [k, txt] = pick(roasts); return nq(k, txt); }
     let key;
     if (s.seed) key = 'maqult';
@@ -226,7 +230,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const money = L.age >= 16 ? `<div class="money-row"><div>📥 الدخل<b>${SAR(s.inc)}</b></div><div>📤 المصاريف<b>${SAR(s.exp)}</b></div></div>` : '';
     return `${top()}
       <div class="card sum">
-        <h3>ملخص سنة عمر ${ar(L.age)}</h3>
+        <h3>${s.years > 1 ? `ملخص ${s.years === 2 ? 'سنتين' : `${ar(s.years)} سنين`}، من عمر ${ar(L.age - s.years + 1)} لين ${ar(L.age)}` : `ملخص سنة عمر ${ar(L.age)}`}</h3>
         <ul>${lines.map((l) => `<li>${t(l)}</li>`).join('')}</ul>
         ${money}
       </div>
@@ -283,6 +287,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const e = ENDINGS.find((x) => x.key === L.ending.key);
     const s = L.ending.sum;
     const heir = heirOf(L);
+    const final = !heir || (L.gen || 1) >= FINAL_GEN;
     const look = { ...L.p.look, gender: L.p.gender, age: L.age, mood: 'neutral' };
     return `<div class="end">
       <div class="frame big">${avatar(look, 110)}</div>
@@ -290,6 +295,8 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       <div class="end-icon">${e.icon}</div>
       <h2>${t(e.name)}</h2>
       ${L.ending.isNew ? '<span class="badge">نهاية جديدة في الألبوم!</span>' : ''}
+      ${L.ending.dream ? `<div class="card dream-end ${L.ending.dream.ok ? 'ok' : ''}">${DREAMS.find((d) => d.key === L.ending.dream.key).icon} ${L.ending.dream.ok ? `[حققت|حققتي] حلمك «${DREAMS.find((d) => d.key === L.ending.dream.key).name}»! +٣٠ 💎` : `حلمك «${DREAMS.find((d) => d.key === L.ending.dream.key).name}» وصل ${ar(Math.round(L.ending.dream.p * 100))}٪… قريب، بس ما كمل.`}</div>` : ''}
+      <div class="fam-prog">📖 قصة العيلة: الجيل ${ar(L.gen || 1)} من ${ar(FINAL_GEN)}</div>
       <p>${t(e.desc)}</p>
       <div class="facts">
         <div class="fact"><i>💰</i><small>الثروة</small><b>${SAR(s.net)}</b></div>
@@ -298,8 +305,8 @@ export function createLifeUI({ app, goHome, onNewLife }) {
         ${s.worst ? `<div class="fact wide"><i>🤦</i><small>أسوأ قرار</small><b>${t(s.worst.text)} (عمر ${ar(s.worst.age)})</b></div>` : ''}
         <div class="fact money wide"><i>💎</i><small>جواهر انكسبت</small><b>${ar(L.ending.gems)}</b></div>
       </div>
-      ${heir ? `<button class="btn big green" data-l="heir">[كمّل|كمّلي] حياتك ${heir.gender === 'f' ? 'ببنتك' : 'بولدك'} ${esc(heir.name)} (${ar(heir.age)} سنة)</button>` : ''}
-      <button class="btn big ${heir ? '' : 'green'}" data-l="newlife">حياة جديدة</button>
+      ${final ? `<p class="hint">${heir ? 'هذا الجيل الثالث… قصة العيلة خلصت.' : 'ما فيه أحد يكمل بعدك… قصة العيلة خلصت هنا.'}</p><button class="btn big green" data-l="finale">🎬 الحلقة الأخيرة</button>` : `<button class="btn big green" data-l="heir">[كمّل|كمّلي] القصة ${heir.gender === 'f' ? 'ببنتك' : 'بولدك'} ${esc(heir.name)} (${ar(heir.age)} سنة)</button>
+      <button class="btn pill" data-l="finale">🎬 [اختم|اختمي] قصة العيلة هنا</button>`}
       <button class="btn pill" data-l="home">الرئيسية</button>
     </div>`;
   }
@@ -309,7 +316,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
   const sig = (type, d) => { pops.push(...track(type, L, d)); };
 
   function render() {
-    const views = { life: lifeView, event: eventView, reveal: revealView, summary: summaryView, person: personView, sheet: sheetView, end: endView };
+    const views = { life: lifeView, event: eventView, reveal: revealView, summary: summaryView, person: personView, sheet: sheetView, end: endView, finale: () => finaleView(L, archive()) };
     const pop = pops.length ? `<div class="task-pop">${pops.map((w) => `<div>🎯 ${w.bonus ? w.text : `[خلصت|خلصتي] مهمة: ${w.text}`} <b>+${ar(w.gems)} 💎</b></div>`).join('')}</div>` : '';
     pops = [];
     app.innerHTML = t(`<div class="life">${pop}${views[V.view]()}</div>`);
@@ -348,11 +355,13 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const isNew = !alb[e.key];
     alb[e.key] = (alb[e.key] || 0) + 1;
     localStorage.setItem(ALBUM_KEY, JSON.stringify(alb));
-    const g = gemsFor(L, isNew);
+    const dr = dreamOf(L);
+    const dreamOk = dr ? dreamProg(L) >= 1 : null;
+    const g = gemsFor(L, isNew) + (dreamOk ? 30 : 0);
     localStorage.setItem(GEMS_KEY, String(gems() + g));
-    L.ending = { key: e.key, isNew, gems: g, sum: lifeSummary(L) };
+    L.ending = { key: e.key, isNew, gems: g, sum: lifeSummary(L), dream: dr ? { key: dr.key, ok: dreamOk, p: dreamProg(L) } : null };
     sig('end', { key: e.key, isNew, secret: !!e.secret });
-    arch.push({ name: L.p.name, gender: L.p.gender, look: L.p.look, born: genBorn(L), age: L.age, ending: e.key, city: L.city.name, parent: L.parent || null, gen: L.gen || 1, net: netWorth(L), kids: kids(L).length, at: Date.now() });
+    arch.push({ name: L.p.name, gender: L.p.gender, look: L.p.look, born: genBorn(L), age: L.age, ending: e.key, city: L.city.name, parent: L.parent || null, gen: L.gen || 1, net: netWorth(L), kids: kids(L).length, fam: L.fam || L.lid, rep: L.st.rep, happy: L.st.happy, trips: L.trips, dream: L.ending.dream, at: Date.now() });
     localStorage.setItem(ARCH_KEY, JSON.stringify(arch.slice(-200)));
     V = { view: 'end' };
     save();
@@ -374,6 +383,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       name: h.name, gender: h.gender, age: Math.min(75, Math.max(6, h.age)), born: genBorn(L) + L.age - h.age, look: { ...h.look, gender: h.gender, age: h.age },
       traits: [...new Set(traits)].slice(0, 3), habit: pick(habits).key,
       background: net > 800000 ? 'rich' : net > 150000 ? 'mid' : 'poor', region: region.key, city: city.name,
+      pace: L.pace || 2, fam: L.fam || L.lid, dream: pick(DREAMS.filter((d) => d.key !== L.dream)).key,
     };
     while (profile.traits.length < 3) profile.traits.push(pool.find((k) => !profile.traits.includes(k)));
     const past = writePast(profile, city);
@@ -401,8 +411,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (a === 'home') { save(); return goHome(); }
     if (a === 'year') {
       L.yearSeed = false;
-      newYear(L, pickEvents);
-      sig('year');
+      advance(L, pickEvents, L.pace || 1, () => sig('year'));
       if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
       return nextInQueue();
     }
@@ -419,6 +428,12 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       render();
       return window.scrollTo(0, 0);
     }
+    if (a === 'ff') {
+      L.yearSeed = false;
+      advance(L, pickEvents, 5, () => sig('year'));
+      if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
+      return nextInQueue();
+    }
     if (a === 'next') return nextInQueue();
     if (a === 'sumdone') {
       if (L.dead) return end();
@@ -432,7 +447,8 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       if (id === 'travel' || id === 'invest') { V = { view: 'sheet', sheet: id }; return render(); }
       V.toast = doAction(L, id);
       sig('act', { id });
-      const jab = JABS[id] && chance(0.55) ? pick(JABS[id].filter(([k]) => L.narr[k]?.alive)) : null;
+      const jp = [...(JABS[id] || []), ...(chance(0.3) ? ANYJAB : [])].filter(([k]) => L.narr[k]?.alive);
+      const jab = jp.length && chance(0.28) ? pick(jp) : null;
       V.jab = jab || null;
       save();
       return render();
@@ -463,6 +479,13 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     }
     if (a === 'newlife') { localStorage.removeItem(LIFE_KEY); return onNewLife(); }
     if (a === 'heir') return heirLife();
+    if (a === 'finale') {
+      if (!L.finaleGems) { L.finaleGems = FINAL_GEMS; localStorage.setItem(GEMS_KEY, String(gems() + FINAL_GEMS)); localStorage.setItem('lkm.seasons.v1', String(+(localStorage.getItem('lkm.seasons.v1') || 0) + 1)); }
+      V = { view: 'finale' };
+      save();
+      render();
+      return window.scrollTo(0, 0);
+    }
   });
 
   return { open, begin, isOpen: () => !!document.querySelector('.life') };

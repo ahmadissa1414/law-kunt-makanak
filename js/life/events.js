@@ -734,7 +734,7 @@ export const SEEDS = {
 
 // ---------- اختيار مواقف السنة ----------
 
-export function pickEvents(L, due) {
+export function pickEvents(L, due, quiet = false) {
   const out = [];
   const st = stage(L);
   for (const s of due) {
@@ -752,8 +752,8 @@ export function pickEvents(L, due) {
     return !e.if || e.if(L);
   });
   for (const [id, e] of avail) if (e.force) { out.push({ id }); L.done[id] = L.age; }
-  let n = isKid(L) ? 1 : rint(1, 2);
-  n = Math.max(out.length ? 0 : 1, n - out.length);
+  let n = quiet ? 0 : isKid(L) ? 1 : rint(1, 2);
+  n = quiet ? 0 : Math.max(out.length ? 0 : 1, n - out.length);
   const pool = avail.filter(([, e]) => !e.force);
   for (let i = 0; i < n && pool.length; i++) {
     const total = pool.reduce((a, [, e]) => a + (e.w || 4), 0);

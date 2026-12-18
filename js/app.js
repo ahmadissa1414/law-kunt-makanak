@@ -10,6 +10,7 @@ import { albumScreen } from './album.js';
 import { tasksScreen } from './tasksui.js';
 import { today, swapTask } from './tasks.js';
 import { archive } from './life/ui.js';
+import { DREAMS } from './life/dreams.js';
 import { ENDINGS } from './life/endings.js';
 
 const KEY = 'lkm.v1';
@@ -84,7 +85,7 @@ function home() {
     ${life ? `
     <div class="card saved">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
-      <div><b>${esc(life.p.name)}</b><small>${life.ending ? (life.p.gender === 'f' ? 'انتهت حياتها' : 'انتهت حياته') : `${ar(life.age)} سنة، ${esc(life.city.name)}`}</small></div>
+      <div><b>${esc(life.p.name)}</b><small>${life.ending ? (life.p.gender === 'f' ? 'انتهت حياتها' : 'انتهت حياته') : `${ar(life.age)} سنة، ${esc(life.city.name)}`}، 📖 الجيل ${ar(life.gen || 1)} من ٣</small></div>
       <button class="btn pill blue" data-act="continue-life">${life.ending ? 'النهاية' : 'كمّل'}</button>
     </div>` : sv ? `
     <div class="card saved">
@@ -266,6 +267,8 @@ function editor() {
   return h + '</div>';
 }
 
+const PACES = [[3, '⚡ قصيرة', 'كل دور ٣ سنين'], [2, '⏱️ عادية', 'كل دور سنتين'], [1, '🐢 كاملة', 'سنة بسنة']];
+
 function readyStep() {
   const p = saved?.profile || S.p;
   const past = saved?.past || S.past;
@@ -282,6 +285,10 @@ function readyStep() {
       <div class="fact"><i>🏠</i><small>الأسرة</small><b>${BACKGROUNDS.find((b) => b.key === p.background).name}</b></div>
       <div class="fact money"><i>💰</i><small>الفلوس</small><b>${SAR(past.cash)}</b></div>
     </div>
+    <h3 class="sec">طول الحياة</h3>
+    <div class="pills wrap pace">${PACES.map(([v, n, d]) => `<button class="${(p.pace || 2) === v ? 'on' : ''}" data-act="pace" data-v="${v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    <h3 class="sec">وش حلمك في هالحياة؟</h3>
+    <div class="dreams">${DREAMS.map((d) => `<button class="dream ${p.dream === d.key ? 'on' : ''}" data-act="dream" data-v="${d.key}"><i>${d.icon}</i><b>${d.name}</b><small>${d.goal}</small></button>`).join('')}</div>
     <button class="btn big green" data-act="start-life">ابدأ الحياة</button>
     <button class="btn big" data-act="restart">[سوّ|سوّي] شخصية ثانية</button>
     <button class="btn pill" data-act="home">الرئيسية</button>
@@ -368,6 +375,8 @@ const actions = {
   home() { go('home'); },
   album() { S.atab = 'end'; S.asel = null; go('album'); },
   tasks() { go('tasks'); },
+  pace(el) { saved.profile.pace = +el.dataset.v; localStorage.setItem(KEY, JSON.stringify(saved)); keepScroll(() => {}); },
+  dream(el) { saved.profile.dream = saved.profile.dream === el.dataset.v ? null : el.dataset.v; localStorage.setItem(KEY, JSON.stringify(saved)); keepScroll(() => {}); },
   tswap(el) { swapTask(+el.dataset.i, who()[1]); render(); },
   atab(el) { S.atab = el.dataset.v; S.asel = null; render(); },
   acard(el) { S.asel = S.asel === el.dataset.v ? null : el.dataset.v; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
