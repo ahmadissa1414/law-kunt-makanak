@@ -1,5 +1,5 @@
 // يشغّل اللعبة بدون إنترنت. يجيب الأحدث من الشبكة أول، وإذا ما فيه شبكة يفتح المحفوظ.
-const CACHE = 'lkm-v2';
+const CACHE = 'lkm-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/app.js', 'js/data.js', 'js/avatar.js', 'js/text.js', 'js/analysis.js', 'js/past.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
