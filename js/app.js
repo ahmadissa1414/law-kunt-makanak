@@ -2,7 +2,7 @@
 import { STAGES, stageOf, TRAITS, HABITS, BACKGROUNDS, REGIONS, NARRATORS } from './data.js';
 import { avatar, defaultLook, SKINS, HAIRS, SCARVES, DRESSES, SCARF_NAMES, HEADS } from './avatar.js';
 import { analyse } from './analysis.js';
-import { writePast } from './past.js';
+import { writePast, pastLimits } from './past.js';
 import { gx, ar, SAR, pick, esc, gname } from './text.js';
 import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { ENDINGS } from './life/endings.js';
@@ -31,7 +31,7 @@ let saved = load();
 const lifeUI = createLifeUI({ app, goHome: () => go('home'), onNewLife: () => { S = fresh(); go('name'); } });
 
 function fresh() {
-  return { screen: 'home', p: { name: '', gender: '', age: 25, look: null, traits: [], habit: '', background: '', region: '', city: '' }, past: null, quote: null, analysing: false };
+  return { screen: 'home', p: { name: '', gender: '', age: 25, look: null, traits: [], habit: '', background: '', region: '', city: '' }, past: null, quote: null, analysing: false, opts: {} };
 }
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
@@ -70,12 +70,12 @@ function home() {
     ${life ? `
     <div class="card saved">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
-      <div><b>${esc(life.p.name)}</b><small>${life.ending ? 'انتهت حياته' : `${ar(life.age)} سنة · ${esc(life.city.name)}`}</small></div>
+      <div><b>${esc(life.p.name)}</b><small>${life.ending ? (life.p.gender === 'f' ? 'انتهت حياتها' : 'انتهت حياته') : `${ar(life.age)} سنة، ${esc(life.city.name)}`}</small></div>
       <button class="btn pill blue" data-act="continue-life">${life.ending ? 'النهاية' : 'كمّل'}</button>
     </div>` : sv ? `
     <div class="card saved">
       <div class="frame">${avatar(sv.look, 64)}</div>
-      <div><b>${esc(sv.name)}</b><small>${ar(sv.age)} سنة · ${esc(sv.city)}</small></div>
+      <div><b>${esc(sv.name)}</b><small>${ar(sv.age)} سنة، ${esc(sv.city)}</small></div>
       <button class="btn pill blue" data-act="open-saved">ابدأ</button>
     </div>` : ''}
     <div class="soon">
@@ -146,7 +146,7 @@ function traitsStep() {
   const { traits, habit, age, gender } = S.p;
   const habits = HABITS.filter((h) => !h.minAge || age >= h.minAge);
   return `
-  <h3 class="sec">اختر ٣ صفات <small>${ar(traits.length)} من ٣</small></h3>
+  <h3 class="sec">[اختر|اختاري] ٣ صفات <small>${ar(traits.length)} من ٣</small></h3>
   <div class="grid3">
     ${TRAITS.map((x) => `<button class="tchip ${traits.includes(x.key) ? 'on' : ''}" data-act="trait" data-v="${x.key}"><i>${x.icon}</i>${gname(x, gender)}</button>`).join('')}
   </div>
@@ -159,7 +159,7 @@ function traitsStep() {
 
 function analysisStep() {
   if (S.analysing) {
-    return `<div class="loading"><div class="stage">${avatar({ ...look(), mood: 'neutral' }, 120)}</div><p>جاري تحليل شخصيتك<span class="dots"></span></p><small>${pick(['نراجع سجلك في قروب العايلة…', 'نسأل خالتك أم العلوم…', 'نحسب كم مرة أجلت المنبه…'])}</small></div>`;
+    return `<div class="loading"><div class="stage">${avatar({ ...look(), mood: 'neutral' }, 120)}</div><p>جاري تحليل شخصيتك<span class="dots"></span></p><small>${pick(['نراجع سجلك في قروب العايلة…', 'نسأل خالتك أم العلوم…', 'نحسب كم مرة [أجلت|أجلتي] المنبه…'])}</small></div>`;
   }
   const A = analyse(S.p);
   const nar = NARRATORS[A.narrator.key];
@@ -174,7 +174,7 @@ function analysisStep() {
     <div class="predict"><b>توقعاتنا:</b> ${A.prediction}</div>
   </div>
   ${quote(nar, A.narrator.text)}
-  <div class="row2"><button class="btn pill" data-act="back">غيّر الصفات</button></div>
+  <div class="row2"><button class="btn pill" data-act="back">[غيّر|غيّري] الصفات</button></div>
   ${footer(true)}`;
 }
 
@@ -215,7 +215,32 @@ function pastStep() {
   </div>
   ${quote(NARRATORS[qk], t(qt))}
   <div class="row2"><button class="btn pill orange" data-act="reroll">🎲 اكتب لي ماضي ثاني</button></div>
+  ${editor()}
   ${footer(true, 'اعتمد هالماضي')}`;
+}
+
+// اللاعب يحدد ماضيه بنفسه: الإخوان، والزواج، والعيال، والشغل، والسكن
+function editor() {
+  const P = S.past;
+  const o = S.opts;
+  const lim = pastLimits(S.p.age);
+  const info = P.info || {};
+  const step = (k, label, v, max) => `<div class="step"><span>${label}</span><div class="stepper">
+      <button data-act="opt" data-k="${k}" data-d="-1" ${v <= 0 ? 'disabled' : ''}>−</button><b>${ar(v)}</b>
+      <button data-act="opt" data-k="${k}" data-d="1" ${v >= max ? 'disabled' : ''}>+</button></div></div>`;
+  const pills = (k, list, cur) => `<div class="pills wrap">${list.map(([v, n]) => `<button class="${cur === v ? 'on' : ''}" data-act="optv" data-k="${k}" data-v="${v}">${t(n)}</button>`).join('')}</div>`;
+  let h = `<div class="card editor"><h3>✏️ ${t('[حدد|حددي] ماضيك بنفسك')}</h3><p class="sub">${t('اللي ما [تحدده|تحددينه] نكتبه لك عشوائي.')}</p>`;
+  h += step('bros', 'الإخوان', info.bros || 0, 6) + step('sis', 'الأخوات', info.sis || 0, 6);
+  if (lim.grown) {
+    const married = P.married ? 'yes' : 'no';
+    h += `<h4>الحالة</h4>${pills('married', [['no', '[عزوبي|عزباء]'], ['yes', '[متزوج|متزوجة]']], married)}`;
+    if (P.married && lim.maxKids > 0) {
+      h += step('sons', 'الأولاد', P.sons || 0, lim.maxKids - (P.daughters || 0)) + step('daughters', 'البنات', P.daughters || 0, lim.maxKids - (P.sons || 0));
+    }
+    h += `<h4>الشغل</h4>${pills('work', lim.works, o.work || info.kind)}`;
+    h += `<h4>السكن</h4>${pills('house', lim.houses, info.house === 'mortgage' ? 'own' : info.house)}`;
+  }
+  return h + '</div>';
 }
 
 function readyStep() {
@@ -229,13 +254,13 @@ function readyStep() {
     <h2>${esc(p.name)}</h2>
     <span class="badge">${A.title}</span>
     <div class="facts mini">
-      <div class="fact"><i>🎂</i><small>العمر</small><b>${ar(p.age)} · ${gname(st, p.gender)}</b></div>
+      <div class="fact"><i>🎂</i><small>العمر</small><b>${ar(p.age)}، ${gname(st, p.gender)}</b></div>
       <div class="fact"><i>📍</i><small>المكان</small><b>${esc(p.city)}</b></div>
       <div class="fact"><i>🏠</i><small>الأسرة</small><b>${BACKGROUNDS.find((b) => b.key === p.background).name}</b></div>
       <div class="fact money"><i>💰</i><small>الفلوس</small><b>${SAR(past.cash)}</b></div>
     </div>
     <button class="btn big green" data-act="start-life">ابدأ الحياة</button>
-    <button class="btn big" data-act="restart">سوّ شخصية ثانية</button>
+    <button class="btn big" data-act="restart">[سوّ|سوّي] شخصية ثانية</button>
     <button class="btn pill" data-act="home">الرئيسية</button>
   </div>`;
 }
@@ -257,7 +282,7 @@ function shell(body) {
 
 function render() {
   const views = { name: nameStep, age: ageStep, look: lookStep, traits: traitsStep, analysis: analysisStep, place: placeStep, past: pastStep, ready: readyStep };
-  app.innerHTML = S.screen === 'home' ? home() : shell(views[S.screen]());
+  app.innerHTML = S.screen === 'home' ? home() : t(shell(views[S.screen]()));
   const nm = document.getElementById('name');
   if (nm) nm.addEventListener('input', () => {
     S.p.name = nm.value;
@@ -276,6 +301,7 @@ function setAge(a) {
   if (a < 18) L.beard = 0;
   if (S.p.habit === 'roadrage' && a < 16) S.p.habit = '';
   S.past = null;
+  S.opts = {};
   // تحديث خفيف بدون إعادة رسم السلايدر
   const st = stageOf(a);
   document.querySelector('.stage').innerHTML = avatar(look(), 120);
@@ -285,8 +311,15 @@ function setAge(a) {
   document.querySelectorAll('.stages button').forEach((b) => b.classList.toggle('on', b.dataset.v === st.key));
 }
 
+function keepScroll(fn) {
+  const y = window.scrollY;
+  fn();
+  render();
+  window.scrollTo(0, y);
+}
+
 function newPast() {
-  S.past = writePast(S.p, place());
+  S.past = writePast(S.p, place(), S.opts);
   const q = pick(PAST_QUOTES.filter(([k]) => !S.quote || k !== S.quote[0]));
   S.quote = q;
 }
@@ -338,6 +371,7 @@ const actions = {
       S.p.gender = el.dataset.v;
       S.p.look = defaultLook(S.p.gender, S.p.age);
       S.past = null;
+      S.opts = {};
     }
     render();
   },
@@ -375,6 +409,26 @@ const actions = {
   },
   city(el) { S.p.city = el.dataset.v; S.past = null; render(); },
   reroll() { newPast(); render(); window.scrollTo(0, 0); },
+  opt(el) {
+    const k = el.dataset.k;
+    const P = S.past;
+    const base = { sons: P.sons || 0, daughters: P.daughters || 0, bros: P.info.bros || 0, sis: P.info.sis || 0 };
+    const cur = S.opts[k] != null ? S.opts[k] : base[k];
+    S.opts[k] = Math.max(0, cur + +el.dataset.d);
+    if (k === 'bros' && S.opts.sis == null) S.opts.sis = base.sis;
+    if (k === 'sis' && S.opts.bros == null) S.opts.bros = base.bros;
+    if (k === 'sons' && S.opts.daughters == null) S.opts.daughters = P.daughters || 0;
+    if (k === 'daughters' && S.opts.sons == null) S.opts.sons = P.sons || 0;
+    if (k === 'sons' || k === 'daughters') S.opts.married = 'yes';
+    keepScroll(newPast);
+  },
+  optv(el) {
+    const k = el.dataset.k;
+    S.opts[k] = el.dataset.v;
+    if (k === 'married' && el.dataset.v === 'no') { S.opts.sons = 0; S.opts.daughters = 0; }
+    if (k === 'married' && el.dataset.v === 'yes') { delete S.opts.sons; delete S.opts.daughters; }
+    keepScroll(newPast);
+  },
 };
 
 app.addEventListener('click', (e) => {

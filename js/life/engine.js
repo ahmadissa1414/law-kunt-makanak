@@ -1,7 +1,7 @@
 // محرك الحياة: الحالة، ومرور السنة، والأنظمة السبعة، والبذور، والأفعال.
 import { stageOf, REGIONS, NARRATORS } from '../data.js';
 import { defaultLook, SCARVES } from '../avatar.js';
-import { gx, ar, SAR, pick, chance, rint, roundTo, clamp } from '../text.js';
+import { gx, px, ar, SAR, pick, chance, rint, roundTo, clamp } from '../text.js';
 
 export const NAMES = {
   m: ['سعد', 'محمد', 'عبدالله', 'فهد', 'خالد', 'سلطان', 'ناصر', 'تركي', 'بدر', 'ماجد', 'عمر', 'يوسف', 'راشد', 'سامي'],
@@ -78,18 +78,26 @@ export function startLife(profile, past) {
   mother.alive = chance(aliveP(mAge));
   L.people.push(father, mother);
 
-  const sibs = age < 18 ? info.sibs ?? rint(0, 3) : rint(0, 4);
-  for (let i = 0; i < Math.min(sibs, 4); i++) L.people.push(makePerson('sib', chance(0.5) ? 'm' : 'f', clamp(age + rint(-6, 6), 1, 90), skin));
+  // الإخوان: اللي اختاره اللاعب، وإلا عشوائي
+  let sg;
+  if (info.bros != null || info.sis != null) sg = [...Array(info.bros || 0).fill('m'), ...Array(info.sis || 0).fill('f')];
+  else { const n = age < 18 ? info.sibs ?? rint(0, 3) : rint(0, 4); sg = Array.from({ length: Math.min(n, 4) }, () => (chance(0.5) ? 'm' : 'f')); }
+  for (const g of sg) L.people.push(makePerson('sib', g, clamp(age + rint(-6, 6), 1, 90), skin));
 
   if (past.married) {
     const sg = p.gender === 'm' ? 'f' : 'm';
     const sp = makePerson('spouse', sg, clamp(age + (sg === 'f' ? rint(-6, 0) : rint(0, 6)), 18, 95), skin);
     sp.rel = rint(60, 80);
     L.people.push(sp);
-    for (let i = 0; i < past.kids; i++) {
+    const kg = past.sons != null ? [...Array(past.sons).fill('m'), ...Array(past.daughters || 0).fill('f')].sort(() => Math.random() - 0.5) : Array.from({ length: past.kids }, () => (chance(0.5) ? 'm' : 'f'));
+    const used = new Set();
+    kg.forEach((g, i) => {
       const ka = clamp(age - 24 - i * rint(1, 3) - rint(0, 3), 0, 70);
-      L.people.push(makePerson('kid', chance(0.5) ? 'm' : 'f', ka, skin));
-    }
+      const k = makePerson('kid', g, ka, skin);
+      for (let n = 0; n < 10 && used.has(k.name); n++) k.name = pick(NAMES[g]);
+      used.add(k.name);
+      L.people.push(k);
+    });
   }
   if (info.friend) L.people.push(makePerson('friend', p.gender, age, skin, { name: info.friend }));
 
@@ -182,10 +190,10 @@ export function jobLine(L) {
   return {
     school: () => `[يدرس|تدرس] في المدرسة`,
     student: () => `[طالب|طالبة] جامعة${w.major ? ` (${w.major})` : ''}`,
-    job: () => `${w.title} · ${SAR(w.salary)} بالشهر`,
+    job: () => `${w.title}، ${SAR(w.salary)} بالشهر`,
     biz: () => `[صاحب|صاحبة] ${w.title}`,
     jobless: () => `[يدور|تدور] وظيفة`,
-    retired: () => `[متقاعد|متقاعدة] · ${SAR(w.salary)} بالشهر`,
+    retired: () => `[متقاعد|متقاعدة]، ${SAR(w.salary)} بالشهر`,
     gap: () => 'سنة راحة',
   }[w.kind]?.() || '';
 }
@@ -234,6 +242,7 @@ export function newYear(L, pickEvents) {
     // المصاريف تكبر مع الدخل: كل ما زاد الراتب زادت «الضروريات»
     const style = has('stingy') ? 0.7 : L.p.habit === 'impulse' || has('showoff') ? 0.95 : 0.86;
     exp = Math.round(Math.max(exp, inc * style));
+    if (L.flags.thrift === L.age - 1) { exp = Math.round(exp * 0.88); lines.push(T(L, 'شد الحزام نفع: المصاريف نزلت هالسنة.')); }
   }
 
   // الديون
@@ -245,7 +254,7 @@ export function newYear(L, pickEvents) {
     paid += amt;
   }
   const closed = L.debts.filter((d) => d.left <= 0);
-  for (const d of closed) lines.push(T(L, `خلّصت ${d.name}! أخيراً.`));
+  for (const d of closed) lines.push(T(L, `[خلّصت|خلّصتي] ${d.name}! أخيراً.`));
   L.debts = L.debts.filter((d) => d.left > 0);
 
   // الاستثمارات
@@ -304,7 +313,7 @@ export function newYear(L, pickEvents) {
     if (n.alive && n.age > 70 && chance((n.age - 68) * 0.02)) { n.alive = false; deaths.push({ kind: 'narr', key: k }); }
   }
   const sp = spouse(L);
-  for (const k of kids(L)) if (k.age === 18) later(L, T(L, `${k.name} صار عمره ١٨! الحين يسوق ويطلب فلوس بنزين.`));
+  for (const k of kids(L)) if (k.age === 18) later(L, px(`${k.name} {صار عمره|صار عمرها} ١٨! الحين {يسوق ويطلب|تسوق وتطلب} فلوس بنزين.`, k.gender));
 
   // الثروة عند الخمسين، والقمة
   if (L.age === 50) L.wealth50 = netWorth(L);
@@ -336,7 +345,7 @@ export function finishYear(L) {
   const s = L.sum;
   const out = [...s.lines, ...L.later];
   const dh = L.st.health - s.before.health;
-  if (dh <= -6) out.push(T(L, 'حسيت إنك [تعبان|تعبانة] أكثر من العادة هالسنة.'));
+  if (dh <= -6) out.push(T(L, '[حسيت|حسيتي] إنك [تعبان|تعبانة] أكثر من العادة هالسنة.'));
   else if (dh >= 6) out.push(T(L, 'صحتك أحسن من السنة اللي فاتت، وانت [حاس|حاسة] فيها.'));
   const dhap = L.st.happy - s.before.happy;
   if (dhap <= -8) out.push('السنة كانت ثقيلة على نفسيتك.');
@@ -354,30 +363,38 @@ export function actionsFor(L) {
   const st = stage(L);
   const A = [];
   const kid = isKid(L);
-  if (w.kind === 'school' || w.kind === 'student') A.push(['study', '📚', 'ذاكر بجد']);
-  if (w.kind === 'job') A.push(['work', '💼', 'اشتغل بجد']);
-  if (w.kind === 'biz') A.push(['biz', '🏪', 'طوّر مشروعك']);
-  if (['jobless', 'gap'].includes(w.kind) || (w.kind === 'job' && L.age < 60)) A.push(['hunt', '🔎', w.kind === 'job' ? 'دوّر وظيفة أحسن' : 'دوّر وظيفة']);
-  if (kid) A.push(['play', '⚽', 'العب برا']);
+  if (w.kind === 'school' || w.kind === 'student') A.push(['study', '📚', '[ذاكر|ذاكري] بجد']);
+  if (w.kind === 'job') A.push(['work', '💼', '[اشتغل|اشتغلي] بجد']);
+  if (w.kind === 'biz') A.push(['biz', '🏪', '[طوّر|طوّري] مشروعك']);
+  if (['jobless', 'gap'].includes(w.kind) || (w.kind === 'job' && L.age < 60)) A.push(['hunt', '🔎', w.kind === 'job' ? '[دوّر|دوّري] وظيفة أحسن' : '[دوّر|دوّري] وظيفة']);
+  if (kid) A.push(['play', '⚽', '[العب|العبي] برا']);
   else A.push(['gym', '🏃', 'رياضة']);
-  A.push(['family', '👨‍👩‍👧', kid ? 'ساعد أمك' : 'اقعد مع أهلك']);
-  if (!kid) A.push(['friends', '☕', 'اطلع مع الربع']);
-  if (L.age >= 16 && L.habit.key && L.habit.power > 0) A.push(['habit', '💪', 'عالج عادتك']);
-  if (L.age >= 18) A.push(['invest', '📈', 'استثمر']);
-  if (L.age >= 16) A.push(['travel', '✈️', 'سافر']);
+  A.push(['family', '👨‍👩‍👧', kid ? '[ساعد|ساعدي] أمك' : '[اقعد|اقعدي] مع أهلك']);
+  if (!kid) A.push(['friends', '☕', '[اطلع مع الربع|اطلعي مع صديقاتك]']);
+  if (L.age >= 16 && L.habit.key && L.habit.power > 0) A.push(['habit', '💪', '[عالج|عالجي] عادتك']);
+  if (L.age >= 18) A.push(['invest', '📈', '[استثمر|استثمري]']);
+  if (L.age >= 16) A.push(['travel', '✈️', '[سافر|سافري]']);
   if (L.age >= 18) A.push(['doctor', '🩺', 'فحص شامل']);
-  if (L.age >= 18 && L.age < 60 && w.kind !== 'student') A.push(['course', '🎓', 'خذ دورة']);
-  if (kid) A.push(['ipad', '📱', 'العب بالآيباد']);
-  if (st === 'elder' && kids(L).length) A.push(['grandkids', '🧒', 'العب مع الأحفاد']);
+  if (L.age >= 18 && L.age < 60 && w.kind !== 'student') A.push(['course', '🎓', '[خذ|خذي] دورة']);
+  if (kid) A.push(['ipad', '📱', '[العب|العبي] بالآيباد']);
+  if (kid) A.push(['draw', '🖍️', '[ارسم|ارسمي] و[لون|لوني]']);
+  if (L.age >= 8) A.push(['read', '📖', '[اقرأ|اقري] كتاب']);
+  if (L.age >= 10) A.push(['hobby', '🎨', '[جرب|جربي] هواية']);
+  if (L.age >= 12) A.push(['cook', '🍳', '[اطبخ|اطبخي] لأهلك']);
+  if (L.age >= 14) A.push(['volunteer', '🤝', '[تطوع|تطوعي]']);
+  if (L.age >= 18 && L.age < 65 && w.kind !== 'biz') A.push(['side', '💻', 'شغل جانبي']);
+  if (L.age >= 16) A.push(['thrift', '🐷', '[شد|شدي] الحزام']);
+  A.push(['rest', '😴', '[ارتاح|ارتاحي]']);
+  if (st === 'elder' && kids(L).length) A.push(['grandkids', '🧒', '[العب|العبي] مع الأحفاد']);
   return A.map(([id, icon, name]) => ({ id, icon, name }));
 }
 
 const TRIPS = [
-  ['أبها', 3500, 'الضباب والجو البارد خلوك تنسى الشغل.'],
+  ['أبها', 3500, 'الضباب والجو البارد خلوك [تنسى|تنسين] الشغل.'],
   ['العلا', 5000, 'صورك مع الصخور صارت خلفية جوال العايلة كلها.'],
-  ['دبي', 9000, 'رجعت بشنطة زيادة كلها أشياء ما تحتاجها.'],
-  ['جورجيا', 12000, 'أكلت خبز بالجبن لين صار اسمك على المطعم.'],
-  ['اليابان', 28000, 'ضعت في محطة القطار ساعتين، وكانت أحلى ساعتين.'],
+  ['دبي', 9000, '[رجعت|رجعتي] بشنطة زيادة كلها أشياء ما تحتاجها.'],
+  ['جورجيا', 12000, '[أكلت|أكلتي] خبز بالجبن لين صار اسمك على المطعم.'],
+  ['اليابان', 28000, '[ضعت|ضعتي] في محطة القطار ساعتين، وكانت أحلى ساعتين.'],
 ];
 
 export function doAction(L, id, arg) {
@@ -386,20 +403,20 @@ export function doAction(L, id, arg) {
   const t = (s) => T(L, s);
   L.tp--;
   switch (id) {
-    case 'study': fx(L, { perf: 10, stress: 4, happy: -2 }); return t(pick(['قفلت الجوال وذاكرت، والدرجات بدت تحس فيك.', 'سهرت على المذاكرة، والمعلم لاحظ.', 'ذاكرت مع [صديقك|صديقتك] وطلعتوا أذكى من المنهج.']));
-    case 'work': fx(L, { perf: 10, stress: 6 }); return t(pick(['جيت بدري ورحت متأخر، ومديرك بدا يحفظ اسمك.', 'خلصت مشروع كان معلق من سنة، والفريق صفق لك.', 'اشتغلت زيادة، بس ظهرك بدا يشتكي.']));
-    case 'biz': fx(L, { perf: 10, stress: 7 }); w.salary = Math.min(60000, roundTo(w.salary * (1 + rint(2, 8) / 100), 100)); return t('عدلت المنيو وحسنت الخدمة، والزباين بدوا يرجعون.');
+    case 'study': fx(L, { perf: 10, stress: 4, happy: -2 }); return t(pick(['[قفلت|قفلتي] الجوال و[ذاكرت|ذاكرتي]، والدرجات بدت تحس فيك.', '[سهرت|سهرتي] على المذاكرة، و[المعلم لاحظ|المعلمة لاحظت].', '[ذاكرت|ذاكرتي] مع [صديقك|صديقتك] وطلعتوا أذكى من المنهج.', '[سويت|سويتي] جدول مذاكرة ملون، و[مشيت|مشيتي] عليه ثلاث أيام كاملة… إنجاز!', '[شرحت|شرحتي] الدرس لزملائك، و[اكتشفت|اكتشفتي] إن أحسن طريقة [تفهم|تفهمين] فيها: إنك [تشرح|تشرحين].']));
+    case 'work': fx(L, { perf: 10, stress: 6 }); return t(pick(['[جيت|جيتي] بدري و[رحت|رحتي] متأخر، ومديرك بدا يحفظ اسمك.', '[خلصت|خلصتي] مشروع كان معلق من سنة، والفريق صفق لك.', '[اشتغلت|اشتغلتي] زيادة، بس ظهرك بدا يشتكي.', '[رتبت|رتبتي] ملفات القسم كلها، والحين الكل يسألك وين الأشياء.', '[رديت|رديتي] على ١٢٠ إيميل في يوم واحد، والإيميل رقم ١٢١ كان «شكراً».']));
+    case 'biz': fx(L, { perf: 10, stress: 7 }); w.salary = Math.min(60000, roundTo(w.salary * (1 + rint(2, 8) / 100), 100)); return t(pick(['[عدلت|عدلتي] المنيو و[حسنت|حسنتي] الخدمة، والزباين بدوا يرجعون.', '[سويت|سويتي] عرض «اشتر واحد والثاني علينا»، والزحمة وصلت للشارع.', '[فتحت|فتحتي] حساب للمشروع في السوشال، وأول متابع كان أمك.']));
     case 'hunt': return hunt(L);
-    case 'gym': fx(L, { health: 6, happy: 3, stress: -6 }); return t(pick(['تمرنت بانتظام، والدرج صار أسهل.', 'مشيت كل يوم بعد المغرب، وصرت تعرف كل قطاوة الحي.', 'دخلت نادي و[صورت|صورتي] أول يوم، ورحت بعدها فعلاً!']));
-    case 'play': fx(L, { health: 5, happy: 6 }); return t(pick(['لعبت كورة لين أذن المغرب، ورجعت للبيت بركبة مجروحة وابتسامة.', 'سويتم سباق دراجات في الحارة، وطلعت الثاني من ثلاثة.']));
-    case 'ipad': fx(L, { happy: 6, health: -3 }); if (L.habit.key === 'phone') L.habit.power += 8; return t('خلصت ثلاث ألعاب، وعيونك صارت مربعات.');
-    case 'family': relTo(L, 'family', 10); fx(L, { happy: 4, stress: -3 }); return t(isKid(L) ? 'ساعدت أمك في المطبخ، وعطتك أكبر قطعة كيك.' : pick(['جلسة عشا مع الأهل، وأبوك حكى نفس القصة للمرة المية… وضحكت.', 'رحت مع أهلك البر، والشاهي على الحطب له طعم ثاني.']));
-    case 'friends': relTo(L, 'friend', 12); fx(L, { happy: 6, stress: -5, rep: has('social') ? 4 : 2, cash: -rint(3, 12) * 100 }); return t(pick(['سهرة استراحة وبلوت، وخسرت كل الصكات.', 'طلعتوا كشتة، وانت اللي نسيت الولاعة.']));
+    case 'gym': fx(L, { health: 6, happy: 3, stress: -6 }); return t(pick(['[تمرنت|تمرنتي] بانتظام، والدرج صار أسهل.', '[مشيت|مشيتي] كل يوم بعد المغرب، و[صرت|صرتي] [تعرف|تعرفين] كل قطاوة الحي.', '[دخلت|دخلتي] نادي و[صورت|صورتي] أول يوم، و[رحت|رحتي] بعدها فعلاً!', '[لعبت|لعبتي] بادل مع العايلة، والكل طلع خبير بعد أول ضربة.']));
+    case 'play': fx(L, { health: 5, happy: 6 }); return t(pick(['[لعبت|لعبتي] كورة لين أذن المغرب، و[رجعت|رجعتي] للبيت بركبة مجروحة وابتسامة.', 'سويتوا سباق دراجات في الحارة، و[طلعت الثاني|طلعتي الثانية] من ثلاثة.', '[لعبت|لعبتي] غميمة، و[تخبيت|تخبيتي] زين لدرجة إن الكل نساك.']));
+    case 'ipad': fx(L, { happy: 6, health: -3 }); if (L.habit.key === 'phone') L.habit.power += 8; return t(pick(['[خلصت|خلصتي] ثلاث ألعاب، وعيونك صارت مربعات.', '[بنيت|بنيتي] مدينة كاملة في اللعبة، وغرفتك للحين مكركبة.']));
+    case 'family': relTo(L, 'family', 10); fx(L, { happy: 4, stress: -3 }); return t(isKid(L) ? pick(['[ساعدت|ساعدتي] أمك في المطبخ، وعطتك أكبر قطعة كيك.', '[رتبت|رتبتي] غرفتك بدون ما أحد يقول لك، وأمك ظنتك مريض[|ة].']) : pick(['جلسة عشا مع الأهل، وأبوك حكى نفس القصة للمرة المية… و[ضحكت|ضحكتي].', '[رحت|رحتي] مع أهلك البر، والشاهي على الحطب له طعم ثاني.', '[ودّيت|ودّيتي] أمك السوق، و[رجعت|رجعتي] بأكياس كثير ولا واحد منها لك.']));
+    case 'friends': relTo(L, 'friend', 12); fx(L, { happy: 6, stress: -5, rep: has('social') ? 4 : 2, cash: -rint(3, 12) * 100 }); return t(pick([L.p.gender === 'f' ? 'جمعة بنات وقهوة، والسوالف ما خلصت لين الفجر.' : 'سهرة استراحة وبلوت، و[خسرت|خسرتي] كل الصكات.', 'طلعتوا كشتة، و[انت اللي نسيت|انتي اللي نسيتي] الولاعة.', 'جربتوا مطعم جديد، والفاتورة كانت أكبر من الصحون.']));
     case 'habit': {
       L.habit.power = Math.max(0, L.habit.power - (has('stubborn') ? 35 : 28));
       fx(L, { stress: 3 });
-      if (L.habit.power === 0) { fx(L, { happy: 8, health: 4 }); note(L, 'تخلصت من عادتك السيئة', 6); return t('🎉 تخلصت من عادتك السيئة نهائياً! حتى عمتك أم وصفة انبسطت.'); }
-      return t(pick(['قاومت العادة أسبوع كامل، وبعدها طحت مرة وحدة بس.', 'حطيت منبه وتذكير، والعادة بدت تخف.']));
+      if (L.habit.power === 0) { fx(L, { happy: 8, health: 4 }); note(L, t('[تخلصت|تخلصتي] من عادتك السيئة'), 6); return t('🎉 [تخلصت|تخلصتي] من عادتك السيئة نهائياً! حتى عمتك أم وصفة انبسطت.'); }
+      return t(pick(['[قاومت|قاومتي] العادة أسبوع كامل، وبعدها [طحت|طحتي] مرة وحدة بس.', '[حطيت|حطيتي] منبه وتذكير، والعادة بدت تخف.', '[قلت|قلتي] لأهلك يراقبونك، وصاروا أشد من الشرطة.']));
     }
     case 'doctor': {
       fx(L, { cash: -800, health: 3 });
@@ -408,22 +425,30 @@ export function doAction(L, id, arg) {
       const hb = L.habit.power > 0 && ['night', 'nightfood'].includes(L.habit.key) ? ' والسبب الأول: عادتك.' : '';
       return t(`الفحص كلّف ٨٠٠ ريال. ${s}${hb}`);
     }
-    case 'course': fx(L, { perf: 8, cash: -3000, stress: 2 }); L.flags.courses = (L.flags.courses || 0) + 1; return t('خذيت دورة بـ٣٬٠٠٠ ريال، وتعلمت أشياء تنفعك في الشغل.');
-    case 'grandkids': relTo(L, 'kid', 6); fx(L, { happy: 9, stress: -5, cash: -500 }); return t('عطيت الأحفاد عيدية مبكرة، وصاروا يحبونك أكثر من أهلهم.');
+    case 'course': fx(L, { perf: 8, cash: -3000, stress: 2 }); L.flags.courses = (L.flags.courses || 0) + 1; return t('[خذيت|خذيتي] دورة بـ٣٬٠٠٠ ريال، و[تعلمت|تعلمتي] أشياء تنفعك في الشغل.');
+    case 'grandkids': relTo(L, 'kid', 6); fx(L, { happy: 9, stress: -5, cash: -500 }); return t(pick(['[عطيت|عطيتي] الأحفاد عيدية مبكرة، وصاروا يحبونك أكثر من أهلهم.', '[علمت|علمتي] الأحفاد لعبة من أيام زمان، وهم علموك تيك توك.']));
     case 'travel': {
       const [dest, cost, line] = TRIPS[arg];
       const loan = pay(L, cost);
       L.trips++;
       fx(L, { happy: 12 + (has('adventurous') ? 5 : 0), stress: -12, health: 2 });
       if (has('curious') || has('adventurous')) L.flags.travelBug = true;
-      return t(`سافرت ${dest} بـ${SAR(cost)}. ${line}${loan ? ' (والفلوس ما كفت، فصار عليك قرض.)' : ''}`);
+      return t(`[سافرت|سافرتي] ${dest} بـ${SAR(cost)}. ${line}${loan ? ' (والفلوس ما كفت، فصار عليك قرض.)' : ''}`);
     }
+    case 'draw': fx(L, { happy: 6, stress: -3 }); return t(pick(['[رسمت|رسمتي] العايلة كلها، وأبوك طلع بدون شعر. علقوها على الثلاجة.', '[لونت|لونتي] بحر بنفسجي وشمس خضراء. المعلمة قالت: «فنان[|ة]».']));
+    case 'read': fx(L, { perf: 4, happy: 2, stress: -3 }); L.flags.books = (L.flags.books || 0) + 1; return t(pick(['[قريت|قريتي] كتاب كامل! و[صرت|صرتي] [تقول|تقولين] «قريت مرة إن…» في كل سالفة.', '[بديت|بديتي] رواية و[نمت|نمتي] في الصفحة ١٠… بس [كملتها|كملتيها] بالأخير.', '[قريت|قريتي] كتاب عن إدارة الفلوس، وجدك أبو قرشين صار يحبك أكثر.']));
+    case 'hobby': fx(L, { happy: 7, stress: -5, cash: L.age >= 18 ? -600 : 0 }); return t(pick(['[جربت|جربتي] الخط العربي، والحين توقيعك صار لوحة.', '[تعلمت|تعلمتي] تصوير بالجوال، وكل أكلة صارت جلسة تصوير قبل لا تنأكل.', '[زرعت|زرعتي] نعناع في البلكونة، وعاش! إنجاز السنة.', '[تعلمت|تعلمتي] عزف عود… الجيران تعلموا الصبر.']));
+    case 'cook': relTo(L, 'family', 6); fx(L, { happy: 3 }); return t(pick(['[طبخت|طبختي] كبسة، والكل قال «لذيذة» وهم يشربون موية كثير.', '[سويت|سويتي] كيكة، وطلعت شكلها غريب وطعمها خيال.', '[جربت|جربتي] وصفة من تيك توك، والمطبخ يحتاج تنظيف ثلاث أيام.']));
+    case 'volunteer': fx(L, { rep: 6, happy: 5, stress: -2 }); if (chance(0.08)) L.goodSeeds++; return t(pick(['[تطوعت|تطوعتي] في توزيع وجبات إفطار صايم، والابتسامات كانت تكفي.', '[شاركت|شاركتي] في تنظيف شاطئ، و[لقيت|لقيتي] نعال واحد من كل مقاس.', '[ساعدت|ساعدتي] في جمعية الحي، والكل صار يعرفك.']));
+    case 'side': { const e = rint(2, 9) * 1000; fx(L, { cash: e, stress: 6, health: -1 }); return t(pick([`[اشتغلت|اشتغلتي] توصيل طلبات بالويكند و[جمعت|جمعتي] ${SAR(e)}.`, `[سويت|سويتي] تصاميم لمحلات الحي، و[طلعت|طلعتي] ${SAR(e)} زيادة.`, `[درّست|درّستي] خصوصي بالليل، و[كسبت|كسبتي] ${SAR(e)}… وصبر لا ينتهي.`])); }
+    case 'thrift': L.flags.thrift = L.age; fx(L, { happy: -3, stress: 2, rel: { qurshain: 6 } }); return t(pick(['[قررت|قررتي] هالسنة: لا مطاعم، لا طلبات، لا «بس هالمرة». المصاريف بتنزل.', '[فتحت|فتحتي] جدول مصاريف، و[اكتشفت|اكتشفتي] إن القهوة اليومية تكلف مثل سفرة.']));
+    case 'rest': fx(L, { health: 3, stress: -10, happy: 2 }); return t(pick(['[نمت|نمتي] ١٠ ساعات بدون منبه. حسيت إنك [انولدت|انولدتي] من جديد.', 'يوم كامل بدون جوال… [صمدت|صمدتي] ساعتين، بس كانت أحلى ساعتين.', '[جلست|جلستي] في البلكونة مع كوب شاي، و[فكرت|فكرتي] في لا شي. علاج مجاني.']));
     case 'invest': {
       const [kind, amount] = arg;
       L.cash -= amount;
       const x = L.inv.find((i) => i.kind === kind);
       if (x) x.amount += amount; else L.inv.push({ kind, amount });
-      return t(`حطيت ${SAR(amount)} في ${INV_NAMES[kind]}. نشوف وش يصير.`);
+      return t(`[حطيت|حطيتي] ${SAR(amount)} في ${INV_NAMES[kind]}. نشوف وش يصير.`);
     }
   }
   return '';
@@ -437,15 +462,15 @@ export function hunt(L) {
   const t = (s) => T(L, s);
   const base = { degree: 0.55, hs: 0.35, school: 0.1 }[w.edu] ?? 0.3;
   const p = base + (L.city.jobs - 3) * 0.07 + (L.st.rep - 50) / 200 + (w.perf - 50) / 250 + (L.flags.courses || 0) * 0.04;
-  if (!chance(p)) { fx(L, { stress: 5, happy: -3 }); return t(pick(['قدمت على ١٥ وظيفة، وردوا عليك بإيميل «نعتذر» مؤدب جداً.', 'وصلت للمقابلة الأخيرة، واختاروا ولد مدير الفرع.'])); }
+  if (!chance(p)) { fx(L, { stress: 5, happy: -3 }); return t(pick(['[قدمت|قدمتي] على ١٥ وظيفة، وردوا عليك بإيميل «نعتذر» مؤدب جداً.', '[وصلت|وصلتي] للمقابلة الأخيرة، واختاروا قريب مدير الفرع.'])); }
   const old = w.kind === 'job' ? w.salary : 0;
   const sal = roundTo((w.edu === 'degree' ? rint(7000, 11000) : rint(4000, 6500)) * (0.9 + L.city.cost * 0.1) * (1 + Math.min(w.years, 10) * 0.03 * (w.kind === 'job' ? 1 : 0)), 250);
-  if (w.kind === 'job' && sal <= old) { fx(L, { stress: 2 }); return t(`لقيت عرض بـ${SAR(sal)}، بس راتبك الحالي أحسن. بقيت مكانك.`); }
+  if (w.kind === 'job' && sal <= old) { fx(L, { stress: 2 }); return t(`[لقيت|لقيتي] عرض بـ${SAR(sal)}، بس راتبك الحالي أحسن. [بقيت|بقيتي] مكانك.`); }
   const title = w.edu === 'degree' ? (L.p.gender === 'f' ? pick(['أخصائية', 'محللة', 'منسقة مشاريع']) : pick(['أخصائي', 'محلل', 'منسق مشاريع'])) : (L.p.gender === 'f' ? pick(['موظفة مبيعات', 'موظفة خدمة عملاء']) : pick(['موظف مبيعات', 'موظف خدمة عملاء']));
   Object.assign(w, { kind: 'job', title, salary: sal, years: 0 });
   fx(L, { happy: 10, stress: -8, rep: 3 });
-  note(L, `توظفت ${title}`, 4);
-  return t(`🎉 توظفت! ${title} براتب ${SAR(sal)} بالشهر.`);
+  note(L, t(`[توظفت|توظفتي] ${title}`), 4);
+  return t(`🎉 [توظفت|توظفتي]! ${title} براتب ${SAR(sal)} بالشهر.`);
 }
 
 // ---------- الوراثة: تكمل بأحد عيالك ----------

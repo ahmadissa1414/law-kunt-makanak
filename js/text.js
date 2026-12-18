@@ -28,3 +28,6 @@ export function count(n, one, two, few, many) {
 export const gname = (o, gender) => (gender === 'f' && o.nameF ? o.nameF : o.name);
 
 export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+
+// صيغة شخص ثاني (مو اللاعب): {مذكر|مؤنث} حسب جنسه
+export const px = (s, gender) => String(s).replace(/\{([^}|]*)\|([^}]*)\}/g, (_, m, f) => (gender === 'f' ? f : m));

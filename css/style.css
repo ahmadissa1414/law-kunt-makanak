@@ -250,3 +250,14 @@ input[type=range] { width: 100%; accent-color: var(--green-d); height: 30px; }
 .end p { margin: 0; }
 .end .facts { width: 100%; text-align: start; }
 .fact.wide { grid-column: span 2; }
+
+/* محرر الماضي */
+.card.editor { margin-top: 14px; }
+.card.editor h3 { margin: 0 0 2px; }
+.card.editor .sub { margin: 0 0 10px; font-size: 13px; opacity: .7; }
+.card.editor h4 { margin: 12px 0 6px; font-size: 15px; }
+.step { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,.12); }
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper b { min-width: 22px; text-align: center; font-size: 18px; }
+.stepper button { width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #3b2a22; background: #ffe08a; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 3px 0 #3b2a22; }
+.stepper button:disabled { opacity: .35; box-shadow: none; }

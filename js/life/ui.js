@@ -1,7 +1,7 @@
 // شاشات الحياة: جدار العائلة، وبطاقة الشخصية، والأفعال، والمواقف، وملخص السنة، والنهاية.
 import { NARRATORS, stageOf, REGIONS } from '../data.js';
 import { avatar } from '../avatar.js';
-import { gx, ar, SAR, pick, esc, gname, chance, rint, roundTo } from '../text.js';
+import { gx, px, ar, SAR, pick, esc, gname, chance, rint, roundTo } from '../text.js';
 import {
   T, newYear, finishYear, actionsFor, doAction, startLife, repPhrase, mood, MOOD_WORD, jobLine, roleName, alive,
   person, relTo, fx, debtTotal, invTotal, netWorth, TRIPS, INV_NAMES, heirOf, kids,
@@ -15,20 +15,29 @@ export const LIFE_KEY = 'lkm.life.v1';
 const ALBUM_KEY = 'lkm.album.v1';
 const GEMS_KEY = 'lkm.gems.v1';
 const FEMALE_N = ['oloom', 'jadda', 'wasfa', 'trend'];
+const ADVICE = ['لا [تستعجل|تستعجلين] في القرارات الكبيرة، [نام|نامي] عليها ليلة.', '[صل|صلي] رحمك، الأهل هم السند.', 'الصحة تاج، لا [تضيعها|تضيعينها] عشان الشغل.', '[ادخر|ادخري] ولو شوي، القليل يكبر.', 'الصاحب ساحب، [اختر|اختاري] ربعك زين.', 'الكلمة الطيبة ما تكلف شي، وترجع لك أضعاف.']
 
 export const loadLife = () => { try { return JSON.parse(localStorage.getItem(LIFE_KEY)); } catch { return null; } };
 export const album = () => { try { return JSON.parse(localStorage.getItem(ALBUM_KEY)) || {}; } catch { return {}; } };
 export const gems = () => +(localStorage.getItem(GEMS_KEY) || 0);
 
 const TIPS = {
-  wasfa: ['نوم ٧ ساعات أحسن من أي فيتامين.', 'امش[|ي] نص ساعة كل يوم، والباقي علي.', 'قلل[|ي] السكر والملح، وكثر[|ي] الموية.', 'الفحص الدوري مرة بالسنة يكشف المشكلة وهي صغيرة.'],
-  qurshain: ['ادخر[|ي] ١٠٪ من دخلك أول ما ينزل، قبل لا تصرف ريال.', 'القرض الاستهلاكي يخليك تدفع الشي مرتين.', 'خل[|ي] عندك فلوس طوارئ تكفي ٣ شهور، هذي اللي تنيمك مرتاح[|ة].', 'قبل أي شرية كبيرة، اصبر[|ي] أسبوع.'],
-  jadda: ['كان زمان الريال يشري لك فطور وغدا، الحين ما يشري موية.', 'كان زمان نضحك على أقل شي… خذ[|ي] الحياة ببساطة.', 'الأسعار تزيد كل سنة يا [ولدي|بنتي]، والفلوس النايمة تخسر قيمتها.'],
-  areef: ['السوق بيطلع، أنا متأكد… تقريباً.', 'لو سمعت كلامي كان الحين عندك عمارة.', 'الذهب؟ الأسهم؟ العقار؟ كلها ممتازة، المهم تدخل[|ين] الحين!'],
-  law: ['لو رجع فيني الزمن، كان سويت كل شي بالعكس.', 'لو… لو… بس يلا، المهم الجاي.', 'لو تعلمت لغة وأنا صغير، كان الحين أنا سفير.'],
-  oloom: ['سمعت إن بنت فلان تزوجت، وولد علان توظف. وانت وش أخبارك؟', 'أنا أعرف أخبار العايلة قبل ما تصير.', 'العايلة تجتمع الجمعة، لا تغيب[|ين]!'],
-  trend: ['لبست نفس الثوب مرتين بالأسبوع؟ يا فضيحتك.', 'صورتك الأخيرة جابت ٣ لايكات… منها أنا.', 'السمعة تتبني بسنين وتطيح بستوري.'],
-  maqult: ['كل قرار تسويه اليوم بيرجع لك يوم… ما قلت لك؟', 'الأيام تدور، والأشياء ترجع لأهلها.', 'قلت لك من زمان، بس محد يسمعني.'],
+  wasfa: ['نوم ٧ ساعات أحسن من أي فيتامين.', 'امش[|ي] نص ساعة كل يوم، والباقي علي.', 'قلل[|ي] السكر والملح، وكثر[|ي] الموية.', 'الفحص الدوري مرة بالسنة يكشف المشكلة وهي صغيرة.',
+    'الجوال قبل النوم يسرق نومك وانت ما [تدري|تدرين].', 'الفطور مو رفاهية، هو أول وقود ليومك.', 'لا [تشرب|تشربين] قهوة بعد العصر، إلا إذا [تبي|تبين] [تعد|تعدين] النجوم.', 'الضحك يخفف الضغط… جربت هالعلاج؟ ببلاش.'],
+  qurshain: ['ادخر[|ي] ١٠٪ من دخلك أول ما ينزل، قبل لا [تصرف|تصرفين] ريال.', 'القرض الاستهلاكي يخليك [تدفع|تدفعين] الشي مرتين.', 'خل[|ي] عندك فلوس طوارئ تكفي ٣ شهور، هذي اللي تنيمك مرتاح[|ة].', 'قبل أي شرية كبيرة، اصبر[|ي] أسبوع.',
+    'اكتب[|ي] مصاريفك شهر واحد بس، و[بتنصدم|بتنصدمين] وين تروح فلوسك.', 'البطاقة الائتمانية مو فلوس زيادة، هي دين بلبس رسمي.', 'الاشتراكات الصغيرة تاكل الراتب بصمت. [راجعها|راجعيها] كل كم شهر.', 'لا [تشتري|تشترين] شي عشان الخصم، الخصم يوفر لك بس إذا كنت [تحتاجه|تحتاجينه].'],
+  jadda: ['كان زمان الريال يشري لك فطور وغدا، الحين ما يشري موية.', 'كان زمان نضحك على أقل شي… خذ[|ي] الحياة ببساطة.', 'الأسعار تزيد كل سنة يا [ولدي|بنتي]، والفلوس النايمة تخسر قيمتها.',
+    'كان زمان الجيران أهل، [سلم|سلمي] على جارك ولو بابتسامة.', 'كان زمان نصلح الشي قبل نرميه… [جرب|جربي]، ترى يوفر.', 'زور[|ي] أهلك وهم موجودين، الزيارة ما تنتظر.', 'كان زمان ما عندنا جوالات، وكنا نعرف أخبار بعض أكثر.'],
+  areef: ['السوق بيطلع، أنا متأكد… تقريباً.', 'لو [سمعت|سمعتي] كلامي كان الحين عندك عمارة.', 'الذهب؟ الأسهم؟ العقار؟ كلها ممتازة، المهم تدخل[|ين] الحين!',
+    'أنا خبير في كل شي، اسأل[|ي] أي أحد… لا، لا تسأل[|ين].', 'سمعت من واحد يعرف واحد إن السوق بيصعد بكرة.', 'خسرت؟ عادي! أنا خسرت أكثر منك وللحين متفائل.'],
+  law: ['لو رجع فيني الزمن، كان سويت كل شي بالعكس.', 'لو… لو… بس يلا، المهم الجاي.', 'لو تعلمت لغة وأنا صغير، كان الحين أنا سفير.',
+    'لو بديت أدخر من أول راتب، كان الحين متقاعد في جزيرة.', 'لو سمعت كلام أمي، كان… أشياء كثيرة.', 'الندم ما يرجع شي، بس يعلمك… هذا اللي أقوله لنفسي كل يوم.'],
+  oloom: ['سمعت إن بنت فلان تزوجت، وولد علان توظف. و[انت|انتي] وش أخبارك؟', 'أنا أعرف أخبار العايلة قبل ما تصير.', 'العايلة تجتمع الجمعة، لا [تغيب|تغيبين]!',
+    'لا [تنقل|تنقلين] كلام عن أحد… إلا لي طبعاً.', 'جارتنا تقول إنك [شاطر|شاطرة]، وأنا قلت لها: أدري.', 'كلمة طيبة في المجلس توصل أسرع من أي رسالة.'],
+  trend: ['[لبست نفس الثوب|لبستي نفس الفستان] مرتين بالأسبوع؟ يا فضيحتك.', 'صورتك الأخيرة جابت ٣ لايكات… منها أنا.', 'السمعة تتبني بسنين وتطيح بستوري.',
+    'لا [تنشر|تنشرين] كل شي، خل[|ي] شي لك.', 'المشاهير اللي [تتابعهم|تتابعينهم] ما يدفعون فواتيرك.', 'قبل [تنشر|تنشرين]، [اسأل|اسألي] نفسك: لو شافها جدي وش بيقول؟'],
+  maqult: ['كل قرار [تسويه|تسوينه] اليوم بيرجع لك يوم… ما قلت لك؟', 'الأيام تدور، والأشياء ترجع لأهلها.', 'قلت لك من زمان، بس محد يسمعني.',
+    'العادة الصغيرة اليوم، تصير شخصيتك بعد عشر سنين.', 'الوعد اللي ما توفيه يتسجل… عندي على الأقل.', 'اللي [تزرعه|تزرعينه] الحين [تحصده|تحصدينه] بعدين، خير أو شر.'],
 };
 
 export function createLifeUI({ app, goHome, onNewLife }) {
@@ -66,7 +75,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const st = stageOf(L.age);
     return `<header class="ltop">
       <button class="btn icon" data-l="home" aria-label="الرئيسية">⌂</button>
-      <div class="who"><b>${esc(L.p.name)}</b><small>${ar(L.age)} سنة · ${gname(st, L.p.gender)}</small></div>
+      <div class="who"><b>${esc(L.p.name)}</b><small>${ar(L.age)} سنة، ${gname(st, L.p.gender)}</small></div>
       <div class="cash">💰 ${SAR(L.cash)}</div>
     </header>`;
   }
@@ -76,7 +85,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const ppl = alive(L).sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role));
     const fam = ppl.map((x) => `<button class="pf" data-l="person" data-id="${x.id}">
         <div class="frame">${avatar({ ...x.look, gender: x.gender, age: x.age, mood: x.rel > 65 ? 'happy' : x.rel < 35 ? 'sad' : 'neutral' }, 54)}</div>
-        <small>${roleName(x)}</small><b>${esc(x.name)} · ${ar(x.age)}</b>${bar(x.rel, 'rel')}</button>`).join('');
+        <small>${roleName(x)}</small><b>${esc(x.name)}، ${ar(x.age)}</b>${bar(x.rel, 'rel')}</button>`).join('');
     const nar = Object.entries(L.narr).filter(([, n]) => n.alive).map(([k, n]) => `<button class="pf nar" data-l="narr" data-id="${k}">
         <div class="frame sm">${avatar({ ...NARRATORS[k].look, age: n.age }, 44)}</div><small>${NARRATORS[k].name.split(' ').slice(0, 1).join(' ')}</small><b>${NARRATORS[k].name.split(' ').slice(1).join(' ')}</b>${bar(n.rel, 'rel')}</button>`).join('');
     return `<div class="wall2"><div class="rail">${fam}${nar ? `<div class="sep"></div>${nar}` : ''}</div></div>`;
@@ -107,7 +116,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const last = L.lastLine ? `<div class="lastline">📅 ${t(L.lastLine)}</div>` : '';
     return `${top()}${wall()}${last}${card()}
       <div class="acts-head"><b>وش [بتسوي|بتسوين] هالسنة؟</b><span class="tp">نقاط الوقت ${dots}</span></div>
-      <div class="acts">${acts.map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}</div>
+      <div class="acts">${(V.more ? acts : acts.slice(0, 8)).map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}${acts.length > 8 ? `<button class="act more" data-l="more"><i>${V.more ? '🔼' : '➕'}</i>${V.more ? 'أقل' : `المزيد (${ar(acts.length - 8)})`}</button>` : ''}</div>
       ${V.toast ? `<div class="toast2">${t(V.toast)}</div>` : ''}
       <div class="footer"><button class="btn big green" data-l="year">سنة جديدة +١</button></div>`;
   }
@@ -117,7 +126,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const seed = item.id.startsWith('seed:');
     const hint = def.hint?.(L, item.data);
     return `${top()}
-      ${seed ? nq('maqult', `تذكر ${item.data.from}؟ ما قلت لك؟`, 'remind') : ''}
+      ${seed ? nq('maqult', `[تذكر|تذكرين] ${item.data.from}؟ ما قلت لك؟`, 'remind') : ''}
       <div class="card ev">
         <div class="ev-title">${seed ? '⏳ رجعت لك' : 'لو كنت مكانك…'}</div>
         <p>${t(def.text(L, item.data))}</p>
@@ -153,7 +162,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
 
   function summaryView() {
     const s = V.sum;
-    const lines = s.out.length ? s.out : ['سنة هادية، ومرت بسلام.'];
+    const lines = s.out.length ? s.out : [pick(['سنة هادية، ومرت بسلام.', 'سنة عادية… والعادي أحياناً نعمة.', 'ما صار شي يذكر، بس انت[|ي] بخير وهذا يكفي.'])];
     const money = L.age >= 16 ? `<div class="money-row"><div>📥 الدخل<b>${SAR(s.inc)}</b></div><div>📤 المصاريف<b>${SAR(s.exp)}</b></div></div>` : '';
     return `${top()}
       <div class="card sum">
@@ -179,16 +188,21 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     } else {
       const x = person(L, V.pid);
       rel = x.rel;
-      head = `<div class="frame big">${avatar({ ...x.look, gender: x.gender, age: x.age, mood: x.rel > 65 ? 'happy' : x.rel < 35 ? 'sad' : 'neutral' }, 120)}</div><h2>${esc(x.name)}</h2><small>${roleName(x)} · ${ar(x.age)} سنة</small>`;
+      head = `<div class="frame big">${avatar({ ...x.look, gender: x.gender, age: x.age, mood: x.rel > 65 ? 'happy' : x.rel < 35 ? 'sad' : 'neutral' }, 120)}</div><h2>${esc(x.name)}</h2><small>${roleName(x)}، ${ar(x.age)} سنة</small>`;
     }
+    const pg = narrKey ? NARRATORS[narrKey].look.gender : person(L, V.pid).gender;
     const relWord = rel >= 80 ? 'علاقتكم ما تنوصف' : rel >= 60 ? 'علاقتكم حلوة' : rel >= 40 ? 'علاقتكم عادية' : rel >= 20 ? 'علاقتكم باردة' : 'بينكم جفا';
     return `${top()}<div class="person">${head}
       <div class="relbox"><span>${relWord}</span>${bar(rel, 'rel big')}</div>${extra}
-      <div class="acts">
-        <button class="act" data-l="pact" data-k="time" ${L.tp <= 0 ? 'disabled' : ''}><i>🫖</i>${t('اقعد معه وقت')}</button>
+      ${px(`<div class="acts">
+        <button class="act" data-l="pact" data-k="time" ${L.tp <= 0 ? 'disabled' : ''}><i>🫖</i>[اقعد|اقعدي] {معه|معها} وقت</button>
         <button class="act" data-l="pact" data-k="gift" ${L.cash < 300 ? 'disabled' : ''}><i>🎁</i>هدية (٣٠٠ ريال)</button>
-        <button class="act" data-l="pact" data-k="call"><i>📞</i>اتصل وسلّم</button>
-      </div>
+        <button class="act" data-l="pact" data-k="call"><i>📞</i>[اتصل وسلّم|اتصلي وسلّمي]</button>
+        <button class="act" data-l="pact" data-k="advice"><i>💡</i>[اطلب|اطلبي] {نصيحته|نصيحتها}</button>
+        <button class="act" data-l="pact" data-k="joke"><i>😂</i>[ضحّك|ضحّكي]{ه|ها}</button>
+        ${!narrKey && ['father', 'mother', 'spouse'].includes(person(L, V.pid)?.role) && L.age >= 18 ? `<button class="act" data-l="pact" data-k="help" ${L.tp <= 0 ? 'disabled' : ''}><i>🧰</i>[ساعد|ساعدي]{ه|ها} بشغلة</button>` : ''}
+      </div>`, pg)}
+      ${V.ptoast ? `<div class="toast2">${V.ptoast}</div>` : ''}
       <button class="btn pill" data-l="back">رجوع</button></div>`;
   }
 
@@ -197,10 +211,10 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       return `${top()}<h3 class="sec">وين [تبي|تبين] [تسافر|تسافرين]؟</h3><div class="list">${TRIPS.map(([d, c], i) => `<button class="row-btn" data-l="travel" data-i="${i}"><b>✈️ ${d}</b><span>${SAR(c)}</span></button>`).join('')}</div><button class="btn pill" data-l="back">رجوع</button>`.replace(/\[[^\]]*\|[^\]]*\]/g, (m) => t(m));
     }
     const amounts = [0.25, 0.5].map((f) => roundTo(L.cash * f, 100)).filter((a) => a >= 1000);
-    const kinds = [['deposit', '🏦', 'وديعة بنكية', 'آمنة، وربحها قليل'], ['gold', '🥇', 'ذهب', 'يحفظ القيمة غالباً'], ['stocks', '📊', 'أسهم', 'ممكن تكسب كثير… أو تخسر']];
+    const kinds = [['deposit', '🏦', 'وديعة بنكية', 'آمنة، وربحها قليل'], ['gold', '🥇', 'ذهب', 'يحفظ القيمة غالباً'], ['stocks', '📊', 'أسهم', 'ممكن [تكسب|تكسبين] كثير… أو [تخسر|تخسرين]']];
     return `${top()}<h3 class="sec">وين [تحط|تحطين] فلوسك؟</h3>
-      ${nq('areef', 'الأسهم! الأسهم! … أو الذهب. المهم لا تخليها نايمة.')}
-      ${amounts.length ? `<div class="list">${kinds.map(([k, i, n, d]) => `<div class="inv"><div><b>${i} ${n}</b><small>${d}</small></div><div class="pills">${amounts.map((a) => `<button data-l="invest" data-k="${k}" data-a="${a}">${SAR(a)}</button>`).join('')}</div></div>`).join('')}</div>` : '<div class="card">فلوسك ما تكفي للاستثمار الحين. جمّع شوي وارجع.</div>'}
+      ${nq('areef', 'الأسهم! الأسهم! … أو الذهب. المهم لا [تخليها|تخلينها] نايمة.')}
+      ${amounts.length ? `<div class="list">${kinds.map(([k, i, n, d]) => `<div class="inv"><div><b>${i} ${n}</b><small>${d}</small></div><div class="pills">${amounts.map((a) => `<button data-l="invest" data-k="${k}" data-a="${a}">${SAR(a)}</button>`).join('')}</div></div>`).join('')}</div>` : '<div class="card">فلوسك ما تكفي للاستثمار الحين. [جمّع|جمّعي] شوي و[ارجع|ارجعي].</div>'}
       <button class="btn pill" data-l="back">رجوع</button>`.replace(/\[[^\]]*\|[^\]]*\]/g, (m) => t(m));
   }
 
@@ -211,7 +225,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const look = { ...L.p.look, gender: L.p.gender, age: L.age, mood: 'neutral' };
     return `<div class="end">
       <div class="frame big">${avatar(look, 110)}</div>
-      <small>${esc(L.p.name)} · ${ar(L.age)} سنة</small>
+      <small>${esc(L.p.name)}، ${ar(L.age)} سنة</small>
       <div class="end-icon">${e.icon}</div>
       <h2>${t(e.name)}</h2>
       ${L.ending.isNew ? '<span class="badge">نهاية جديدة في الألبوم!</span>' : ''}
@@ -291,7 +305,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     past.cash += share;
     const parent = { name: L.p.name, gender: L.p.gender, ending: L.ending.key };
     const nl = startLife(profile, past);
-    nl.lastLine = `${parent.gender === 'f' ? 'أمك' : 'أبوك'} ${parent.name} الله يرحم${parent.gender === 'f' ? 'ها' : 'ه'}، وترك لك ${SAR(share)}.`;
+    nl.lastLine = `${parent.gender === 'f' ? 'أمك' : 'أبوك'} ${parent.name} الله يرحم${parent.gender === 'f' ? 'ها' : 'ه'}، و${parent.gender === 'f' ? 'تركت' : 'ترك'} لك ${SAR(share)}.`;
     const pRole = parent.gender === 'f' ? 'mother' : 'father';
     const pp = nl.people.find((x) => x.role === pRole);
     if (pp) { pp.alive = false; pp.name = parent.name; }
@@ -341,14 +355,23 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (a === 'travel') { V = { view: 'life', toast: doAction(L, 'travel', +el.dataset.i) }; save(); return render(); }
     if (a === 'invest') { V = { view: 'life', toast: doAction(L, 'invest', [el.dataset.k, +el.dataset.a]) }; save(); return render(); }
     if (a === 'person') { V = { view: 'person', pid: el.dataset.id }; return render(); }
+    if (a === 'more') { V.more = !V.more; return render(); }
+    if (a === 'pback') { V = { view: 'life' }; return render(); }
     if (a === 'narr') { V = { view: 'person', narr: el.dataset.id }; return render(); }
     if (a === 'back') { V = { view: 'life' }; return render(); }
     if (a === 'pact') {
       const who = V.narr || V.pid;
       const k = el.dataset.k;
-      if (k === 'time') { L.tp--; relTo(L, who, 15); fx(L, { happy: 3, stress: -2 }); }
-      if (k === 'gift') { L.cash -= 300; relTo(L, who, 10); L.gifts++; }
-      if (k === 'call') { if (L.flags.called === L.age + who) return; L.flags.called = L.age + who; relTo(L, who, 4); }
+      const g = V.narr ? NARRATORS[V.narr].look.gender : person(L, V.pid).gender;
+      const once = (tag) => { const f = `${tag}:${L.age}:${who}`; if (L.flags[f]) return false; L.flags[f] = 1; return true; };
+      let msg = '';
+      if (k === 'time') { L.tp--; relTo(L, who, 15); fx(L, { happy: 3, stress: -2 }); msg = pick(['{سولف|سولفت} معك ساعتين، وطلعت أسرار ما تعرفها.', 'شربتوا شاي وقهوة، و{نسى|نست} الجوال طول القعدة.', '{ضحك|ضحكت} على نكتة قديمة {كأنه أول مرة يسمعها|كأنها أول مرة تسمعها}.']); }
+      if (k === 'gift') { L.cash -= 300; relTo(L, who, 10); L.gifts++; msg = pick(['{فتح|فتحت} الهدية و{قال|قالت}: «ليش كلفت على نفسك؟»… و{خذاها|خذتها} بسرعة.', 'الهدية عجبت{ه|ها} لدرجة إن{ه|ها} {صورها|صورتها} للقروب.']); }
+      if (k === 'call') { if (!once('call')) msg = '[اتصلت|اتصلتي] هالسنة، المرة الثانية {بيحسب|بتحسب} فيه شي!'; else { relTo(L, who, 4); msg = '{رد|ردت} من أول رنة: «هلا والله! وينك؟»'; } }
+      if (k === 'advice') { if (!once('adv')) msg = '{قال|قالت}: «نفس نصيحة المرة اللي فاتت… طبقتها؟»'; else { relTo(L, who, 3); fx(L, { stress: -2 }); msg = `{قال|قالت}: «${V.narr ? pick(TIPS[V.narr]) : pick(ADVICE)}»`; } }
+      if (k === 'joke') { if (!once('joke')) msg = '{ابتسم|ابتسمت} مجاملة… النكتة نفسها مرتين ما تضبط.'; else if (chance(0.7)) { relTo(L, who, 5); fx(L, { happy: 3 }); msg = '{ضحك|ضحكت} لين {دمعت عيونه|دمعت عيونها}!'; } else { relTo(L, who, -2); msg = '{ما ضحك، وقال|ما ضحكت، وقالت}: «ثقيلة».'; } }
+      if (k === 'help') { L.tp--; relTo(L, who, 12); fx(L, { rep: 2, stress: 2 }); msg = pick(['[ساعدت|ساعدتي]{ه|ها} في ترتيب المخزن، ولقيتوا أغراض من الثمانينات.', '[وديت|وديتي]{ه|ها} مشاويره، و{دعا|دعت} لك بكل إشارة.']); }
+      V.ptoast = t(px(msg, g));
       save();
       return render();
     }
