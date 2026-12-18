@@ -5,6 +5,7 @@ import { analyse } from './analysis.js';
 import { writePast, pastLimits } from './past.js';
 import { gx, ar, SAR, pick, esc, gname } from './text.js';
 import { createLifeUI, loadLife, album, gems } from './life/ui.js';
+import { GEN_TAG, genOf } from './life/roasts.js';
 import { ENDINGS } from './life/endings.js';
 
 const KEY = 'lkm.v1';
@@ -102,6 +103,12 @@ function nameStep() {
   ${footer(name.trim() && gender)}`;
 }
 
+function genChip(age) {
+  const born = new Date().getFullYear() - age;
+  const g = GEN_TAG[genOf(born)];
+  return g ? `<div class="card flavor gen">${g[0]} <b>مواليد ${ar(born).replace(/٬/g, "")}، ${g[1]}:</b> ${g[2]}</div>` : '';
+}
+
 function ageStep() {
   const st = stageOf(S.p.age);
   return `
@@ -109,6 +116,7 @@ function ageStep() {
   <div class="age-big">${ar(S.p.age)}<small>سنة</small></div>
   <div class="chip-stage">${gname(st, S.p.gender)}</div>
   <p class="hint">${t(st.line)}</p>
+  <div id="gen">${genChip(S.p.age)}</div>
   <input type="range" id="age" min="6" max="75" value="${S.p.age}">
   <div class="stages">
     ${STAGES.map((s) => `<button class="${s.key === st.key ? 'on' : ''}" data-act="stage" data-v="${s.key}">${gname(s, S.p.gender)}<small>${ar(s.from)}–${ar(s.to)}</small></button>`).join('')}
@@ -308,6 +316,7 @@ function setAge(a) {
   document.querySelector('.age-big').innerHTML = `${ar(a)}<small>سنة</small>`;
   document.querySelector('.chip-stage').textContent = gname(st, S.p.gender);
   document.querySelector('.hint').textContent = t(st.line);
+  document.getElementById('gen').innerHTML = t(genChip(a));
   document.querySelectorAll('.stages button').forEach((b) => b.classList.toggle('on', b.dataset.v === st.key));
 }
 

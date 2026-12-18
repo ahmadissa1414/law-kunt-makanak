@@ -9,7 +9,7 @@ import {
 import { pickEvents, getEvent } from './events.js';
 import { endingOf, lifeSummary, gemsFor, ENDINGS } from './endings.js';
 import { writePast } from '../past.js';
-import { roastFor, JABS, EVENT_JABS, REACT } from './roasts.js';
+import { roastFor, JABS, EVENT_JABS, REACT, genBorn } from './roasts.js';
 import { TRAITS, HABITS } from '../data.js';
 
 export const LIFE_KEY = 'lkm.life.v1';
@@ -340,7 +340,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (h.wise && !traits.includes('stingy')) traits[2] = 'stingy';
     const habits = HABITS.filter((x) => !x.minAge || h.age >= x.minAge);
     const profile = {
-      name: h.name, gender: h.gender, age: Math.min(75, Math.max(6, h.age)), look: { ...h.look, gender: h.gender, age: h.age },
+      name: h.name, gender: h.gender, age: Math.min(75, Math.max(6, h.age)), born: genBorn(L) + L.age - h.age, look: { ...h.look, gender: h.gender, age: h.age },
       traits: [...new Set(traits)].slice(0, 3), habit: pick(habits).key,
       background: net > 800000 ? 'rich' : net > 150000 ? 'mid' : 'poor', region: region.key, city: city.name,
     };
