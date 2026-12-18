@@ -299,3 +299,26 @@ input[type=range] { width: 100%; accent-color: var(--green-d); height: 30px; }
 .lr-end { width: 84px; text-align: center; display: grid; gap: 2px; }
 .lr-end i { font-style: normal; font-size: 26px; }
 .lr-end small { font-size: 11px; line-height: 1.3; }
+
+/* المهام */
+.top .grow { flex: 1; }
+.card.streak { display: grid; gap: 4px; background: #fff3e0; }
+.card.streak.x2 { background: var(--orange); }
+.tasks { display: grid; gap: 10px; margin: 12px 0; }
+.card.task { display: grid; gap: 6px; }
+.card.task p { margin: 0; font-weight: 700; line-height: 1.6; }
+.card.task .t-top { display: flex; justify-content: space-between; align-items: center; }
+.card.task .tier { border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-size: 12px; }
+.card.task.t-easy .tier { background: var(--green); }
+.card.task.t-med .tier { background: var(--blue); }
+.card.task.t-hard .tier { background: var(--orange); }
+.card.task .gem { font-weight: 700; }
+.card.task .bar { height: 10px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
+.card.task .bar i { display: block; height: 100%; background: var(--green-d); }
+.card.task.done { opacity: .7; background: #eef7e0; }
+.card.task .btn.pill { justify-self: start; font-size: 13px; padding: 6px 12px; }
+.card.bonus { text-align: center; font-weight: 700; background: var(--purple); }
+.card.bonus.done { background: var(--green); }
+.task-pop { position: sticky; top: 8px; z-index: 20; display: grid; gap: 6px; margin-bottom: 10px; animation: pop .35s ease-out; }
+.task-pop > div { background: var(--green); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); padding: 8px 12px; font-size: 14px; }
+@keyframes pop { from { transform: translateY(-12px); opacity: 0; } to { transform: none; opacity: 1; } }

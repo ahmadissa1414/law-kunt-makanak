@@ -10,6 +10,7 @@ import { pickEvents, getEvent } from './events.js';
 import { endingOf, lifeSummary, gemsFor, ENDINGS } from './endings.js';
 import { writePast } from '../past.js';
 import { roastFor, JABS, EVENT_JABS, REACT, genBorn } from './roasts.js';
+import { track } from '../tasks.js';
 import { TRAITS, HABITS } from '../data.js';
 
 export const LIFE_KEY = 'lkm.life.v1';
@@ -138,7 +139,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const seed = item.id.startsWith('seed:');
     const hint = V.cur.hint;
     return `${top()}
-      ${seed ? nq('maqult', `[تذكر|تذكرين] ${item.data.from}؟ ما قلت لك؟`, 'remind') : ''}
+      ${seed ? nq('maqult', remind(item.data.from), 'remind') : ''}
       <div class="card ev">
         <div class="ev-title">${seed ? '⏳ رجعت لك' : 'لو كنت مكانك…'}</div>
         <p>${t(def.text(L, item.data))}</p>
@@ -171,6 +172,24 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const r = pick(pool);
     lastReact = r[1];
     return r;
+  }
+
+  // تذكير أبو ما قلت لك لما يرجع قرار قديم: صيغ كثيرة عشان ما يتكرر
+  function remind(from) {
+    return pick([
+      `[تذكر|تذكرين] ${from}؟ ما قلت لك؟`,
+      `${from}… [فاكر|فاكرة]؟ أنا فاكر، ومسجلها عندي.`,
+      `قلت لك يوم ${from} إنها بترجع… وهذي هي رجعت.`,
+      `الدنيا دوارة، و${from} لفت ورجعت لك.`,
+      `${from}؟ كنت [تحسبها|تحسبينها] انتهت؟ ما قلت لك؟`,
+      `أنا ما أنسى… ${from} للحين في دفتري.`,
+      `هذي ثمرة ${from}. حلوة ولا مرة؟ بنشوف.`,
+      `كل شي له يوم… ويوم ${from} وصل.`,
+      `لا [تقول|تقولين] ما قلت لك! قلت لك من ${from}.`,
+      `${from}… والحين [ذوق|ذوقي] النتيجة.`,
+      `ترى ${from} ما راحت، كانت تنتظر بس.`,
+      `الحياة تحب الإعادة… خصوصاً ${from}.`,
+    ]);
   }
 
   function revealView() {
@@ -285,9 +304,15 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     </div>`;
   }
 
+  // المهام اللي خلصت توها تطلع فوق
+  let pops = [];
+  const sig = (type, d) => { pops.push(...track(type, L, d)); };
+
   function render() {
     const views = { life: lifeView, event: eventView, reveal: revealView, summary: summaryView, person: personView, sheet: sheetView, end: endView };
-    app.innerHTML = t(`<div class="life">${views[V.view]()}</div>`);
+    const pop = pops.length ? `<div class="task-pop">${pops.map((w) => `<div>🎯 ${w.bonus ? w.text : `[خلصت|خلصتي] مهمة: ${w.text}`} <b>+${ar(w.gems)} 💎</b></div>`).join('')}</div>` : '';
+    pops = [];
+    app.innerHTML = t(`<div class="life">${pop}${views[V.view]()}</div>`);
   }
 
   // ---------- مجرى السنة ----------
@@ -304,7 +329,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     }
     const def = getEvent(item);
     if (!def) return nextInQueue();
-    if (item.id.startsWith('seed:')) L.yearSeed = true;
+    if (item.id.startsWith('seed:')) { L.yearSeed = true; sig('seed'); }
     const opts = def.opts(L, item.data).filter((o) => !o.if || o.if(L));
     let hint = null;
     try { hint = def.hint?.(L, item.data) || null; } catch { hint = null; }
@@ -326,6 +351,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const g = gemsFor(L, isNew);
     localStorage.setItem(GEMS_KEY, String(gems() + g));
     L.ending = { key: e.key, isNew, gems: g, sum: lifeSummary(L) };
+    sig('end', { key: e.key, isNew, secret: !!e.secret });
     arch.push({ name: L.p.name, gender: L.p.gender, look: L.p.look, born: genBorn(L), age: L.age, ending: e.key, city: L.city.name, parent: L.parent || null, gen: L.gen || 1, net: netWorth(L), kids: kids(L).length, at: Date.now() });
     localStorage.setItem(ARCH_KEY, JSON.stringify(arch.slice(-200)));
     V = { view: 'end' };
@@ -360,6 +386,8 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (pp) { pp.alive = false; pp.name = parent.name; }
     nl.gen = (L.gen || 1) + 1;
     nl.parent = { name: L.p.name, gender: L.p.gender };
+    L = nl;
+    sig('heir');
     open(nl);
   }
 
@@ -374,6 +402,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (a === 'year') {
       L.yearSeed = false;
       newYear(L, pickEvents);
+      sig('year');
       if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
       return nextInQueue();
     }
@@ -382,6 +411,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       let res = '';
       const b4 = { cash: L.cash, happy: L.st.happy, rep: L.st.rep, health: L.st.health, stress: L.st.stress, seeds: L.seeds.length };
       try { res = o.go(L, V.cur.item.data) || ''; } catch (e) { console.error(e); res = 'صار شي ما توقعه أحد… والحياة كملت.'; }
+      sig('choice', { ev: V.cur.item.id, t: o.t });
       V = { view: 'reveal' };
       V.reveal = res;
       V.react = reactTo(b4);
@@ -401,13 +431,14 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       const id = el.dataset.id;
       if (id === 'travel' || id === 'invest') { V = { view: 'sheet', sheet: id }; return render(); }
       V.toast = doAction(L, id);
+      sig('act', { id });
       const jab = JABS[id] && chance(0.55) ? pick(JABS[id].filter(([k]) => L.narr[k]?.alive)) : null;
       V.jab = jab || null;
       save();
       return render();
     }
-    if (a === 'travel') { V = { view: 'life', toast: doAction(L, 'travel', +el.dataset.i) }; save(); return render(); }
-    if (a === 'invest') { V = { view: 'life', toast: doAction(L, 'invest', [el.dataset.k, +el.dataset.a]) }; save(); return render(); }
+    if (a === 'travel') { V = { view: 'life', toast: doAction(L, 'travel', +el.dataset.i) }; sig('act', { id: 'travel', arg: +el.dataset.i }); save(); return render(); }
+    if (a === 'invest') { V = { view: 'life', toast: doAction(L, 'invest', [el.dataset.k, +el.dataset.a]) }; sig('act', { id: 'invest', arg: [el.dataset.k, +el.dataset.a] }); save(); return render(); }
     if (a === 'person') { V = { view: 'person', pid: el.dataset.id }; return render(); }
     if (a === 'more') { V.more = !V.more; return render(); }
     if (a === 'pback') { V = { view: 'life' }; return render(); }
@@ -426,6 +457,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       if (k === 'joke') { if (!once('joke')) msg = '{ابتسم|ابتسمت} مجاملة… النكتة نفسها مرتين ما تضبط.'; else if (chance(0.7)) { relTo(L, who, 5); fx(L, { happy: 3 }); msg = '{ضحك|ضحكت} لين {دمعت عيونه|دمعت عيونها}!'; } else { relTo(L, who, -2); msg = '{ما ضحك، وقال|ما ضحكت، وقالت}: «ثقيلة».'; } }
       if (k === 'help') { L.tp--; relTo(L, who, 12); fx(L, { rep: 2, stress: 2 }); msg = pick(['[ساعدت|ساعدتي]{ه|ها} في ترتيب المخزن، ولقيتوا أغراض من الثمانينات.', '[وديت|وديتي]{ه|ها} مشاويره، و{دعا|دعت} لك بكل إشارة.']); }
       V.ptoast = t(px(msg, g));
+      sig('person', { k, who: V.narr || person(L, V.pid)?.role });
       save();
       return render();
     }

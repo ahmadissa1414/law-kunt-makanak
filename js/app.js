@@ -7,6 +7,9 @@ import { gx, ar, SAR, pick, esc, gname } from './text.js';
 import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { GEN_TAG, genOf } from './life/roasts.js';
 import { albumScreen } from './album.js';
+import { tasksScreen } from './tasksui.js';
+import { today, swapTask } from './tasks.js';
+import { archive } from './life/ui.js';
 import { ENDINGS } from './life/endings.js';
 
 const KEY = 'lkm.v1';
@@ -48,6 +51,14 @@ const t = (s) => gx(s, S.p.gender || 'm');
 const look = () => ({ ...(S.p.look || defaultLook(S.p.gender || 'm', S.p.age)), gender: S.p.gender || 'm', age: S.p.age });
 const place = () => REGIONS.find((r) => r.key === S.p.region)?.places.find((c) => c.name === S.p.city);
 
+// جنس وعمر الشخصية الحالية (للمهام)
+function who() {
+  const life = loadLife();
+  if (life) return [life.p.gender, life.ending ? null : life.age];
+  const a = archive();
+  return [a[a.length - 1]?.gender || S.p.gender || 'm', null];
+}
+
 function go(screen) {
   S.screen = screen;
   render();
@@ -63,6 +74,7 @@ function home() {
   const life = loadLife();
   const alb = album();
   const found = ENDINGS.filter((e) => alb[e.key]).length;
+  const tk = today(who()[1]);
   return `
   <section class="home">
     <div class="wall">${faces}</div>
@@ -82,7 +94,7 @@ function home() {
     </div>` : ''}
     <nav class="bar-bottom">
       <button data-act="album"><i>📖</i><b>الألبوم</b><small>${ar(found)}/${ar(ENDINGS.length)}</small></button>
-      <button class="soon-b" disabled><i>🎯</i><b>المهام</b><small>قريباً</small></button>
+      <button data-act="tasks"><i>🎯</i><b>المهام</b><small>${ar(tk.list.filter((x) => x.done).length)}/${ar(tk.list.length)}</small></button>
       <button class="soon-b" disabled><i>🛍️</i><b>المتجر</b><small>قريباً</small></button>
       <div class="gems"><i>💎</i><b>${ar(gems())}</b></div>
     </nav>
@@ -293,7 +305,7 @@ function shell(body) {
 
 function render() {
   const views = { name: nameStep, age: ageStep, look: lookStep, traits: traitsStep, analysis: analysisStep, place: placeStep, past: pastStep, ready: readyStep };
-  app.innerHTML = S.screen === 'home' ? home() : S.screen === 'album' ? albumScreen(S) : t(shell(views[S.screen]()));
+  app.innerHTML = S.screen === 'home' ? home() : S.screen === 'album' ? albumScreen(S) : S.screen === 'tasks' ? tasksScreen(...who()) : t(shell(views[S.screen]()));
   const nm = document.getElementById('name');
   if (nm) nm.addEventListener('input', () => {
     S.p.name = nm.value;
@@ -355,6 +367,8 @@ const actions = {
   'open-saved'() { S = fresh(); S.fromSaved = true; go('ready'); },
   home() { go('home'); },
   album() { S.atab = 'end'; S.asel = null; go('album'); },
+  tasks() { go('tasks'); },
+  tswap(el) { swapTask(+el.dataset.i, who()[1]); render(); },
   atab(el) { S.atab = el.dataset.v; S.asel = null; render(); },
   acard(el) { S.asel = S.asel === el.dataset.v ? null : el.dataset.v; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   restart() { S = fresh(); go('name'); },

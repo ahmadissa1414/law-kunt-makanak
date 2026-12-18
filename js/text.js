@@ -6,7 +6,38 @@ export const ar = (n) => Number(n).toLocaleString('ar-SA', { maximumFractionDigi
 
 export const SAR = (n) => `${ar(n)} ريال`;
 
-export const pick = (a) => a[Math.floor(Math.random() * a.length)];
+// الاختيار العشوائي بذاكرة: يفضّل الكلام اللي ما طلع لك من زمان، عشان ما يتكرر عليك.
+// الذاكرة محفوظة في الجهاز، وتشمل كل الحيوات.
+const SEEN_KEY = 'lkm.seen.v1';
+const hasLS = typeof localStorage !== 'undefined';
+let seen = null;
+let seq = 0;
+let timer = null;
+const keyOf = (x) => (typeof x === 'string' ? x : Array.isArray(x) && x.every((v) => typeof v === 'string') ? x.join('¦') : null);
+function mem() {
+  if (seen) return seen;
+  try { const o = JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; seen = new Map(o.m || []); seq = o.s || 0; } catch { seen = new Map(); }
+  return seen;
+}
+function flush() {
+  timer = null;
+  let arr = [...seen];
+  if (arr.length > 4000) { arr.sort((a, b) => b[1] - a[1]); arr = arr.slice(0, 3000); seen = new Map(arr); }
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ m: arr, s: seq })); } catch { /* المساحة خلصت */ }
+}
+export const pick = (a) => {
+  if (!a || a.length < 2 || !hasLS) return a?.[Math.floor(Math.random() * (a?.length || 0))];
+  const ks = a.map(keyOf);
+  if (ks.some((k) => k === null || k.length < 6)) return a[Math.floor(Math.random() * a.length)];
+  const m = mem();
+  let best = [];
+  let bt = Infinity;
+  ks.forEach((k, i) => { const v = m.get(k) || 0; if (v < bt) { bt = v; best = [i]; } else if (v === bt) best.push(i); });
+  const i = best[Math.floor(Math.random() * best.length)];
+  m.set(ks[i], ++seq);
+  if (!timer) timer = setTimeout(flush, 400);
+  return a[i];
+};
 
 export const chance = (p) => Math.random() < p;
 

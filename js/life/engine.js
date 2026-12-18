@@ -47,7 +47,7 @@ export function startLife(profile, past) {
   const city = region.places.find((c) => c.name === p.city);
   const has = (k) => p.traits.includes(k);
   const L = {
-    v: 1, p, age, year: 0, born: p.born || new Date().getFullYear() - age,
+    v: 1, lid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p, age, year: 0, born: p.born || new Date().getFullYear() - age,
     city: { name: city.name, region: region.name, cost: city.cost, jobs: city.jobs },
     cash: past.cash,
     debts: past.debts.map(([name, left]) => ({ name, left, pay: roundTo(Math.max(6000, left / 5), 500) })),
