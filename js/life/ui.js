@@ -138,7 +138,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     return `${top()}${wall()}${last}${card()}
       <div class="acts-head"><b>وش [بتسوي|بتسوين] هالسنة؟</b><span class="tp">نقاط الوقت ${dots}</span></div>
       <div class="acts">${acts.map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}</div>
-      ${V.toast ? `<div class="toast2">${t(V.toast)}</div>` : ''}
+      ${V.toast ? `<div class="toast2" onclick="this.remove()">${t(V.toast)}</div>` : ''}
       ${V.toast && V.jab ? nq(V.jab[0], V.jab[1], 'jab') : ''}
       <div class="footer two"><button class="btn big green" data-l="year">${{ 1: 'سنة جديدة +١', 2: 'كمّل +سنتين', 3: 'كمّل +٣ سنين' }[L.pace || 1]}</button><button class="btn ff" data-l="ff">⏩ ٥ سنين</button></div>
       <p class="whisper">${t('«⏩» [يقدّم|يقدّمين] ٥ سنين، ويوقف إذا صار شي مهم.')}</p>`;
@@ -149,7 +149,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const seed = item.id.startsWith('seed:');
     const hint = V.cur.hint;
     return `${top()}
-      ${V.toast ? `<div class="toast2">${t(V.toast)}</div>` : ''}
+      ${V.toast ? `<div class="toast2" onclick="this.remove()">${t(V.toast)}</div>` : ''}
       ${seed ? nq('maqult', remind(item.data.from), 'remind') : ''}
       <div class="card ev">
         <div class="ev-title">${seed ? '⏳ رجعت لك' : `${PACK_ICON[item.id.slice(0, 3)] || ''} لو كنت مكانك…`}</div>
@@ -275,7 +275,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
         <button class="act" data-l="pact" data-k="joke"><i>😂</i>[ضحّك|ضحّكي]{ه|ها}</button>
         ${!narrKey && ['father', 'mother', 'spouse'].includes(person(L, V.pid)?.role) && L.age >= 18 ? `<button class="act" data-l="pact" data-k="help" ${L.tp <= 0 ? 'disabled' : ''}><i>🧰</i>[ساعد|ساعدي]{ه|ها} بشغلة</button>` : ''}
       </div>`, pg)}
-      ${V.ptoast ? `<div class="toast2">${V.ptoast}</div>` : ''}
+      ${V.ptoast ? `<div class="toast2" onclick="this.remove()">${V.ptoast}</div>` : ''}
       <button class="btn pill" data-l="back">رجوع</button></div>`;
   }
 

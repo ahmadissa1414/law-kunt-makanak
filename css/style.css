@@ -209,7 +209,10 @@ input[type=range] { width: 100%; accent-color: var(--green-d); height: 30px; }
 .act:nth-child(4n+4) { background: var(--green); }
 .act:disabled { opacity: .4; }
 .act:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
-.toast2 { background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px; box-shadow: var(--shadow); animation: pop .3s ease-out; }
+/* إشعار نتيجة الفعل: يطلع فوق ٥ ثواني ويروح. الضغط عليه يقفله */
+.toast2 { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; width: min(92vw, 440px); transform: translateX(-50%); z-index: 60; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px; box-shadow: var(--shadow); cursor: pointer; animation: toastIn .3s ease-out, toastOut .4s ease-in 4.6s forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes toastOut { to { opacity: 0; transform: translate(-50%, -24px); visibility: hidden; pointer-events: none; } }
 
 .card.ev { background: #fffdf3; }
 .ev-title { font: 700 20px 'Marhey'; margin-bottom: 6px; }
