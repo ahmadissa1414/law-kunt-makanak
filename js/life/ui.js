@@ -116,7 +116,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const last = L.lastLine ? `<div class="lastline">📅 ${t(L.lastLine)}</div>` : '';
     return `${top()}${wall()}${last}${card()}
       <div class="acts-head"><b>وش [بتسوي|بتسوين] هالسنة؟</b><span class="tp">نقاط الوقت ${dots}</span></div>
-      <div class="acts">${(V.more ? acts : acts.slice(0, 8)).map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}${acts.length > 8 ? `<button class="act more" data-l="more"><i>${V.more ? '🔼' : '➕'}</i>${V.more ? 'أقل' : `المزيد (${ar(acts.length - 8)})`}</button>` : ''}</div>
+      <div class="acts">${acts.map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}</div>
       ${V.toast ? `<div class="toast2">${t(V.toast)}</div>` : ''}
       <div class="footer"><button class="btn big green" data-l="year">سنة جديدة +١</button></div>`;
   }
