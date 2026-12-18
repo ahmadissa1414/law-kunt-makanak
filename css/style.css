@@ -261,3 +261,5 @@ input[type=range] { width: 100%; accent-color: var(--green-d); height: 30px; }
 .stepper b { min-width: 22px; text-align: center; font-size: 18px; }
 .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #3b2a22; background: #ffe08a; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 3px 0 #3b2a22; }
 .stepper button:disabled { opacity: .35; box-shadow: none; }
+.quote.jab { margin-top: 8px; }
+.quote.jab p { font-size: 14px; }
