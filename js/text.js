@@ -26,3 +26,5 @@ export function count(n, one, two, few, many) {
 
 // اسم الشي حسب الجنس: {name, nameF}
 export const gname = (o, gender) => (gender === 'f' && o.nameF ? o.nameF : o.name);
+
+export const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));

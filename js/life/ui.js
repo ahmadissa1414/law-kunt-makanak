@@ -1,0 +1,360 @@
+// شاشات الحياة: جدار العائلة، وبطاقة الشخصية، والأفعال، والمواقف، وملخص السنة، والنهاية.
+import { NARRATORS, stageOf, REGIONS } from '../data.js';
+import { avatar } from '../avatar.js';
+import { gx, ar, SAR, pick, esc, gname, chance, rint, roundTo } from '../text.js';
+import {
+  T, newYear, finishYear, actionsFor, doAction, startLife, repPhrase, mood, MOOD_WORD, jobLine, roleName, alive,
+  person, relTo, fx, debtTotal, invTotal, netWorth, TRIPS, INV_NAMES, heirOf, kids,
+} from './engine.js';
+import { pickEvents, getEvent } from './events.js';
+import { endingOf, lifeSummary, gemsFor, ENDINGS } from './endings.js';
+import { writePast } from '../past.js';
+import { TRAITS, HABITS } from '../data.js';
+
+export const LIFE_KEY = 'lkm.life.v1';
+const ALBUM_KEY = 'lkm.album.v1';
+const GEMS_KEY = 'lkm.gems.v1';
+const FEMALE_N = ['oloom', 'jadda', 'wasfa', 'trend'];
+
+export const loadLife = () => { try { return JSON.parse(localStorage.getItem(LIFE_KEY)); } catch { return null; } };
+export const album = () => { try { return JSON.parse(localStorage.getItem(ALBUM_KEY)) || {}; } catch { return {}; } };
+export const gems = () => +(localStorage.getItem(GEMS_KEY) || 0);
+
+const TIPS = {
+  wasfa: ['نوم ٧ ساعات أحسن من أي فيتامين.', 'امش[|ي] نص ساعة كل يوم، والباقي علي.', 'قلل[|ي] السكر والملح، وكثر[|ي] الموية.', 'الفحص الدوري مرة بالسنة يكشف المشكلة وهي صغيرة.'],
+  qurshain: ['ادخر[|ي] ١٠٪ من دخلك أول ما ينزل، قبل لا تصرف ريال.', 'القرض الاستهلاكي يخليك تدفع الشي مرتين.', 'خل[|ي] عندك فلوس طوارئ تكفي ٣ شهور، هذي اللي تنيمك مرتاح[|ة].', 'قبل أي شرية كبيرة، اصبر[|ي] أسبوع.'],
+  jadda: ['كان زمان الريال يشري لك فطور وغدا، الحين ما يشري موية.', 'كان زمان نضحك على أقل شي… خذ[|ي] الحياة ببساطة.', 'الأسعار تزيد كل سنة يا [ولدي|بنتي]، والفلوس النايمة تخسر قيمتها.'],
+  areef: ['السوق بيطلع، أنا متأكد… تقريباً.', 'لو سمعت كلامي كان الحين عندك عمارة.', 'الذهب؟ الأسهم؟ العقار؟ كلها ممتازة، المهم تدخل[|ين] الحين!'],
+  law: ['لو رجع فيني الزمن، كان سويت كل شي بالعكس.', 'لو… لو… بس يلا، المهم الجاي.', 'لو تعلمت لغة وأنا صغير، كان الحين أنا سفير.'],
+  oloom: ['سمعت إن بنت فلان تزوجت، وولد علان توظف. وانت وش أخبارك؟', 'أنا أعرف أخبار العايلة قبل ما تصير.', 'العايلة تجتمع الجمعة، لا تغيب[|ين]!'],
+  trend: ['لبست نفس الثوب مرتين بالأسبوع؟ يا فضيحتك.', 'صورتك الأخيرة جابت ٣ لايكات… منها أنا.', 'السمعة تتبني بسنين وتطيح بستوري.'],
+  maqult: ['كل قرار تسويه اليوم بيرجع لك يوم… ما قلت لك؟', 'الأيام تدور، والأشياء ترجع لأهلها.', 'قلت لك من زمان، بس محد يسمعني.'],
+};
+
+export function createLifeUI({ app, goHome, onNewLife }) {
+  let L = null;
+  let V = { view: 'life' };
+
+  const t = (s) => T(L, s);
+  const save = () => localStorage.setItem(LIFE_KEY, JSON.stringify(L));
+
+  function open(life) {
+    L = life;
+    V = { view: L.ending ? 'end' : 'life' };
+    save();
+    render();
+  }
+
+  function begin(profile, past) {
+    open(startLife(profile, past));
+  }
+
+  function nq(key, text, cls = '') {
+    const n = NARRATORS[key];
+    const st = L.narr[key];
+    const f = FEMALE_N.includes(key);
+    const dead = st && !st.alive;
+    const look = { ...n.look, age: st?.age ?? n.look.age };
+    return `<div class="quote ${cls}"><div class="frame sm">${avatar(look, 50)}</div><div><b>${n.name}${dead ? ` <small>${f ? 'الله يرحمها' : 'الله يرحمه'}</small>` : ''}</b><p>${dead ? (f ? 'كانت تقول: ' : 'كان يقول: ') : ''}«${t(text)}»</p></div></div>`;
+  }
+
+  function bar(v, cls = '') {
+    return `<div class="sbar ${cls}"><i style="width:${Math.max(4, v)}%"></i></div>`;
+  }
+
+  function top() {
+    const st = stageOf(L.age);
+    return `<header class="ltop">
+      <button class="btn icon" data-l="home" aria-label="الرئيسية">⌂</button>
+      <div class="who"><b>${esc(L.p.name)}</b><small>${ar(L.age)} سنة · ${gname(st, L.p.gender)}</small></div>
+      <div class="cash">💰 ${SAR(L.cash)}</div>
+    </header>`;
+  }
+
+  function wall() {
+    const order = ['father', 'mother', 'spouse', 'kid', 'sib', 'friend'];
+    const ppl = alive(L).sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role));
+    const fam = ppl.map((x) => `<button class="pf" data-l="person" data-id="${x.id}">
+        <div class="frame">${avatar({ ...x.look, gender: x.gender, age: x.age, mood: x.rel > 65 ? 'happy' : x.rel < 35 ? 'sad' : 'neutral' }, 54)}</div>
+        <small>${roleName(x)}</small><b>${esc(x.name)} · ${ar(x.age)}</b>${bar(x.rel, 'rel')}</button>`).join('');
+    const nar = Object.entries(L.narr).filter(([, n]) => n.alive).map(([k, n]) => `<button class="pf nar" data-l="narr" data-id="${k}">
+        <div class="frame sm">${avatar({ ...NARRATORS[k].look, age: n.age }, 44)}</div><small>${NARRATORS[k].name.split(' ').slice(0, 1).join(' ')}</small><b>${NARRATORS[k].name.split(' ').slice(1).join(' ')}</b>${bar(n.rel, 'rel')}</button>`).join('');
+    return `<div class="wall2"><div class="rail">${fam}${nar ? `<div class="sep"></div>${nar}` : ''}</div></div>`;
+  }
+
+  function card() {
+    const m = mood(L);
+    const look = { ...L.p.look, gender: L.p.gender, age: L.age, mood: m };
+    const debt = debtTotal(L);
+    const inv = invTotal(L);
+    return `<div class="card me">
+      <div class="frame">${avatar(look, 86)}</div>
+      <div class="stats">
+        <div class="srow"><span>❤️ الصحة</span>${bar(L.st.health, L.st.health < 35 ? 'low' : '')}</div>
+        <div class="srow"><span>😊 السعادة</span>${bar(L.st.happy, L.st.happy < 35 ? 'low' : '')}</div>
+        <div class="line">⭐ ${repPhrase(L)}</div>
+        <div class="line">💼 ${t(jobLine(L))}</div>
+        ${debt ? `<div class="line warn">🧾 ديون: ${SAR(debt)}</div>` : ''}
+        ${inv ? `<div class="line">📈 استثمارات: ${SAR(inv)}</div>` : ''}
+        <div class="line mood">المزاج: ${t(MOOD_WORD[m])}</div>
+      </div>
+    </div>`;
+  }
+
+  function lifeView() {
+    const acts = actionsFor(L);
+    const dots = Array.from({ length: L.age < 13 ? 2 : 3 }, (_, i) => `<i class="${i < L.tp ? 'on' : ''}"></i>`).join('');
+    const last = L.lastLine ? `<div class="lastline">📅 ${t(L.lastLine)}</div>` : '';
+    return `${top()}${wall()}${last}${card()}
+      <div class="acts-head"><b>وش [بتسوي|بتسوين] هالسنة؟</b><span class="tp">نقاط الوقت ${dots}</span></div>
+      <div class="acts">${acts.map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}</div>
+      ${V.toast ? `<div class="toast2">${t(V.toast)}</div>` : ''}
+      <div class="footer"><button class="btn big green" data-l="year">سنة جديدة +١</button></div>`;
+  }
+
+  function eventView() {
+    const { def, item, opts } = V.cur;
+    const seed = item.id.startsWith('seed:');
+    const hint = def.hint?.(L, item.data);
+    return `${top()}
+      ${seed ? nq('maqult', `تذكر ${item.data.from}؟ ما قلت لك؟`, 'remind') : ''}
+      <div class="card ev">
+        <div class="ev-title">${seed ? '⏳ رجعت لك' : 'لو كنت مكانك…'}</div>
+        <p>${t(def.text(L, item.data))}</p>
+      </div>
+      ${hint ? nq(hint[0], hint[1]) : ''}
+      <div class="opts2">${opts.map((o, i) => `<button class="btn opt" data-l="choose" data-i="${i}">${t(typeof o.t === 'function' ? o.t(L) : o.t)}</button>`).join('')}</div>
+      <p class="whisper">${t('قرارك ممكن يرجع لك بعد سنين…')}</p>`;
+  }
+
+  function revealView() {
+    const m = mood(L);
+    return `${top()}
+      <div class="reveal">
+        <div class="frame">${avatar({ ...L.p.look, gender: L.p.gender, age: L.age, mood: m }, 96)}</div>
+        <div class="card"><p>${t(V.reveal)}</p></div>
+      </div>
+      <div class="footer"><button class="btn big green" data-l="next">كمّل</button></div>`;
+  }
+
+  function narrComment(s) {
+    const aliveN = Object.entries(L.narr).filter(([, n]) => n.alive).map(([k]) => k);
+    let key;
+    if (s.seed) key = 'maqult';
+    else if (L.st.health < 45 && s.before.health - L.st.health > 2) key = 'wasfa';
+    else if (debtTotal(L) > 0 && s.net < 0) key = 'qurshain';
+    else if (s.net > 60000) key = 'areef';
+    else if (!L.people.some((x) => x.role === 'spouse' && x.alive) && L.age >= 24 && L.age <= 40) key = 'oloom';
+    else if (L.st.happy < 40) key = 'jadda';
+    else key = pick(Object.keys(TIPS));
+    if (!aliveN.includes(key) && chance(0.5)) key = pick(aliveN.length ? aliveN : ['maqult']);
+    return nq(key, pick(TIPS[key]));
+  }
+
+  function summaryView() {
+    const s = V.sum;
+    const lines = s.out.length ? s.out : ['سنة هادية، ومرت بسلام.'];
+    const money = L.age >= 16 ? `<div class="money-row"><div>📥 الدخل<b>${SAR(s.inc)}</b></div><div>📤 المصاريف<b>${SAR(s.exp)}</b></div></div>` : '';
+    return `${top()}
+      <div class="card sum">
+        <h3>ملخص سنة عمر ${ar(L.age)}</h3>
+        <ul>${lines.map((l) => `<li>${t(l)}</li>`).join('')}</ul>
+        ${money}
+      </div>
+      ${narrComment(s)}
+      <div class="footer"><button class="btn big green" data-l="sumdone">${L.dead ? 'وش صار…' : 'كمّل'}</button></div>`;
+  }
+
+  function personView() {
+    const narrKey = V.narr;
+    let head;
+    let rel;
+    let extra = '';
+    if (narrKey) {
+      const n = NARRATORS[narrKey];
+      const st = L.narr[narrKey];
+      rel = st.rel;
+      head = `<div class="frame big">${avatar({ ...n.look, age: st.age }, 120)}</div><h2>${n.name}</h2><small>${ar(st.age)} سنة</small>`;
+      extra = nq(narrKey, pick(TIPS[narrKey]));
+    } else {
+      const x = person(L, V.pid);
+      rel = x.rel;
+      head = `<div class="frame big">${avatar({ ...x.look, gender: x.gender, age: x.age, mood: x.rel > 65 ? 'happy' : x.rel < 35 ? 'sad' : 'neutral' }, 120)}</div><h2>${esc(x.name)}</h2><small>${roleName(x)} · ${ar(x.age)} سنة</small>`;
+    }
+    const relWord = rel >= 80 ? 'علاقتكم ما تنوصف' : rel >= 60 ? 'علاقتكم حلوة' : rel >= 40 ? 'علاقتكم عادية' : rel >= 20 ? 'علاقتكم باردة' : 'بينكم جفا';
+    return `${top()}<div class="person">${head}
+      <div class="relbox"><span>${relWord}</span>${bar(rel, 'rel big')}</div>${extra}
+      <div class="acts">
+        <button class="act" data-l="pact" data-k="time" ${L.tp <= 0 ? 'disabled' : ''}><i>🫖</i>${t('اقعد معه وقت')}</button>
+        <button class="act" data-l="pact" data-k="gift" ${L.cash < 300 ? 'disabled' : ''}><i>🎁</i>هدية (٣٠٠ ريال)</button>
+        <button class="act" data-l="pact" data-k="call"><i>📞</i>اتصل وسلّم</button>
+      </div>
+      <button class="btn pill" data-l="back">رجوع</button></div>`;
+  }
+
+  function sheetView() {
+    if (V.sheet === 'travel') {
+      return `${top()}<h3 class="sec">وين [تبي|تبين] [تسافر|تسافرين]؟</h3><div class="list">${TRIPS.map(([d, c], i) => `<button class="row-btn" data-l="travel" data-i="${i}"><b>✈️ ${d}</b><span>${SAR(c)}</span></button>`).join('')}</div><button class="btn pill" data-l="back">رجوع</button>`.replace(/\[[^\]]*\|[^\]]*\]/g, (m) => t(m));
+    }
+    const amounts = [0.25, 0.5].map((f) => roundTo(L.cash * f, 100)).filter((a) => a >= 1000);
+    const kinds = [['deposit', '🏦', 'وديعة بنكية', 'آمنة، وربحها قليل'], ['gold', '🥇', 'ذهب', 'يحفظ القيمة غالباً'], ['stocks', '📊', 'أسهم', 'ممكن تكسب كثير… أو تخسر']];
+    return `${top()}<h3 class="sec">وين [تحط|تحطين] فلوسك؟</h3>
+      ${nq('areef', 'الأسهم! الأسهم! … أو الذهب. المهم لا تخليها نايمة.')}
+      ${amounts.length ? `<div class="list">${kinds.map(([k, i, n, d]) => `<div class="inv"><div><b>${i} ${n}</b><small>${d}</small></div><div class="pills">${amounts.map((a) => `<button data-l="invest" data-k="${k}" data-a="${a}">${SAR(a)}</button>`).join('')}</div></div>`).join('')}</div>` : '<div class="card">فلوسك ما تكفي للاستثمار الحين. جمّع شوي وارجع.</div>'}
+      <button class="btn pill" data-l="back">رجوع</button>`.replace(/\[[^\]]*\|[^\]]*\]/g, (m) => t(m));
+  }
+
+  function endView() {
+    const e = ENDINGS.find((x) => x.key === L.ending.key);
+    const s = L.ending.sum;
+    const heir = heirOf(L);
+    const look = { ...L.p.look, gender: L.p.gender, age: L.age, mood: 'neutral' };
+    return `<div class="end">
+      <div class="frame big">${avatar(look, 110)}</div>
+      <small>${esc(L.p.name)} · ${ar(L.age)} سنة</small>
+      <div class="end-icon">${e.icon}</div>
+      <h2>${t(e.name)}</h2>
+      ${L.ending.isNew ? '<span class="badge">نهاية جديدة في الألبوم!</span>' : ''}
+      <p>${t(e.desc)}</p>
+      <div class="facts">
+        <div class="fact"><i>💰</i><small>الثروة</small><b>${SAR(s.net)}</b></div>
+        <div class="fact"><i>👨‍👩‍👧</i><small>العيال</small><b>${ar(s.kids)}</b></div>
+        ${s.best ? `<div class="fact wide"><i>🏆</i><small>أفضل قرار</small><b>${t(s.best.text)} (عمر ${ar(s.best.age)})</b></div>` : ''}
+        ${s.worst ? `<div class="fact wide"><i>🤦</i><small>أسوأ قرار</small><b>${t(s.worst.text)} (عمر ${ar(s.worst.age)})</b></div>` : ''}
+        <div class="fact money wide"><i>💎</i><small>جواهر انكسبت</small><b>${ar(L.ending.gems)}</b></div>
+      </div>
+      ${heir ? `<button class="btn big green" data-l="heir">[كمّل|كمّلي] حياتك ${heir.gender === 'f' ? 'ببنتك' : 'بولدك'} ${esc(heir.name)} (${ar(heir.age)} سنة)</button>` : ''}
+      <button class="btn big ${heir ? '' : 'green'}" data-l="newlife">حياة جديدة</button>
+      <button class="btn pill" data-l="home">الرئيسية</button>
+    </div>`;
+  }
+
+  function render() {
+    const views = { life: lifeView, event: eventView, reveal: revealView, summary: summaryView, person: personView, sheet: sheetView, end: endView };
+    app.innerHTML = t(`<div class="life">${views[V.view]()}</div>`);
+  }
+
+  // ---------- مجرى السنة ----------
+
+  function nextInQueue() {
+    const item = L.queue.shift();
+    if (!item) {
+      const s = finishYear(L);
+      s.seed = L.yearSeed;
+      V = { view: 'summary', sum: s };
+      L.lastLine = s.out[0] || null;
+      save();
+      return render();
+    }
+    const def = getEvent(item);
+    if (!def) return nextInQueue();
+    if (item.id.startsWith('seed:')) L.yearSeed = true;
+    const opts = def.opts(L, item.data).filter((o) => !o.if || o.if(L));
+    V = { view: 'event', cur: { item, def, opts } };
+    save();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function end() {
+    const e = endingOf(L);
+    const alb = album();
+    const isNew = !alb[e.key];
+    alb[e.key] = (alb[e.key] || 0) + 1;
+    localStorage.setItem(ALBUM_KEY, JSON.stringify(alb));
+    const g = gemsFor(L, isNew);
+    localStorage.setItem(GEMS_KEY, String(gems() + g));
+    L.ending = { key: e.key, isNew, gems: g, sum: lifeSummary(L) };
+    V = { view: 'end' };
+    save();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function heirLife() {
+    const h = heirOf(L);
+    const net = Math.max(0, netWorth(L));
+    const share = roundTo(net * 0.4, 100);
+    const region = REGIONS.find((r) => r.places.some((c) => c.name === L.city.name)) || REGIONS.find((r) => r.key === L.p.region);
+    const city = region.places.find((c) => c.name === L.city.name) || region.places[0];
+    const pool = TRAITS.map((x) => x.key).sort(() => Math.random() - 0.5);
+    const traits = [L.p.traits[rint(0, 2)], ...pool.filter((k) => !L.p.traits.includes(k)).slice(0, 2)];
+    if (h.wise && !traits.includes('stingy')) traits[2] = 'stingy';
+    const habits = HABITS.filter((x) => !x.minAge || h.age >= x.minAge);
+    const profile = {
+      name: h.name, gender: h.gender, age: Math.min(75, Math.max(6, h.age)), look: { ...h.look, gender: h.gender, age: h.age },
+      traits: [...new Set(traits)].slice(0, 3), habit: pick(habits).key,
+      background: net > 800000 ? 'rich' : net > 150000 ? 'mid' : 'poor', region: region.key, city: city.name,
+    };
+    while (profile.traits.length < 3) profile.traits.push(pool.find((k) => !profile.traits.includes(k)));
+    const past = writePast(profile, city);
+    past.cash += share;
+    const parent = { name: L.p.name, gender: L.p.gender, ending: L.ending.key };
+    const nl = startLife(profile, past);
+    nl.lastLine = `${parent.gender === 'f' ? 'أمك' : 'أبوك'} ${parent.name} الله يرحم${parent.gender === 'f' ? 'ها' : 'ه'}، وترك لك ${SAR(share)}.`;
+    const pRole = parent.gender === 'f' ? 'mother' : 'father';
+    const pp = nl.people.find((x) => x.role === pRole);
+    if (pp) { pp.alive = false; pp.name = parent.name; }
+    nl.gen = (L.gen || 1) + 1;
+    open(nl);
+  }
+
+  // ---------- الأحداث ----------
+
+  app.addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-l]');
+    if (!el || el.disabled || !L || !document.querySelector('.life')) return;
+    const a = el.dataset.l;
+    V.toast = null;
+    if (a === 'home') { save(); return goHome(); }
+    if (a === 'year') {
+      L.yearSeed = false;
+      newYear(L, pickEvents);
+      if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
+      return nextInQueue();
+    }
+    if (a === 'choose') {
+      const o = V.cur.opts[+el.dataset.i];
+      let res = '';
+      try { res = o.go(L, V.cur.item.data) || ''; } catch (e) { console.error(e); res = 'صار شي ما توقعه أحد… والحياة كملت.'; }
+      V = { view: 'reveal' };
+      V.reveal = res;
+      save();
+      render();
+      return window.scrollTo(0, 0);
+    }
+    if (a === 'next') return nextInQueue();
+    if (a === 'sumdone') {
+      if (L.dead) return end();
+      V = { view: 'life' };
+      save();
+      render();
+      return window.scrollTo(0, 0);
+    }
+    if (a === 'act') {
+      const id = el.dataset.id;
+      if (id === 'travel' || id === 'invest') { V = { view: 'sheet', sheet: id }; return render(); }
+      V.toast = doAction(L, id);
+      save();
+      return render();
+    }
+    if (a === 'travel') { V = { view: 'life', toast: doAction(L, 'travel', +el.dataset.i) }; save(); return render(); }
+    if (a === 'invest') { V = { view: 'life', toast: doAction(L, 'invest', [el.dataset.k, +el.dataset.a]) }; save(); return render(); }
+    if (a === 'person') { V = { view: 'person', pid: el.dataset.id }; return render(); }
+    if (a === 'narr') { V = { view: 'person', narr: el.dataset.id }; return render(); }
+    if (a === 'back') { V = { view: 'life' }; return render(); }
+    if (a === 'pact') {
+      const who = V.narr || V.pid;
+      const k = el.dataset.k;
+      if (k === 'time') { L.tp--; relTo(L, who, 15); fx(L, { happy: 3, stress: -2 }); }
+      if (k === 'gift') { L.cash -= 300; relTo(L, who, 10); L.gifts++; }
+      if (k === 'call') { if (L.flags.called === L.age + who) return; L.flags.called = L.age + who; relTo(L, who, 4); }
+      save();
+      return render();
+    }
+    if (a === 'newlife') { localStorage.removeItem(LIFE_KEY); return onNewLife(); }
+    if (a === 'heir') return heirLife();
+  });
+
+  return { open, begin, isOpen: () => !!document.querySelector('.life') };
+}

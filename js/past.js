@@ -126,11 +126,14 @@ export function writePast(p, place) {
   let salary = 0;
   let married = false;
   let kids = 0;
+  const info = { kind: 'school', edu: 'school', major: null, title: null, sibs: 0, friend: null, house: 'family', grandkids: 0, perf: 55 };
 
   if (st === 'child' || st === 'teen') {
     const grade = gradeOf(age);
     const sibs = rint(0, 4);
     const friend = pick(FRIENDS[g === 'f' ? 'f' : 'm']);
+    info.sibs = sibs;
+    info.friend = friend;
     story.push(t(`عمرك ${ar(age)}، [تدرس|تدرسين] ${grade} في ${place.name}، و[صديقك|صديقتك] [المقرب|المقربة] ${friend}.`));
     facts.push(['🎒', 'الدراسة', grade]);
     facts.push(['👨‍👩‍👧', 'الإخوان', sibs ? count(sibs, 'أخ واحد', 'أخوين', 'إخوان') : 'وحيد أهلك']);
@@ -141,6 +144,7 @@ export function writePast(p, place) {
       cash = roundTo(rint(250, 700) * bgMul, 10);
       const level = has('ambitious') ? pick(['ممتاز', 'ممتاز', 'جيد جداً']) : has('lazy') ? pick(['جيد', 'على الحافة']) : pick(['جيد جداً', 'جيد', 'ممتاز']);
       facts.push(['📊', 'المستوى', level]);
+      info.perf = { 'ممتاز': 80, 'جيد جداً': 65, 'جيد': 50, 'على الحافة': 30 }[level];
       if (age >= 15 && (bg === 'poor' || has('ambitious')) && chance(0.6)) {
         const earned = rint(10, 18) * 100;
         cash += earned;
@@ -155,6 +159,7 @@ export function writePast(p, place) {
     const major = pick(MAJORS);
     if (st === 'youth' && age <= 22 && chance(0.6)) {
       student = true;
+      Object.assign(info, { kind: 'student', edu: 'hs', major: major[0] });
       edu = `طالب ${major[0]}`;
       story.push(t(`عمرك ${ar(age)}، [تدرس|تدرسين] ${major[0]} في جامعة ${place.name === 'الرياض' ? 'الملك سعود' : `في ${place.name}`}.`));
       edu = t(`[طالب|طالبة] ${major[0]}`);
@@ -162,6 +167,7 @@ export function writePast(p, place) {
     } else {
       const degree = age >= 22 && chance(degreeP);
       edu = degree ? `بكالوريوس ${major[0]}` : 'ثانوي';
+      Object.assign(info, { edu: degree ? 'degree' : 'hs', major: degree ? major[0] : null });
       const seniority = st === 'youth' ? 1 : st === 'adult' ? 1.45 + rint(0, 3) / 10 : 1.7;
       const placeMul = 0.9 + place.cost * 0.1;
       const jobless = chance(place.jobs <= 2 ? 0.18 : 0.08) && st !== 'elder';
@@ -170,25 +176,30 @@ export function writePast(p, place) {
         salary = roundTo(base * 1.6 * 0.65, 100);
         job = t(`[متقاعد|متقاعدة]، [كنت|كنتي] ${degree ? (g === 'f' ? major[2] : major[1]) : (g === 'f' ? 'موظفة' : 'موظف')}`);
         facts.push(['🧓', 'الشغل', t('[متقاعد|متقاعدة]')]);
+        Object.assign(info, { kind: 'retired', title: degree ? (g === 'f' ? major[2] : major[1]) : (g === 'f' ? 'موظفة' : 'موظف') });
         facts.push(['💵', 'التقاعد', `${SAR(salary)} بالشهر`]);
       } else if (jobless) {
         job = t('[تدور|تدورين] وظيفة');
         facts.push(['🔎', 'الشغل', job]);
+        info.kind = 'jobless';
       } else if (st !== 'youth' && (has('ambitious') || has('adventurous')) && chance(0.35)) {
         const biz = pick(['محل قهوة', 'مغسلة سيارات', 'متجر عبايات أونلاين', 'مطعم برجر صغير', 'مؤسسة صيانة']);
         salary = roundTo(rint(6000, 16000) * placeMul, 500);
         job = t(`[صاحب|صاحبة] ${biz}`);
         facts.push(['🏪', 'الشغل', job]);
+        Object.assign(info, { kind: 'biz', title: biz });
         facts.push(['💵', 'الدخل', `حوالي ${SAR(salary)} بالشهر، ويتغير`]);
       } else if (degree) {
         salary = roundTo(rint(major[3], major[4]) * seniority * placeMul, 250);
         job = g === 'f' ? major[2] : major[1];
+        Object.assign(info, { kind: 'job', title: job });
         facts.push(['💼', 'الشغل', job]);
         facts.push(['💵', 'الراتب', `${SAR(salary)} بالشهر`]);
       } else {
         const hs = pick(HS_JOBS);
         salary = roundTo(rint(hs[2], hs[3]) * Math.min(seniority, 1.4) * placeMul, 250);
         job = g === 'f' ? hs[1] : hs[0];
+        Object.assign(info, { kind: 'job', title: job });
         facts.push(['💼', 'الشغل', job]);
         facts.push(['💵', 'الراتب', `${SAR(salary)} بالشهر`]);
       }
@@ -219,10 +230,12 @@ export function writePast(p, place) {
       }
       if (st !== 'youth') {
         const own = st === 'elder' ? chance(0.8) : chance(bg === 'rich' ? 0.6 : 0.4);
-        facts.push(['🏠', 'السكن', own ? (st === 'adult' && chance(0.6) ? 'بيت ملك، وعليه قسط' : 'بيت ملك') : 'إيجار']);
+        info.house = own ? (st === 'adult' && chance(0.6) ? 'mortgage' : 'own') : 'rent';
+        facts.push(['🏠', 'السكن', { mortgage: 'بيت ملك، وعليه قسط', own: 'بيت ملك', rent: 'إيجار' }[info.house]]);
       }
       if (st === 'elder' && age >= 55 && married) {
         const gk = rint(1, Math.min(14, (age - 50) * 2));
+        info.grandkids = gk;
         facts.push(['🧒', 'الأحفاد', gk === 1 ? 'حفيد واحد' : gk === 2 ? 'حفيدين' : `${ar(gk)} أحفاد`]);
         story.push(t(`الدكتور قال لك [خفف|خففي] السكر، و[خففته|خففتيه] من ثلاث ملاعق لملعقتين ونص.`));
       }
@@ -257,5 +270,6 @@ export function writePast(p, place) {
   const seedPool = SEEDS[st === 'child' ? 'child' : st === 'teen' ? 'teen' : 'grown'];
   const seeds = [pick(seedPool)].map(([key, text]) => ({ key, text, delay: rint(2, 10) }));
 
-  return { story, facts, cash, job, salary, married, kids, debts, seeds };
+  if (st === 'youth') info.house = married ? 'rent' : 'family';
+  return { story, facts, cash, job, salary, married, kids, debts, seeds, info };
 }

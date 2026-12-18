@@ -4,6 +4,8 @@ import { avatar, defaultLook, SKINS, HAIRS, SCARVES, DRESSES, SCARF_NAMES, HEADS
 import { analyse } from './analysis.js';
 import { writePast } from './past.js';
 import { gx, ar, SAR, pick, esc, gname } from './text.js';
+import { createLifeUI, loadLife, album, gems } from './life/ui.js';
+import { ENDINGS } from './life/endings.js';
 
 const KEY = 'lkm.v1';
 const STEPS = ['name', 'age', 'look', 'traits', 'analysis', 'place', 'past', 'ready'];
@@ -26,6 +28,7 @@ const PAST_QUOTES = [
 const app = document.getElementById('app');
 let S = fresh();
 let saved = load();
+const lifeUI = createLifeUI({ app, goHome: () => go('home'), onNewLife: () => { S = fresh(); go('name'); } });
 
 function fresh() {
   return { screen: 'home', p: { name: '', gender: '', age: 25, look: null, traits: [], habit: '', background: '', region: '', city: '' }, past: null, quote: null, analysing: false };
@@ -55,21 +58,29 @@ function home() {
   const n = NARRATORS;
   const faces = ['maqult', 'oloom', 'qurshain', 'trend'].map((k) => `<div class="frame sm">${avatar(n[k].look, 58)}</div>`).join('');
   const sv = saved?.profile;
+  const life = loadLife();
+  const alb = album();
+  const found = ENDINGS.filter((e) => alb[e.key]).length;
   return `
   <section class="home">
     <div class="wall">${faces}</div>
     <h1 class="logo">لو كنت مكانك</h1>
     <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
     <button class="btn big green" data-act="new">حياة جديدة</button>
-    ${sv ? `
+    ${life ? `
+    <div class="card saved">
+      <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
+      <div><b>${esc(life.p.name)}</b><small>${life.ending ? 'انتهت حياته' : `${ar(life.age)} سنة · ${esc(life.city.name)}`}</small></div>
+      <button class="btn pill blue" data-act="continue-life">${life.ending ? 'النهاية' : 'كمّل'}</button>
+    </div>` : sv ? `
     <div class="card saved">
       <div class="frame">${avatar(sv.look, 64)}</div>
       <div><b>${esc(sv.name)}</b><small>${ar(sv.age)} سنة · ${esc(sv.city)}</small></div>
-      <button class="btn pill blue" data-act="open-saved">شوف</button>
+      <button class="btn pill blue" data-act="open-saved">ابدأ</button>
     </div>` : ''}
     <div class="soon">
-      <span>📖 الألبوم</span><span>✅ المهام</span><span>💎 المتجر</span>
-      <small>قريباً</small>
+      <span>📖 النهايات ${ar(found)} من ${ar(ENDINGS.length)}</span><span>💎 ${ar(gems())}</span>
+      <small>الألبوم والمهام والمتجر قريباً</small>
     </div>
   </section>`;
 }
@@ -223,11 +234,8 @@ function readyStep() {
       <div class="fact"><i>🏠</i><small>الأسرة</small><b>${BACKGROUNDS.find((b) => b.key === p.background).name}</b></div>
       <div class="fact money"><i>💰</i><small>الفلوس</small><b>${SAR(past.cash)}</b></div>
     </div>
-    <div class="card note">
-      <b>🚧 الجزء الجاي في البناء</b>
-      <p>${gx('شخصيتك محفوظة. عيش السنين والمواقف والقرارات هو القطعة الجاية، وأول ما تجهز [تكمل|تكملين] حياتك من هنا.', p.gender)}</p>
-    </div>
-    <button class="btn big green" data-act="restart">سوّ شخصية ثانية</button>
+    <button class="btn big green" data-act="start-life">ابدأ الحياة</button>
+    <button class="btn big" data-act="restart">سوّ شخصية ثانية</button>
     <button class="btn pill" data-act="home">الرئيسية</button>
   </div>`;
 }
@@ -302,6 +310,8 @@ const actions = {
   'open-saved'() { S = fresh(); S.fromSaved = true; go('ready'); },
   home() { go('home'); },
   restart() { S = fresh(); go('name'); },
+  'start-life'() { lifeUI.begin(saved.profile, saved.past); window.scrollTo(0, 0); },
+  'continue-life'() { lifeUI.open(loadLife()); window.scrollTo(0, 0); },
   back() {
     const i = STEPS.indexOf(S.screen);
     if (S.screen === 'ready' && S.fromSaved) return go('home');
