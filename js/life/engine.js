@@ -120,7 +120,7 @@ export function startLife(profile, past) {
 
 // ---------- أدوات ----------
 
-export const tpFor = (L) => (isKid(L) ? 2 : 3);
+export const tpFor = (L) => (isKid(L) ? 3 : 5);
 
 export function fx(L, o = {}) {
   for (const k of ['health', 'happy', 'rep', 'stress']) if (o[k]) L.st[k] = clamp(L.st[k] + o[k]);

@@ -3,7 +3,7 @@ import { NARRATORS, stageOf, REGIONS } from '../data.js';
 import { avatar } from '../avatar.js';
 import { gx, px, ar, SAR, pick, esc, gname, chance, rint, roundTo } from '../text.js';
 import {
-  T, newYear, finishYear, actionsFor, doAction, startLife, repPhrase, mood, MOOD_WORD, jobLine, roleName, alive,
+  T, tpFor, newYear, finishYear, actionsFor, doAction, startLife, repPhrase, mood, MOOD_WORD, jobLine, roleName, alive,
   person, relTo, fx, debtTotal, invTotal, netWorth, TRIPS, INV_NAMES, heirOf, kids,
 } from './engine.js';
 import { pickEvents, getEvent } from './events.js';
@@ -112,7 +112,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
 
   function lifeView() {
     const acts = actionsFor(L);
-    const dots = Array.from({ length: L.age < 13 ? 2 : 3 }, (_, i) => `<i class="${i < L.tp ? 'on' : ''}"></i>`).join('');
+    const dots = Array.from({ length: tpFor(L) }, (_, i) => `<i class="${i < L.tp ? 'on' : ''}"></i>`).join('');
     const last = L.lastLine ? `<div class="lastline">📅 ${t(L.lastLine)}</div>` : '';
     return `${top()}${wall()}${last}${card()}
       <div class="acts-head"><b>وش [بتسوي|بتسوين] هالسنة؟</b><span class="tp">نقاط الوقت ${dots}</span></div>
