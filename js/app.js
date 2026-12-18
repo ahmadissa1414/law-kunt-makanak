@@ -1,0 +1,380 @@
+// صانع الشخصية: الشاشات من البداية لين ما تجهز الشخصية بماضيها.
+import { STAGES, stageOf, TRAITS, HABITS, BACKGROUNDS, REGIONS, NARRATORS } from './data.js';
+import { avatar, defaultLook, SKINS, HAIRS, SCARVES, DRESSES, SCARF_NAMES, HEADS } from './avatar.js';
+import { analyse } from './analysis.js';
+import { writePast } from './past.js';
+import { gx, ar, SAR, pick, esc, gname } from './text.js';
+
+const KEY = 'lkm.v1';
+const STEPS = ['name', 'age', 'look', 'traits', 'analysis', 'place', 'past', 'ready'];
+const STEP_TITLES = {
+  name: 'مين انت؟', age: 'كم عمرك؟', look: 'شكلك', traits: 'طبعك',
+  analysis: 'تحليل شخصيتك', place: 'من وين؟', past: 'ماضيك', ready: 'حياتك جاهزة',
+};
+const NAMES = {
+  m: ['فهد', 'سلطان', 'نايف', 'عبدالرحمن', 'مشعل', 'راكان', 'يزيد', 'حمد', 'سعد', 'ريان'],
+  f: ['نورة', 'سارة', 'هيا', 'الجوهرة', 'لمى', 'دانة', 'ريما', 'منيرة', 'جود', 'وعد'],
+};
+const PAST_QUOTES = [
+  ['maqult', 'هالماضي فيه أشياء بترجع لك يوم… ما قلت لك؟'],
+  ['law', 'لو [كنت|كنتي] سمعت كلامي من زمان… بس يلا، الجاي أحسن.'],
+  ['oloom', 'أنا أعرف عن ماضيك أشياء ما [تعرفها|تعرفينها] [انت|انتي]!'],
+  ['jadda', 'كان زمان الماضي يتكتب بالقلم، والحين بضغطة زر!'],
+  ['areef', 'ماضيك؟ لو [استشرتني|استشرتيني] كان الحين عندك عمارة.'],
+];
+
+const app = document.getElementById('app');
+let S = fresh();
+let saved = load();
+
+function fresh() {
+  return { screen: 'home', p: { name: '', gender: '', age: 25, look: null, traits: [], habit: '', background: '', region: '', city: '' }, past: null, quote: null, analysing: false };
+}
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
+}
+function save() {
+  const { p, past } = S;
+  saved = { v: 1, profile: { ...p, look: look(), stage: stageOf(p.age).key, cash: past.cash }, past, savedAt: Date.now() };
+  localStorage.setItem(KEY, JSON.stringify(saved));
+}
+
+const t = (s) => gx(s, S.p.gender || 'm');
+const look = () => ({ ...(S.p.look || defaultLook(S.p.gender || 'm', S.p.age)), gender: S.p.gender || 'm', age: S.p.age });
+const place = () => REGIONS.find((r) => r.key === S.p.region)?.places.find((c) => c.name === S.p.city);
+
+function go(screen) {
+  S.screen = screen;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ---------- الشاشات ----------
+
+function home() {
+  const n = NARRATORS;
+  const faces = ['maqult', 'oloom', 'qurshain', 'trend'].map((k) => `<div class="frame sm">${avatar(n[k].look, 58)}</div>`).join('');
+  const sv = saved?.profile;
+  return `
+  <section class="home">
+    <div class="wall">${faces}</div>
+    <h1 class="logo">لو كنت مكانك</h1>
+    <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
+    <button class="btn big green" data-act="new">حياة جديدة</button>
+    ${sv ? `
+    <div class="card saved">
+      <div class="frame">${avatar(sv.look, 64)}</div>
+      <div><b>${esc(sv.name)}</b><small>${ar(sv.age)} سنة · ${esc(sv.city)}</small></div>
+      <button class="btn pill blue" data-act="open-saved">شوف</button>
+    </div>` : ''}
+    <div class="soon">
+      <span>📖 الألبوم</span><span>✅ المهام</span><span>💎 المتجر</span>
+      <small>قريباً</small>
+    </div>
+  </section>`;
+}
+
+function nameStep() {
+  const { name, gender } = S.p;
+  return `
+  <div class="stage">${gender ? avatar(look(), 120) : '<div class="silhouette">؟</div>'}</div>
+  <label class="field"><span>الاسم</span>
+    <div class="row"><input id="name" maxlength="16" value="${esc(name)}" placeholder="اكتب اسمك" autocomplete="off">
+    <button class="btn icon" data-act="rand-name" title="اسم عشوائي">🎲</button></div>
+  </label>
+  <div class="field"><span>الجنس</span>
+    <div class="seg">
+      <button class="${gender === 'm' ? 'on' : ''}" data-act="gender" data-v="m">ولد</button>
+      <button class="${gender === 'f' ? 'on' : ''}" data-act="gender" data-v="f">بنت</button>
+    </div>
+  </div>
+  ${footer(name.trim() && gender)}`;
+}
+
+function ageStep() {
+  const st = stageOf(S.p.age);
+  return `
+  <div class="stage">${avatar(look(), 120)}</div>
+  <div class="age-big">${ar(S.p.age)}<small>سنة</small></div>
+  <div class="chip-stage">${gname(st, S.p.gender)}</div>
+  <p class="hint">${t(st.line)}</p>
+  <input type="range" id="age" min="6" max="75" value="${S.p.age}">
+  <div class="stages">
+    ${STAGES.map((s) => `<button class="${s.key === st.key ? 'on' : ''}" data-act="stage" data-v="${s.key}">${gname(s, S.p.gender)}<small>${ar(s.from)}–${ar(s.to)}</small></button>`).join('')}
+  </div>
+  ${footer(true)}`;
+}
+
+function swatches(key, colors, cur) {
+  return `<div class="sw">${colors.map((c, i) => `<button style="--c:${c}" class="${cur === i ? 'on' : ''}" data-act="look" data-k="${key}" data-v="${i}"></button>`).join('')}</div>`;
+}
+
+function lookStep() {
+  const L = look();
+  const m = L.gender === 'm';
+  const kid = L.age < 13;
+  const rows = [`<div class="opt"><span>البشرة</span>${swatches('skin', SKINS, L.skin)}</div>`];
+  if (m) {
+    rows.push(`<div class="opt"><span>غطاء الراس</span><div class="pills">${HEADS.map(([k, n]) => `<button class="${L.head === k ? 'on' : ''}" data-act="look" data-k="head" data-v="${k}">${n}</button>`).join('')}</div></div>`);
+    if (L.head === 'none' && L.age < 55) rows.push(`<div class="opt"><span>الشعر</span>${swatches('hair', HAIRS, L.hair)}</div>`);
+    if (L.age >= 18) rows.push(`<div class="opt"><span>اللحية</span><div class="pills">${['بدون', 'خفيفة', 'كثيفة'].map((n, i) => `<button class="${(L.beard || 0) === i ? 'on' : ''}" data-act="look" data-k="beard" data-v="${i}">${n}</button>`).join('')}</div></div>`);
+  } else if (kid) {
+    rows.push(`<div class="opt"><span>الشعر</span>${swatches('hair', HAIRS, L.hair)}</div>`);
+    rows.push(`<div class="opt"><span>الفستان</span>${swatches('dress', DRESSES, L.dress)}</div>`);
+  } else {
+    rows.push(`<div class="opt"><span>الطرحة</span>${swatches('scarf', SCARVES, L.scarf)}<small class="sub">${SCARF_NAMES[L.scarf ?? 0]}</small></div>`);
+  }
+  rows.push(`<div class="opt"><span>نظارة</span><div class="pills"><button class="${!L.glasses ? 'on' : ''}" data-act="look" data-k="glasses" data-v="0">لا</button><button class="${L.glasses ? 'on' : ''}" data-act="look" data-k="glasses" data-v="1">إيه</button></div></div>`);
+  return `
+  <div class="stage tall">${avatar(L, 150)}<button class="btn icon float" data-act="rand-look" title="شكل عشوائي">🎲</button></div>
+  <div class="card opts">${rows.join('')}</div>
+  ${footer(true)}`;
+}
+
+function traitsStep() {
+  const { traits, habit, age, gender } = S.p;
+  const habits = HABITS.filter((h) => !h.minAge || age >= h.minAge);
+  return `
+  <h3 class="sec">اختر ٣ صفات <small>${ar(traits.length)} من ٣</small></h3>
+  <div class="grid3">
+    ${TRAITS.map((x) => `<button class="tchip ${traits.includes(x.key) ? 'on' : ''}" data-act="trait" data-v="${x.key}"><i>${x.icon}</i>${gname(x, gender)}</button>`).join('')}
+  </div>
+  <h3 class="sec">وعادة سيئة وحدة <small>كلنا عندنا وحدة</small></h3>
+  <div class="grid2">
+    ${habits.map((h) => `<button class="tchip ${habit === h.key ? 'on' : ''}" data-act="habit" data-v="${h.key}"><i>${h.icon}</i>${h.name}</button>`).join('')}
+  </div>
+  ${footer(traits.length === 3 && habit, 'حلّل شخصيتي')}`;
+}
+
+function analysisStep() {
+  if (S.analysing) {
+    return `<div class="loading"><div class="stage">${avatar({ ...look(), mood: 'neutral' }, 120)}</div><p>جاري تحليل شخصيتك<span class="dots"></span></p><small>${pick(['نراجع سجلك في قروب العايلة…', 'نسأل خالتك أم العلوم…', 'نحسب كم مرة أجلت المنبه…'])}</small></div>`;
+  }
+  const A = analyse(S.p);
+  const nar = NARRATORS[A.narrator.key];
+  return `
+  <div class="card analysis">
+    <div class="a-head">
+      <div class="frame">${avatar(look(), 72)}</div>
+      <div><small>تحليل شخصية</small><b>${esc(S.p.name)}</b><span class="badge">${A.title}</span></div>
+    </div>
+    <ul class="lines">${A.lines.map((l) => `<li>${l}</li>`).join('')}<li class="habit">${A.habitLine}</li></ul>
+    <div class="meters">${A.meters.map((m) => `<div class="meter"><span>${m.label}</span><div class="bar"><i style="width:${m.value}%"></i></div><b>${ar(m.value)}٪</b></div>`).join('')}</div>
+    <div class="predict"><b>توقعاتنا:</b> ${A.prediction}</div>
+  </div>
+  ${quote(nar, A.narrator.text)}
+  <div class="row2"><button class="btn pill" data-act="back">غيّر الصفات</button></div>
+  ${footer(true)}`;
+}
+
+function quote(nar, text) {
+  return `<div class="quote"><div class="frame sm">${avatar(nar.look, 54)}</div><div><b>${nar.name}</b><p>«${text}»</p></div></div>`;
+}
+
+function placeStep() {
+  const { background, region, city } = S.p;
+  const R = REGIONS.find((r) => r.key === region);
+  const P = place();
+  return `
+  <h3 class="sec">وضع أسرتك</h3>
+  <div class="bgs">
+    ${BACKGROUNDS.map((b) => `<button class="bgc ${background === b.key ? 'on' : ''}" data-act="bg" data-v="${b.key}"><i>${b.icon}</i><b>${b.name}</b><small>${b.line}</small></button>`).join('')}
+  </div>
+  <h3 class="sec">المنطقة</h3>
+  <div class="pills wrap">${REGIONS.map((r) => `<button class="${region === r.key ? 'on' : ''}" data-act="region" data-v="${r.key}">${r.name}</button>`).join('')}</div>
+  ${R ? `<h3 class="sec">المدينة أو المحافظة</h3>
+  <div class="pills wrap">${R.places.map((c) => `<button class="${city === c.name ? 'on' : ''}" data-act="city" data-v="${c.name}">${c.name}</button>`).join('')}</div>` : ''}
+  ${P ? `<div class="card flavor">📍 <b>${P.name}:</b> ${P.flavor}</div>` : ''}
+  ${footer(background && P, 'اكتب ماضيّ')}`;
+}
+
+function pastStep() {
+  if (!S.past) newPast();
+  const P = S.past;
+  const kid = S.p.age < 13;
+  const [qk, qt] = S.quote;
+  return `
+  <div class="card past">
+    <h3>${kid ? 'ذكرياتك لين الحين' : 'قصتك لين الحين'}</h3>
+    ${P.story.map((s) => `<p>${s}</p>`).join('')}
+  </div>
+  <div class="facts">
+    ${P.facts.map(([i, k, v]) => `<div class="fact"><i>${i}</i><small>${k}</small><b>${v}</b></div>`).join('')}
+    <div class="fact money"><i>💰</i><small>فلوسك الحين</small><b>${SAR(P.cash)}</b></div>
+  </div>
+  ${quote(NARRATORS[qk], t(qt))}
+  <div class="row2"><button class="btn pill orange" data-act="reroll">🎲 اكتب لي ماضي ثاني</button></div>
+  ${footer(true, 'اعتمد هالماضي')}`;
+}
+
+function readyStep() {
+  const p = saved?.profile || S.p;
+  const past = saved?.past || S.past;
+  const A = analyse(p);
+  const st = stageOf(p.age);
+  return `
+  <div class="ready">
+    <div class="frame big">${avatar({ ...p.look, gender: p.gender, age: p.age }, 150)}</div>
+    <h2>${esc(p.name)}</h2>
+    <span class="badge">${A.title}</span>
+    <div class="facts mini">
+      <div class="fact"><i>🎂</i><small>العمر</small><b>${ar(p.age)} · ${gname(st, p.gender)}</b></div>
+      <div class="fact"><i>📍</i><small>المكان</small><b>${esc(p.city)}</b></div>
+      <div class="fact"><i>🏠</i><small>الأسرة</small><b>${BACKGROUNDS.find((b) => b.key === p.background).name}</b></div>
+      <div class="fact money"><i>💰</i><small>الفلوس</small><b>${SAR(past.cash)}</b></div>
+    </div>
+    <div class="card note">
+      <b>🚧 الجزء الجاي في البناء</b>
+      <p>${gx('شخصيتك محفوظة. عيش السنين والمواقف والقرارات هو القطعة الجاية، وأول ما تجهز [تكمل|تكملين] حياتك من هنا.', p.gender)}</p>
+    </div>
+    <button class="btn big green" data-act="restart">سوّ شخصية ثانية</button>
+    <button class="btn pill" data-act="home">الرئيسية</button>
+  </div>`;
+}
+
+function footer(enabled, label = 'التالي') {
+  return `<div class="footer"><button class="btn big green" data-act="next" ${enabled ? '' : 'disabled'}>${label}</button></div>`;
+}
+
+function shell(body) {
+  const i = STEPS.indexOf(S.screen);
+  return `
+  <header class="top">
+    <button class="btn icon" data-act="back" aria-label="رجوع">→</button>
+    <div class="dots-bar">${STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <b>${STEP_TITLES[S.screen]}</b>
+  </header>
+  <main class="body">${body}</main>`;
+}
+
+function render() {
+  const views = { name: nameStep, age: ageStep, look: lookStep, traits: traitsStep, analysis: analysisStep, place: placeStep, past: pastStep, ready: readyStep };
+  app.innerHTML = S.screen === 'home' ? home() : shell(views[S.screen]());
+  const nm = document.getElementById('name');
+  if (nm) nm.addEventListener('input', () => {
+    S.p.name = nm.value;
+    document.querySelector('[data-act="next"]').disabled = !(S.p.name.trim() && S.p.gender);
+  });
+  const ag = document.getElementById('age');
+  if (ag) ag.addEventListener('input', () => setAge(+ag.value));
+}
+
+// ---------- المنطق ----------
+
+function setAge(a) {
+  S.p.age = a;
+  if (!S.p.look) S.p.look = defaultLook(S.p.gender, a);
+  const L = S.p.look;
+  if (a < 18) L.beard = 0;
+  if (S.p.habit === 'roadrage' && a < 16) S.p.habit = '';
+  S.past = null;
+  // تحديث خفيف بدون إعادة رسم السلايدر
+  const st = stageOf(a);
+  document.querySelector('.stage').innerHTML = avatar(look(), 120);
+  document.querySelector('.age-big').innerHTML = `${ar(a)}<small>سنة</small>`;
+  document.querySelector('.chip-stage').textContent = gname(st, S.p.gender);
+  document.querySelector('.hint').textContent = t(st.line);
+  document.querySelectorAll('.stages button').forEach((b) => b.classList.toggle('on', b.dataset.v === st.key));
+}
+
+function newPast() {
+  S.past = writePast(S.p, place());
+  const q = pick(PAST_QUOTES.filter(([k]) => !S.quote || k !== S.quote[0]));
+  S.quote = q;
+}
+
+function randomLook() {
+  const L = look();
+  L.skin = Math.floor(Math.random() * SKINS.length);
+  L.hair = Math.floor(Math.random() * HAIRS.length);
+  L.scarf = Math.floor(Math.random() * SCARVES.length);
+  L.dress = Math.floor(Math.random() * DRESSES.length);
+  L.glasses = Math.random() < 0.25;
+  if (L.gender === 'm') {
+    L.head = pick(HEADS)[0];
+    L.beard = L.age >= 18 ? Math.floor(Math.random() * 3) : 0;
+  }
+  S.p.look = L;
+}
+
+const actions = {
+  new() { S = fresh(); go('name'); },
+  'open-saved'() { S = fresh(); S.fromSaved = true; go('ready'); },
+  home() { go('home'); },
+  restart() { S = fresh(); go('name'); },
+  back() {
+    const i = STEPS.indexOf(S.screen);
+    if (S.screen === 'ready' && S.fromSaved) return go('home');
+    go(i <= 0 ? 'home' : STEPS[i - 1]);
+  },
+  next() {
+    const i = STEPS.indexOf(S.screen);
+    if (S.screen === 'traits') {
+      S.analysing = true;
+      go('analysis');
+      setTimeout(() => { S.analysing = false; render(); }, 1600);
+      return;
+    }
+    if (S.screen === 'past') save();
+    go(STEPS[i + 1]);
+  },
+  'rand-name'() {
+    if (!S.p.gender) S.p.gender = pick(['m', 'f']);
+    S.p.name = pick(NAMES[S.p.gender].filter((n) => n !== S.p.name));
+    render();
+  },
+  gender(el) {
+    if (S.p.gender !== el.dataset.v) {
+      S.p.gender = el.dataset.v;
+      S.p.look = defaultLook(S.p.gender, S.p.age);
+      S.past = null;
+    }
+    render();
+  },
+  stage(el) {
+    const s = STAGES.find((x) => x.key === el.dataset.v);
+    const mid = { child: 9, teen: 15, youth: 24, adult: 38, elder: 62 }[s.key];
+    setAge(mid);
+    document.getElementById('age').value = mid;
+  },
+  look(el) {
+    const L = look();
+    const { k, v } = el.dataset;
+    L[k] = k === 'head' ? v : k === 'glasses' ? v === '1' : +v;
+    S.p.look = L;
+    render();
+  },
+  'rand-look'() { randomLook(); render(); },
+  trait(el) {
+    const k = el.dataset.v;
+    const tr = S.p.traits;
+    if (tr.includes(k)) tr.splice(tr.indexOf(k), 1);
+    else if (tr.length < 3) tr.push(k);
+    else { tr.shift(); tr.push(k); }
+    S.past = null;
+    render();
+  },
+  habit(el) { S.p.habit = el.dataset.v; S.past = null; render(); },
+  bg(el) { S.p.background = el.dataset.v; S.past = null; render(); },
+  region(el) {
+    S.p.region = el.dataset.v;
+    const R = REGIONS.find((r) => r.key === S.p.region);
+    S.p.city = R.places.length === 1 ? R.places[0].name : '';
+    S.past = null;
+    render();
+  },
+  city(el) { S.p.city = el.dataset.v; S.past = null; render(); },
+  reroll() { newPast(); render(); window.scrollTo(0, 0); },
+};
+
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  actions[el.dataset.act]?.(el);
+});
+
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
