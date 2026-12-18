@@ -9,7 +9,7 @@ import {
 import { pickEvents, getEvent } from './events.js';
 import { endingOf, lifeSummary, gemsFor, ENDINGS } from './endings.js';
 import { writePast } from '../past.js';
-import { roastFor, JABS } from './roasts.js';
+import { roastFor, JABS, EVENT_JABS, REACT } from './roasts.js';
 import { TRAITS, HABITS } from '../data.js';
 
 export const LIFE_KEY = 'lkm.life.v1';
@@ -134,7 +134,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
   function eventView() {
     const { def, item, opts } = V.cur;
     const seed = item.id.startsWith('seed:');
-    const hint = def.hint?.(L, item.data);
+    const hint = V.cur.hint;
     return `${top()}
       ${seed ? nq('maqult', `[تذكر|تذكرين] ${item.data.from}؟ ما قلت لك؟`, 'remind') : ''}
       <div class="card ev">
@@ -146,6 +146,31 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       <p class="whisper">${t('قرارك ممكن يرجع لك بعد سنين…')}</p>`;
   }
 
+  // ردة فعل الرواة على نتيجة القرار
+  let lastReact = '';
+  function reactTo(b) {
+    if (!chance(0.7)) return null;
+    const d = { cash: L.cash - b.cash, happy: L.st.happy - b.happy, rep: L.st.rep - b.rep, health: L.st.health - b.health, stress: L.st.stress - b.stress };
+    const c = [];
+    if (d.cash <= -3000) c.push(['cashDown', Math.min(30, -d.cash / 1000)]);
+    if (d.cash >= 3000) c.push(['cashUp', Math.min(30, d.cash / 1000)]);
+    if (d.happy >= 6) c.push(['happyUp', d.happy]);
+    if (d.happy <= -4) c.push(['happyDown', -d.happy + 2]);
+    if (d.rep >= 4) c.push(['repUp', d.rep]);
+    if (d.rep <= -4) c.push(['repDown', -d.rep + 2]);
+    if (d.health <= -4) c.push(['healthDown', -d.health + 3]);
+    if (d.stress >= 7) c.push(['stressUp', d.stress]);
+    if (L.seeds.length > b.seeds) c.push(['seed', 9]);
+    c.sort((x, y) => y[1] - x[1]);
+    const kind = c[0]?.[0] || 'plain';
+    if (kind === 'plain' && !chance(0.4)) return null;
+    const pool = REACT[kind].filter(([k, s]) => L.narr[k]?.alive && s !== lastReact);
+    if (!pool.length) return null;
+    const r = pick(pool);
+    lastReact = r[1];
+    return r;
+  }
+
   function revealView() {
     const m = mood(L);
     return `${top()}
@@ -153,6 +178,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
         <div class="frame">${avatar({ ...L.p.look, gender: L.p.gender, age: L.age, mood: m }, 96)}</div>
         <div class="card"><p>${t(V.reveal)}</p></div>
       </div>
+      ${V.react ? nq(V.react[0], V.react[1], 'jab') : ''}
       <div class="footer"><button class="btn big green" data-l="next">كمّل</button></div>`;
   }
 
@@ -278,7 +304,11 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (!def) return nextInQueue();
     if (item.id.startsWith('seed:')) L.yearSeed = true;
     const opts = def.opts(L, item.data).filter((o) => !o.if || o.if(L));
-    V = { view: 'event', cur: { item, def, opts } };
+    let hint = null;
+    try { hint = def.hint?.(L, item.data) || null; } catch { hint = null; }
+    const extra = (EVENT_JABS[item.id] || []).filter(([k]) => L.narr[k]?.alive);
+    if (extra.length && (!hint || chance(0.5))) hint = pick(extra);
+    V = { view: 'event', cur: { item, def, opts, hint } };
     save();
     render();
     window.scrollTo(0, 0);
@@ -344,9 +374,11 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (a === 'choose') {
       const o = V.cur.opts[+el.dataset.i];
       let res = '';
+      const b4 = { cash: L.cash, happy: L.st.happy, rep: L.st.rep, health: L.st.health, stress: L.st.stress, seeds: L.seeds.length };
       try { res = o.go(L, V.cur.item.data) || ''; } catch (e) { console.error(e); res = 'صار شي ما توقعه أحد… والحياة كملت.'; }
       V = { view: 'reveal' };
       V.reveal = res;
+      V.react = reactTo(b4);
       save();
       render();
       return window.scrollTo(0, 0);
