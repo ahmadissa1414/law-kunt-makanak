@@ -62,7 +62,7 @@ export function tasksScreen(gender, curAge) {
         </div>`;
       }).join('')}
     </div>
-    <div class="card bonus ${s.bonus ? 'done' : ''}">${s.bonus ? '🎉 [خلصت|خلصتي] الثلاث وأخذت' : '🎁 [خلّص|خلّصي] الثلاث وتاخذ'} ${ar(BONUS * (x2 ? 2 : 1))} 💎 زيادة</div>
+    <div class="card bonus ${s.bonus ? 'done' : ''}">${s.bonus ? '🎉 [خلصت|خلصتي] الثلاث و[أخذت|أخذتي]' : '🎁 [خلّص|خلّصي] الثلاث و[تاخذ|تاخذين]'} ${ar(BONUS * (x2 ? 2 : 1))} 💎 زيادة</div>
     <div class="quote"><div class="frame sm">${avatar(nar.look, 54)}</div><div><b>${nar.name}</b><p>«${q}»</p></div></div>
     <p class="hint">في اللعبة ${ar(taskCount())} مهمة. كل يوم تطلع لك ٣ جديدة، وما ترجع لك مهمة طلعت قبل.</p>
   </main>`, g);

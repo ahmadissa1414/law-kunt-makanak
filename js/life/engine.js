@@ -44,7 +44,7 @@ export function startLife(profile, past) {
   const age = p.age;
   const info = past.info || {};
   const region = REGIONS.find((r) => r.key === p.region);
-  const city = region.places.find((c) => c.name === p.city);
+  const city = region.places.find((c) => c.name === p.city) || region.places[0];
   const has = (k) => p.traits.includes(k);
   const lid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const L = {

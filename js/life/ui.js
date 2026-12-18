@@ -13,6 +13,8 @@ import { endingOf, lifeSummary, gemsFor, ENDINGS } from './endings.js';
 import { writePast } from '../past.js';
 import { roastFor, JABS, ANYJAB, EVENT_JABS, REACT, genBorn } from './roasts.js';
 import { track } from '../tasks.js';
+import { ownedPacks, undoTokens, useUndo } from '../store.js';
+import { applyScenario } from './scenarios.js';
 import { TRAITS, HABITS } from '../data.js';
 
 export const LIFE_KEY = 'lkm.life.v1';
@@ -25,6 +27,7 @@ export const loadLife = () => { try { return JSON.parse(localStorage.getItem(LIF
 export const album = () => { try { return JSON.parse(localStorage.getItem(ALBUM_KEY)) || {}; } catch { return {}; } };
 export const gems = () => +(localStorage.getItem(GEMS_KEY) || 0);
 const ARCH_KEY = 'lkm.archive.v1';
+const PACK_ICON = { rm_: '🌙', of_: '🏢', tr_: '✈️', nb_: '🏘️' };
 export const archive = () => { try { return JSON.parse(localStorage.getItem(ARCH_KEY)) || []; } catch { return []; } };
 
 const TIPS = {
@@ -63,13 +66,16 @@ export function createLifeUI({ app, goHome, onNewLife }) {
 
   function open(life) {
     L = life;
+    L.packs = ownedPacks();
     V = { view: L.ending ? 'end' : 'life' };
     save();
     render();
   }
 
   function begin(profile, past) {
-    open(startLife(profile, past));
+    const nl = startLife(profile, past);
+    applyScenario(nl, profile.scenario);
+    open(nl);
   }
 
   function nq(key, text, cls = '') {
@@ -143,9 +149,10 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     const seed = item.id.startsWith('seed:');
     const hint = V.cur.hint;
     return `${top()}
+      ${V.toast ? `<div class="toast2">${t(V.toast)}</div>` : ''}
       ${seed ? nq('maqult', remind(item.data.from), 'remind') : ''}
       <div class="card ev">
-        <div class="ev-title">${seed ? '⏳ رجعت لك' : 'لو كنت مكانك…'}</div>
+        <div class="ev-title">${seed ? '⏳ رجعت لك' : `${PACK_ICON[item.id.slice(0, 3)] || ''} لو كنت مكانك…`}</div>
         <p>${t(def.text(L, item.data))}</p>
       </div>
       ${hint ? nq(hint[0], hint[1]) : ''}
@@ -204,7 +211,8 @@ export function createLifeUI({ app, goHome, onNewLife }) {
         <div class="card"><p>${t(V.reveal)}</p></div>
       </div>
       ${V.react ? nq(V.react[0], V.react[1], 'jab') : ''}
-      <div class="footer"><button class="btn big green" data-l="next">كمّل</button></div>`;
+      <div class="footer"><button class="btn big green" data-l="next">كمّل</button></div>
+      ${V.snap && undoTokens() > 0 && !L.undoUsed ? `<button class="btn pill undo" data-l="undo">↩️ [ارجع|ارجعي] في قرارك (عندك ${ar(undoTokens())})</button>` : ''}`;
   }
 
   function narrComment(s) {
@@ -418,10 +426,11 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (a === 'choose') {
       const o = V.cur.opts[+el.dataset.i];
       let res = '';
+      const snap = { L: JSON.stringify(L), cur: V.cur };
       const b4 = { cash: L.cash, happy: L.st.happy, rep: L.st.rep, health: L.st.health, stress: L.st.stress, seeds: L.seeds.length };
       try { res = o.go(L, V.cur.item.data) || ''; } catch (e) { console.error(e); res = 'صار شي ما توقعه أحد… والحياة كملت.'; }
       sig('choice', { ev: V.cur.item.id, t: o.t });
-      V = { view: 'reveal' };
+      V = { view: 'reveal', snap };
       V.reveal = res;
       V.react = reactTo(b4);
       save();
@@ -433,6 +442,18 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       advance(L, pickEvents, 5, () => sig('year'));
       if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
       return nextInQueue();
+    }
+    if (a === 'undo' && V.snap && !L.undoUsed && useUndo()) {
+      const { cur } = V.snap;
+      L = JSON.parse(V.snap.L);
+      L.undoUsed = true;
+      L.packs = ownedPacks();
+      const opts = cur.def.opts(L, cur.item.data).filter((o) => !o.if || o.if(L));
+      V = { view: 'event', cur: { ...cur, opts } };
+      V.toast = '↩️ [رجعت|رجعتي] بالزمن… هالمرة [فكر|فكري] زين.';
+      save();
+      render();
+      return window.scrollTo(0, 0);
     }
     if (a === 'next') return nextInQueue();
     if (a === 'sumdone') {

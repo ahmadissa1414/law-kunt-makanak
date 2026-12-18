@@ -182,6 +182,25 @@ export const REGIONS = [
   ] },
 ];
 
+// مدن إضافية من المتجر (حزمة «مدن إضافية»). تنضاف لمناطقها لما تنشرى.
+const EXTRA_CITIES = {
+  eastern: [{ name: 'القطيف', cost: 0.95, jobs: 4, flavor: 'بحر ونخيل وسمك طازج، والجيران يعرفون وش تغديت.' }],
+  makkah: [{ name: 'رابغ', cost: 0.8, jobs: 3, flavor: 'بحر هادي ومصانع قريبة، والهوا ريحته ملح.' }],
+  riyadh: [
+    { name: 'الدرعية', cost: 1.2, jobs: 4, flavor: 'طين وتاريخ وفعاليات، والسياح يصورون بيتك.' },
+    { name: 'شقراء', cost: 0.75, jobs: 2, flavor: 'بيوت طين وأسواق قديمة، والهدوء مجاني.' },
+  ],
+  asir: [{ name: 'النماص', cost: 0.8, jobs: 2, flavor: 'جبال وضباب، والصيف فيها مثل المكيف.' }],
+  tabuk: [{ name: 'الوجه', cost: 0.75, jobs: 2, flavor: 'شاطئ طويل وسمك، ومحد مستعجل.' }],
+};
+
+export function unlockCities() {
+  for (const [k, list] of Object.entries(EXTRA_CITIES)) {
+    const R = REGIONS.find((r) => r.key === k);
+    for (const c of list) if (!R.places.some((x) => x.name === c.name)) R.places.push({ ...c, extra: true });
+  }
+}
+
 // الرواة الثمانية. look: شكلهم في البرواز.
 export const NARRATORS = {
   maqult: { name: 'عمك أبو ما قلت لك', look: { gender: 'm', age: 55, skin: 1, head: 'shemagh', beard: 2, hair: 0 } },

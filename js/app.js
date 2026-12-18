@@ -1,6 +1,11 @@
 // صانع الشخصية: الشاشات من البداية لين ما تجهز الشخصية بماضيها.
-import { STAGES, stageOf, TRAITS, HABITS, BACKGROUNDS, REGIONS, NARRATORS } from './data.js';
-import { avatar, defaultLook, SKINS, HAIRS, SCARVES, DRESSES, SCARF_NAMES, HEADS } from './avatar.js';
+import { STAGES, stageOf, TRAITS, HABITS, BACKGROUNDS, REGIONS, NARRATORS, unlockCities } from './data.js';
+import { avatar, defaultLook, SKINS, HAIRS, SCARVES, DRESSES, SCARF_NAMES, HEADS, BASE, PREMIUM, ACCS } from './avatar.js';
+import { owns, ownedScenarios, item as storeItem, buy, gemsNow } from './store.js';
+import { storeScreen } from './storeui.js';
+import { ITEMS } from './store.js';
+const ITEMS_N = ITEMS.length;
+if (owns('pk_cities')) unlockCities();
 import { analyse } from './analysis.js';
 import { writePast, pastLimits } from './past.js';
 import { gx, ar, SAR, pick, esc, gname } from './text.js';
@@ -96,7 +101,7 @@ function home() {
     <nav class="bar-bottom">
       <button data-act="album"><i>📖</i><b>الألبوم</b><small>${ar(found)}/${ar(ENDINGS.length)}</small></button>
       <button data-act="tasks"><i>🎯</i><b>المهام</b><small>${ar(tk.list.filter((x) => x.done).length)}/${ar(tk.list.length)}</small></button>
-      <button class="soon-b" disabled><i>🛍️</i><b>المتجر</b><small>قريباً</small></button>
+      <button data-act="store"><i>🛍️</i><b>المتجر</b><small>${ar(ITEMS_N)} غرض</small></button>
       <div class="gems"><i>💎</i><b>${ar(gems())}</b></div>
     </nav>
   </section>`;
@@ -141,7 +146,8 @@ function ageStep() {
 }
 
 function swatches(key, colors, cur) {
-  return `<div class="sw">${colors.map((c, i) => `<button style="--c:${c}" class="${cur === i ? 'on' : ''}" data-act="look" data-k="${key}" data-v="${i}"></button>`).join('')}</div>`;
+  const has = !BASE[key] || owns(PREMIUM[key]);
+  return `<div class="sw">${colors.map((c, i) => (BASE[key] && i >= BASE[key] && !has ? `<button style="--c:${c}" class="lock" data-act="store" title="من المتجر">🔒</button>` : `<button style="--c:${c}" class="${cur === i ? 'on' : ''}" data-act="look" data-k="${key}" data-v="${i}"></button>`)).join('')}</div>`;
 }
 
 function lookStep() {
@@ -159,6 +165,8 @@ function lookStep() {
   } else {
     rows.push(`<div class="opt"><span>الطرحة</span>${swatches('scarf', SCARVES, L.scarf)}<small class="sub">${SCARF_NAMES[L.scarf ?? 0]}</small></div>`);
   }
+  const accs = ACCS.filter(([k]) => owns(k) && (!storeItem(k).only || storeItem(k).only === L.gender));
+  rows.push(`<div class="opt"><span>إكسسوار</span><div class="pills wrap"><button class="${!L.acc ? 'on' : ''}" data-act="look" data-k="acc" data-v="">بدون</button>${accs.map(([k, n]) => `<button class="${L.acc === k ? 'on' : ''}" data-act="look" data-k="acc" data-v="${k}">${n}</button>`).join('')}<button class="more" data-act="store">🛍️ المزيد</button></div></div>`);
   rows.push(`<div class="opt"><span>نظارة</span><div class="pills"><button class="${!L.glasses ? 'on' : ''}" data-act="look" data-k="glasses" data-v="0">لا</button><button class="${L.glasses ? 'on' : ''}" data-act="look" data-k="glasses" data-v="1">إيه</button></div></div>`);
   return `
   <div class="stage tall">${avatar(L, 150)}<button class="btn icon float" data-act="rand-look" title="شكل عشوائي">🎲</button></div>
@@ -218,7 +226,7 @@ function placeStep() {
   <h3 class="sec">المنطقة</h3>
   <div class="pills wrap">${REGIONS.map((r) => `<button class="${region === r.key ? 'on' : ''}" data-act="region" data-v="${r.key}">${r.name}</button>`).join('')}</div>
   ${R ? `<h3 class="sec">المدينة أو المحافظة</h3>
-  <div class="pills wrap">${R.places.map((c) => `<button class="${city === c.name ? 'on' : ''}" data-act="city" data-v="${c.name}">${c.name}</button>`).join('')}</div>` : ''}
+  <div class="pills wrap">${R.places.map((c) => `<button class="${city === c.name ? 'on' : ''}" data-act="city" data-v="${c.name}">${c.extra ? '✨ ' : ''}${c.name}</button>`).join('')}</div>` : ''}
   ${P ? `<div class="card flavor">📍 <b>${P.name}:</b> ${P.flavor}</div>` : ''}
   ${footer(background && P, 'اكتب ماضيّ')}`;
 }
@@ -267,6 +275,13 @@ function editor() {
   return h + '</div>';
 }
 
+function scenRow(p) {
+  const sc = ownedScenarios().filter((x) => !x.minAge || p.age >= x.minAge);
+  if (!sc.length) return `<p class="hint-store">🎬 فيه بدايات خاصة في <button class="link" data-act="store" data-v="start">المتجر</button></p>`;
+  return `<h3 class="sec">بداية خاصة؟</h3>
+    <div class="pills wrap scen"><button class="${!p.scenario ? 'on' : ''}" data-act="scen" data-v="">عادية</button>${sc.map((x) => `<button class="${p.scenario === x.id ? 'on' : ''}" data-act="scen" data-v="${x.id}">${x.icon} ${x.name}</button>`).join('')}</div>`;
+}
+
 const PACES = [[3, '⚡ قصيرة', 'كل دور ٣ سنين'], [2, '⏱️ عادية', 'كل دور سنتين'], [1, '🐢 كاملة', 'سنة بسنة']];
 
 function readyStep() {
@@ -289,6 +304,7 @@ function readyStep() {
     <div class="pills wrap pace">${PACES.map(([v, n, d]) => `<button class="${(p.pace || 2) === v ? 'on' : ''}" data-act="pace" data-v="${v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
     <h3 class="sec">وش حلمك في هالحياة؟</h3>
     <div class="dreams">${DREAMS.map((d) => `<button class="dream ${p.dream === d.key ? 'on' : ''}" data-act="dream" data-v="${d.key}"><i>${d.icon}</i><b>${d.name}</b><small>${d.goal}</small></button>`).join('')}</div>
+    ${scenRow(p)}
     <button class="btn big green" data-act="start-life">ابدأ الحياة</button>
     <button class="btn big" data-act="restart">[سوّ|سوّي] شخصية ثانية</button>
     <button class="btn pill" data-act="home">الرئيسية</button>
@@ -312,7 +328,7 @@ function shell(body) {
 
 function render() {
   const views = { name: nameStep, age: ageStep, look: lookStep, traits: traitsStep, analysis: analysisStep, place: placeStep, past: pastStep, ready: readyStep };
-  app.innerHTML = S.screen === 'home' ? home() : S.screen === 'album' ? albumScreen(S) : S.screen === 'tasks' ? tasksScreen(...who()) : t(shell(views[S.screen]()));
+  app.innerHTML = S.screen === 'home' ? home() : S.screen === 'album' ? albumScreen(S) : S.screen === 'tasks' ? tasksScreen(...who()) : S.screen === 'store' ? storeScreen(S, who()[0]) : t(shell(views[S.screen]()));
   const nm = document.getElementById('name');
   if (nm) nm.addEventListener('input', () => {
     S.p.name = nm.value;
@@ -358,9 +374,9 @@ function newPast() {
 function randomLook() {
   const L = look();
   L.skin = Math.floor(Math.random() * SKINS.length);
-  L.hair = Math.floor(Math.random() * HAIRS.length);
-  L.scarf = Math.floor(Math.random() * SCARVES.length);
-  L.dress = Math.floor(Math.random() * DRESSES.length);
+  L.hair = Math.floor(Math.random() * BASE.hair);
+  L.scarf = Math.floor(Math.random() * BASE.scarf);
+  L.dress = Math.floor(Math.random() * BASE.dress);
   L.glasses = Math.random() < 0.25;
   if (L.gender === 'm') {
     L.head = pick(HEADS)[0];
@@ -375,6 +391,20 @@ const actions = {
   home() { go('home'); },
   album() { S.atab = 'end'; S.asel = null; go('album'); },
   tasks() { go('tasks'); },
+  store(el) {
+    if (S.screen !== 'store') S.storeFrom = S.screen;
+    S.scat = el.dataset.v || (S.screen === 'look' ? 'look' : S.scat || 'look');
+    S.smsg = null; go('store'); window.scrollTo(0, 0);
+  },
+  scat(el) { S.scat = el.dataset.v; S.smsg = null; render(); },
+  sbuy(el) {
+    const r = buy(el.dataset.v);
+    if (r.ok && el.dataset.v === 'pk_cities') unlockCities();
+    S.smsg = r.ok ? { ok: true, id: el.dataset.v } : { ok: false, why: r.why, id: el.dataset.v };
+    keepScroll(() => {});
+  },
+  sback() { go(S.storeFrom && S.storeFrom !== 'store' ? S.storeFrom : 'home'); },
+  scen(el) { saved.profile.scenario = el.dataset.v || null; localStorage.setItem(KEY, JSON.stringify(saved)); keepScroll(() => {}); },
   pace(el) { saved.profile.pace = +el.dataset.v; localStorage.setItem(KEY, JSON.stringify(saved)); keepScroll(() => {}); },
   dream(el) { saved.profile.dream = saved.profile.dream === el.dataset.v ? null : el.dataset.v; localStorage.setItem(KEY, JSON.stringify(saved)); keepScroll(() => {}); },
   tswap(el) { swapTask(+el.dataset.i, who()[1]); render(); },
@@ -422,7 +452,7 @@ const actions = {
   look(el) {
     const L = look();
     const { k, v } = el.dataset;
-    L[k] = k === 'head' ? v : k === 'glasses' ? v === '1' : +v;
+    L[k] = k === 'head' || k === 'acc' ? v || null : k === 'glasses' ? v === '1' : +v;
     S.p.look = L;
     render();
   },

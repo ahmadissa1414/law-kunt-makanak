@@ -3,6 +3,7 @@
 import { fx, relTo, plant, later, note, pay, addDebt, stage, isKid, spouse, kids, alive, person, roleName, hunt, NAMES, debtTotal } from './engine.js';
 import { defaultLook, SCARVES } from '../avatar.js';
 import { NARRATORS } from '../data.js';
+import { packEntries, packEvent, PACK_SEEDS } from './packs.js';
 import { ar, SAR, pick, chance, rint, roundTo, clamp, px } from '../text.js';
 
 const ngen = (k) => NARRATORS[k].look.gender;
@@ -12,7 +13,7 @@ const M = (L) => L.p.gender !== 'f';
 const job = (L) => L.work.kind === 'job';
 const grown = ['youth', 'adult', 'elder'];
 
-function newKid(L, gender, name) {
+export function newKid(L, gender, name) {
   const look = defaultLook(gender, 0);
   look.skin = L.p.look.skin ?? 1;
   const k = { id: `k${Date.now().toString(36)}${rint(100, 999)}`, role: 'kid', gender, age: 0, alive: true, rel: 80, look, name };
@@ -20,7 +21,7 @@ function newKid(L, gender, name) {
   return k;
 }
 
-function newSpouse(L) {
+export function newSpouse(L) {
   const g = M(L) ? 'f' : 'm';
   const age = clamp(L.age + (g === 'f' ? rint(-6, 0) : rint(0, 6)), 18, 90);
   const look = defaultLook(g, age);
@@ -738,12 +739,12 @@ export function pickEvents(L, due, quiet = false) {
   const out = [];
   const st = stage(L);
   for (const s of due) {
-    const def = SEEDS[s.key];
+    const def = SEEDS[s.key] || PACK_SEEDS[s.key];
     if (!def) continue;
     if (def.if && !def.if(L, s)) { if (L.age < s.until) { s.at = L.age + 1; L.seeds.push(s); } continue; }
     if (chance(s.p)) out.push({ id: `seed:${s.key}`, data: s });
   }
-  const avail = Object.entries(EVENTS).filter(([id, e]) => {
+  const avail = [...Object.entries(EVENTS), ...packEntries(L)].filter(([id, e]) => {
     if (id === 'death') return false;
     if (e.once && L.done[id] != null) return false;
     if (e.cool && L.done[id] != null && L.age - L.done[id] < e.cool) return false;
@@ -767,6 +768,6 @@ export function pickEvents(L, due, quiet = false) {
 }
 
 export function getEvent(item) {
-  if (item.id.startsWith('seed:')) return { ...SEEDS[item.id.slice(5)], seed: true };
-  return EVENTS[item.id];
+  if (item.id.startsWith('seed:')) { const k = item.id.slice(5); return { ...(SEEDS[k] || PACK_SEEDS[k]), seed: true }; }
+  return EVENTS[item.id] || packEvent(item.id);
 }

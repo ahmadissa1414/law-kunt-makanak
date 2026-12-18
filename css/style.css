@@ -362,3 +362,27 @@ input[type=range] { width: 100%; accent-color: var(--green-d); height: 30px; }
 .credits small { color: var(--orange); }
 .credits b { display: block; font-size: 22px; margin: 16px 0; }
 @keyframes roll { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+
+/* المتجر */
+.scats { margin-bottom: 12px; }
+.sitems { display: grid; gap: 10px; margin-bottom: 14px; }
+.sitem { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: start; }
+.sitem .sic { font-size: 34px; font-style: normal; text-align: center; line-height: 52px; background: var(--blue); border: 2.5px solid var(--ink); border-radius: 14px; }
+.sitem .sbody b { font-size: 16px; }
+.sitem .sbody p { margin: 2px 0 4px; font-size: 14px; }
+.sitem .sbody small { display: block; font-size: 13px; }
+.sitem .sbody small.err { color: #b3261e; font-weight: 700; }
+.sitem .sbody small.ok { color: #2e6b12; font-weight: 700; }
+.sitem > .btn, .sitem > .sown { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
+.sitem .sown { font-weight: 700; padding: 6px; background: var(--green); border: 2.5px solid var(--ink); border-radius: 999px; }
+.sitem.own { opacity: .92; }
+.sitem.pop { animation: pop .35s ease-out; }
+.sitem .btn:disabled { opacity: .55; }
+.sw button.lock { font-size: 12px; opacity: .55; display: grid; place-items: center; }
+.pills .more { border-style: dashed; }
+.hint-store { text-align: center; font-size: 14px; margin: 14px 0 4px; }
+.hint-store .link { background: none; border: none; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; color: inherit; cursor: pointer; }
+.scen button { font-size: 14px; }
+.btn.undo { display: block; margin: 10px auto 0; background: #fff7dd; }
+.sw { flex-wrap: wrap; }
+.sitem .only { display: inline-block; margin-inline-start: 6px; font-size: 11px; background: var(--blue); border: 2px solid var(--ink); border-radius: 999px; padding: 0 8px; vertical-align: middle; }

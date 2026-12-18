@@ -1,10 +1,14 @@
 // رسم الشخصية بالـSVG على شكل طبقات: جسم، رقبة، رأس، ملامح، شعر أو غطاء رأس، ملحقات.
 
 export const SKINS = ['#f6d3b3', '#e8b48a', '#c98c5e', '#8d5a3b'];
-export const HAIRS = ['#2b1d16', '#5a3825', '#8a5a2b', '#c9a06a'];
-export const SCARVES = ['#1f1a1c', '#2c3e66', '#d8c3a5', '#7d5a9e', '#4f8a6b', '#e79bb0'];
-export const DRESSES = ['#f2a7b8', '#9ccbe8', '#bfe0a2', '#f8c58d'];
-export const SCARF_NAMES = ['أسود', 'كحلي', 'بيج', 'بنفسجي', 'أخضر', 'وردي'];
+export const HAIRS = ['#2b1d16', '#5a3825', '#8a5a2b', '#c9a06a', '#9a3b1f', '#a0703f', '#1c2438'];
+export const SCARVES = ['#1f1a1c', '#2c3e66', '#d8c3a5', '#7d5a9e', '#4f8a6b', '#e79bb0', '#d4a83a', '#7a2333', '#3fb0b0', '#c9c9cf'];
+export const DRESSES = ['#f2a7b8', '#9ccbe8', '#bfe0a2', '#f8c58d', '#b79be0', '#f3e36b', '#e86a5f', '#9fe3cf'];
+// الألوان بعد هالأرقام من المتجر
+export const BASE = { hair: 4, scarf: 6, dress: 4 };
+export const PREMIUM = { hair: 'hair2', scarf: 'scarves2', dress: 'dresses2' };
+export const SCARF_NAMES = ['أسود', 'كحلي', 'بيج', 'بنفسجي', 'أخضر', 'وردي', 'ذهبي', 'عنابي', 'تركواز', 'رمادي فاتح'];
+export const ACCS = [['acc_shades', '🕶️ نظارة شمسية'], ['acc_crown', '👑 تاج'], ['acc_phones', '🎧 سماعات'], ['acc_bisht', '🧥 بشت'], ['acc_flower', '🌸 وردة'], ['acc_medal', '🏅 ميدالية']];
 export const HEADS = [
   ['none', 'بدون'],
   ['taqiya', 'طاقية'],
@@ -119,6 +123,17 @@ export function avatar(o, size = 120) {
   if (o.glasses) {
     parts.push(`<g fill="rgba(255,255,255,.25)" stroke="${INK}" stroke-width="2.6"><circle cx="48" cy="61" r="8.5"/><circle cx="72" cy="61" r="8.5"/></g><path d="M56.5 60 Q60 57 63.5 60" fill="none" stroke="${INK}" stroke-width="2.4"/>`);
   }
+
+  // إكسسوارات المتجر
+  const acc = o.acc;
+  if (acc === 'acc_bisht' && m && !kid) {
+    parts.push(`<path d="M14 142 Q15 106 44 101 L50 142Z" fill="#5b3a1e" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M106 142 Q105 106 76 101 L70 142Z" fill="#5b3a1e" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M44 102 L50 142M76 102 L70 142" stroke="#d4a83a" stroke-width="3"/>`);
+  }
+  if (acc === 'acc_medal') parts.push(`<path d="M52 101 L60 116 L68 101" fill="none" stroke="#2c6fbf" stroke-width="3"/><circle cx="60" cy="121" r="7" fill="#e8c14a" stroke="${INK}" stroke-width="2.5"/><text x="60" y="124.5" font-size="8" text-anchor="middle" fill="${INK}">١</text>`);
+  if (acc === 'acc_shades') parts.push(`<g fill="#1d1717" stroke="${INK}" stroke-width="2.4"><rect x="38" y="54" width="19" height="13" rx="5"/><rect x="63" y="54" width="19" height="13" rx="5"/></g><path d="M57 58 Q60 56 63 58" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M41 57 l5 0" stroke="#fff" stroke-width="1.6" opacity=".6"/>`);
+  if (acc === 'acc_crown') parts.push(`<path d="M38 26 L42 8 L51 20 L60 4 L69 20 L78 8 L82 26Z" fill="#f3d14b" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="18" r="2.6" fill="#e85d75"/>`);
+  if (acc === 'acc_phones') parts.push(`<path d="M27 58 Q27 20 60 20 Q93 20 93 58" fill="none" stroke="#3b3f58" stroke-width="5"/><rect x="20" y="52" width="13" height="20" rx="5" fill="#e85d75" stroke="${INK}" stroke-width="2.5"/><rect x="87" y="52" width="13" height="20" rx="5" fill="#e85d75" stroke="${INK}" stroke-width="2.5"/>`);
+  if (acc === 'acc_flower') parts.push(`<g transform="translate(86 34)"><circle r="5" cx="0" cy="-6" fill="#f7a8c4" stroke="${INK}" stroke-width="1.8"/><circle r="5" cx="6" cy="0" fill="#f7a8c4" stroke="${INK}" stroke-width="1.8"/><circle r="5" cx="0" cy="6" fill="#f7a8c4" stroke="${INK}" stroke-width="1.8"/><circle r="5" cx="-6" cy="0" fill="#f7a8c4" stroke="${INK}" stroke-width="1.8"/><circle r="3.4" fill="#f3d14b" stroke="${INK}" stroke-width="1.6"/></g>`);
 
   return `<svg viewBox="0 0 120 140" width="${size}" height="${size * 140 / 120}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${parts.join('')}</svg>`;
 }
