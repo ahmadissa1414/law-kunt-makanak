@@ -29,6 +29,13 @@ import { startDrive } from './chapters/drive.js';
 import { startCamp } from './chapters/camp.js';
 import { startShop } from './chapters/shop.js';
 import { startAdmit } from './chapters/admit.js';
+import { loadUni, myMajor } from './chapters/uni.js';
+import { startReg } from './chapters/reg.js';
+import { startGroup } from './chapters/group.js';
+import { startOnline } from './chapters/online.js';
+import { startCook } from './chapters/cook.js';
+import { startEvent } from './chapters/event.js';
+import { startDefense } from './chapters/defense.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
 if (owns('pk_cities')) unlockCities();
@@ -140,6 +147,22 @@ function hsBtns() {
     <button class="btn big try-ch boss" data-act="admit"><span>🎓 زعيم الفصل: القدرات وليلة القبول</span><small>${hs.hsDone ? `انقبلت في ${MAJOR_NAMES[hs.major] || ''} · أعلى موزونة ${ar(hs.admit?.best || 0)}٪` : gx('اختبار القدرات… وبعدين رسالة القبول!', g)}</small></button>`;
 }
 
+function uniBtns() {
+  const u = loadUni();
+  const g = who()[0];
+  const best = (k, def) => (u[k]?.best ? `أحسن نتيجة ${ar(u[k].best)}` : gx(def, g));
+  const hs = loadHS();
+  const mj = myMajor();
+  const gpaTxt = (v) => v.toFixed(2).replace('.', '٫').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  return `
+    <p class="mk-small">${gx(hs.hsDone ? `🎓 تخصصك: ${mj.icon} ${mj.name}. صفات الثانوي تعطيك مزايا في الجامعة!` : '🎓 [خلّص|خلّصي] ليلة القبول عشان تعرف تخصصك (الحين بتدرس إدارة أعمال 😅)', g)}</p>
+    <button class="btn big try-ch u1" data-act="reg"><span>🗓️ فصل الجامعة: التسجيل الساعة ١٢</span><small>جديدة · ${best('reg', 'المقاعد تخلص بالثواني… [سجّل|سجّلي]!')}</small></button>
+    <button class="btn big try-ch u2" data-act="grp"><span>👥 فصل الجامعة: المشروع الجماعي</span><small>جديدة · ${best('group', 'واحد يختفي، وواحد يقول «بكرة»…')}</small></button>
+    <button class="btn big try-ch u3" data-act="onl"><span>💻 فصل الجامعة: محاضرة أونلاين</span><small>جديدة · ${best('online', '[سكّر|سكّري] المايك قبل تتكلم أمك!')}</small></button>
+    ${g === 'f' ? `<button class="btn big try-ch u4" data-act="evt"><span>🎪 فصل الجامعة: فعالية النادي</span><small>للبنات · ${best('event', 'خططي القاعة وحلّي المشاكل!')}</small></button>` : `<button class="btn big try-ch u4" data-act="cook"><span>🍳 فصل الجامعة: طبخة السكن</span><small>للأولاد · ${best('cook', 'أمك تملي الطبخة مرة وحدة… ركّز!')}</small></button>`}
+    <button class="btn big try-ch boss" data-act="def"><span>🎓 زعيم الفصل: مناقشة التخرج</span><small>${u.uniDone ? `[تخرجت|تخرجتي] · أعلى معدل ${gpaTxt(u.gpa || 0)} من ٥` : gx('اللجنة تسألك… وبعدها حفل التخرج!', g)}</small></button>`.replace(/\[([^\]|]*)\|([^\]]*)\]/g, (_, m, f) => (g === 'f' ? f : m));
+}
+
 function home() {
   const n = NARRATORS;
   const faces = ['maqult', 'oloom', 'qurshain', 'trend'].map((k) => `<div class="frame sm">${avatar(n[k].look, 58)}</div>`).join('');
@@ -154,8 +177,8 @@ function home() {
     <h1 class="logo">لو كنت مكانك</h1>
     <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
     <button class="btn big green" data-act="new">حياة جديدة</button>
-    <div class="chap-tabs"><button class="${chap() === 'child' ? 'on' : ''}" data-act="chap" data-v="child">🧸 الطفولة</button><button class="${chap() === 'school' ? 'on' : ''}" data-act="chap" data-v="school">📚 المدرسة</button><button class="${chap() === 'hs' ? 'on' : ''}" data-act="chap" data-v="hs">🎓 الثانوي</button></div>
-    ${chap() === 'school' ? schoolBtns() : chap() === 'hs' ? hsBtns() : `
+    <div class="chap-tabs"><button class="${chap() === 'child' ? 'on' : ''}" data-act="chap" data-v="child">🧸 الطفولة</button><button class="${chap() === 'school' ? 'on' : ''}" data-act="chap" data-v="school">📚 المدرسة</button><button class="${chap() === 'hs' ? 'on' : ''}" data-act="chap" data-v="hs">🎒 الثانوي</button><button class="${chap() === 'uni' ? 'on' : ''}" data-act="chap" data-v="uni">🎓 الجامعة</button></div>
+    ${chap() === 'school' ? schoolBtns() : chap() === 'hs' ? hsBtns() : chap() === 'uni' ? uniBtns() : `
     <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
     <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
     <button class="btn big try-ch bus" data-act="bus"><span>🚌 فصل الطفولة: الباص جاء!</span><small>جديدة · ${loadChild().bus?.best ? `أحسن نتيجة ${ar(loadChild().bus.best)}` : gx('[جهّز|جهّزي] نفسك قبل ما يمشي أبو صالح!', who()[0])}</small></button>
@@ -538,6 +561,12 @@ const actions = {
   camp() { school('camp', startCamp); },
   shop() { school('shop', startShop); },
   admit() { school('admit', startAdmit); },
+  reg() { school('reg', startReg); },
+  grp() { school('grp', startGroup); },
+  onl() { school('onl', startOnline); },
+  cook() { school('cook', startCook); },
+  evt() { school('evt', startEvent); },
+  def() { school('def', startDefense); },
   bike() {
     const life = loadLife();
     const pr = saved?.profile || life?.p || {};

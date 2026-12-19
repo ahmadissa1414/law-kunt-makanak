@@ -236,7 +236,7 @@ export function startDrive(root, opts) {
       <ul class="bs-report">${R.map((x) => `<li>${x}</li>`).join('')}</ul>
       <h3>وش بان من شخصيتك؟</h3>
       <div class="mg-traits">${got.length ? got.map(([, i, t]) => `<span>${i} ${t}</span>`).join('') : '<span>🙂 للحين ما بان شي…</span>'}</div>
-      <div class="quote"><div class="frame sm">${avatar(n.look, 54)}</div><div><b>${n.name}</b><p>«${say[1]}»</p></div></div>
+      <div class="quote"><div class="frame sm">${avatar(n.look, 54)}</div><div><b>${n.name}</b><p>${say[1].startsWith("«") ? say[1] : `«${say[1]}»`}</p></div></div>
       <div class="mg-actions"><button class="btn big green" data-mg="again">🔁 درس ثاني</button><button class="btn pill" data-mg="exit">الرئيسية</button></div>`, done ? 'win' : 'lose');
   }
 

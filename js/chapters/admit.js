@@ -188,7 +188,7 @@ export function startAdmit(root, opts) {
       <div class="bo-cert"><h3>🎓 شهادة إتمام الثانوي</h3><div class="bo-top">${top.length ? top.map(([k, v], i) => `<span class="${i === 0 ? 'first' : ''}">${NAMES[k]}<small>×${ar(v)}</small></span>`).join('') : '<span>🙂 [العب|العبي] ألعاب الثانوي عشان تبان صفاتك</span>'}</div>
         ${acc ? '<p class="bo-next">➡️ الفصل الجاي: الجامعة والشباب… قريباً!</p>' : ''}</div>
       <div class="mg-traits">${got.map(([, i, t]) => `<span>${i} ${t}</span>`).join('')}</div>
-      <div class="quote"><div class="frame sm">${avatar(n.look, 54)}</div><div><b>${n.name}</b><p>«${reaction[1]}»</p></div></div>
+      <div class="quote"><div class="frame sm">${avatar(n.look, 54)}</div><div><b>${n.name}</b><p>${reaction[1].startsWith("«") ? reaction[1] : `«${reaction[1]}»`}</p></div></div>
       <div class="mg-actions"><button class="btn big green" data-mg="again">🔁 [أعيد|أعيد] القدرات</button><button class="btn pill" data-mg="exit">الرئيسية</button></div>`, acc ? 'win' : 'lose');
   }
 

@@ -232,7 +232,7 @@ export function startTracks(root, opts) {
       <ul class="bs-report"><li>✅ [نجحت|نجحتي] في ${ar(S.ok)} من ${ar(S.res.health[1] + S.res.cs[1] + S.res.biz[1] + S.res.gen[1])} لعبة</li><li>🧭 المرشد نصحك بـ${TRACKS[S.rec].name}${k === S.rec ? ' و[سمعت|سمعتي] كلامه' : ''}</li><li>🎓 مسارك ينفعك في ليلة القبول</li></ul>
       <h3>وش بان من شخصيتك؟</h3>
       <div class="mg-traits">${got.length ? got.map(([, i, t]) => `<span>${i} ${t}</span>`).join('') : '<span>🙂 للحين ما بان شي…</span>'}</div>
-      <div class="quote"><div class="frame sm">${avatar(n.look, 54)}</div><div><b>${n.name}</b><p>«${say[1]}»</p></div></div>
+      <div class="quote"><div class="frame sm">${avatar(n.look, 54)}</div><div><b>${n.name}</b><p>${say[1].startsWith("«") ? say[1] : `«${say[1]}»`}</p></div></div>
       <div class="mg-actions"><button class="btn big green" data-mg="again">🔁 يوم ثاني</button><button class="btn pill" data-mg="exit">الرئيسية</button></div>`, 'win');
   }
   root.addEventListener('click', (e) => {
