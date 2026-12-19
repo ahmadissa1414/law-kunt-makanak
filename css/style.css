@@ -1824,8 +1824,8 @@ button.jr-m { cursor: pointer; }
 @media (min-width: 560px) {
   body { background: #e9dcc6; }
   #app { min-height: 100dvh; background: var(--bg); box-shadow: 0 0 40px rgba(0,0,0,.08); }
-  .mg-root:not(:has(> .fb)) { background: #e9dcc6; }
-  .mg-root > .mg:not(.fb) {
+  .mg-root:not(:has(> .fb)):not(:has(canvas)) { background: #e9dcc6; }
+  .mg-root > .mg:not(.fb):not(:has(canvas)) {
     --mgw: min(100vw, max(460px, 56vh));
     left: calc(50% - var(--mgw) / 2); right: auto; width: var(--mgw);
     background-color: #fbf3e6; box-shadow: 0 0 40px rgba(0,0,0,.14);
