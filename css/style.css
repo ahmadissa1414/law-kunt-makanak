@@ -1806,3 +1806,14 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .old-life small { font-size: 12px; }
 
 .bar-bottom .sfx-nav.off { opacity: .6; }
+.jr-meters { display: flex; flex-wrap: wrap; gap: 5px; margin: -2px 0 10px; }
+.jr-m { display: inline-flex; align-items: center; gap: 3px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 2px 8px; font: 700 12.5px 'Marhey', sans-serif; color: var(--ink); }
+.jr-m i { font-style: normal; }
+.jr-m.hi { background: #dff3d8; }
+.jr-m.lo { background: #fde0da; }
+button.jr-m { cursor: pointer; }
+.jr-card.end { background: #fff4dc; }
+.phase-foot { display: grid; gap: 8px; margin-top: 12px; }
+.phase-info { text-align: center; font: 700 14px 'Marhey', sans-serif; background: #fff4dc; border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px; }
+.phase-end h4 { font: 700 16px 'Marhey', sans-serif; margin: 10px 0 6px; }
+.phase-end ul { text-align: right; }

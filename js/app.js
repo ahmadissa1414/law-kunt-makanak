@@ -67,11 +67,14 @@ import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { GEN_TAG, genOf } from './life/roasts.js';
 import { albumScreen } from './album.js';
 import { tasksScreen } from './tasksui.js';
-import { today, swapTask } from './tasks.js';
+import { today, swapTask, track, setTaskCtx } from './tasks.js';
+import { applyScenario } from './life/scenarios.js';
 import { archive } from './life/ui.js';
 import { DREAMS } from './life/dreams.js';
 import { ENDINGS } from './life/endings.js';
 import { initSfx, sfxOn, setSfx } from './sfx.js';
+import { ensureL, journeyL, loadL, saveL, newJourneyLife, statTraits, meters, ageTo } from './lifelink.js';
+import { newYear, heirOf, netWorth as netW } from './life/engine.js';
 import { ORDER, CH, unlocked, current, isDone, doneCount, hasProgress, played, bossOpen, BOSS_NEED, YEARS, needsYears, yearsPick, pickYears, seeYears, resetJourney } from './journey.js';
 
 const KEY = 'lkm.v1';
@@ -95,7 +98,35 @@ const PAST_QUOTES = [
 const app = document.getElementById('app');
 let S = fresh();
 let saved = load();
-const lifeUI = createLifeUI({ app, goHome: () => go('home'), onNewLife: () => { S = fresh(); go('name'); } });
+const lifeUI = createLifeUI({
+  app, goHome: () => go('home'),
+  onNewLife: () => { resetJourney(); S = fresh(); go('name'); },
+  onPhaseGo: (c) => { if (c) { seeYears(c); localStorage.setItem(CHAP_KEY, c); const w = track('phase', journeyL(), { to: c }); if (w.length) S.pops = w; } go('home'); window.scrollTo(0, 0); },
+  phaseEndLines: (L) => statTraits(L, L.phase.to).map((x) => gx(x, L.p.gender)),
+  onHeir: (L) => heirJourney(L),
+});
+
+// تكمل الرحلة بأحد عيالك: يبدأ من طفولته، وياخذ نصيب من الورث
+function heirJourney(L) {
+  const h = heirOf(L); if (!h) return go('home');
+  const share = Math.max(0, Math.round(netW(L) * 0.4 / 100) * 100);
+  const pool = TRAITS.map((x) => x.key).filter((k) => !L.p.traits.includes(k)).sort(() => Math.random() - 0.5);
+  const traits = [L.p.traits[Math.floor(Math.random() * L.p.traits.length)], ...pool.slice(0, 2)];
+  const habits = HABITS.filter((x) => !x.minAge || 8 >= x.minAge);
+  const net = netW(L);
+  const profile = { name: h.name, gender: h.gender, age: 8, look: { ...h.look, gender: h.gender, age: 8 }, traits, habit: pick(habits).key,
+    background: net > 800000 ? 'rich' : net > 150000 ? 'mid' : 'poor', region: L.p.region, city: L.p.city, fam: L.fam || L.lid };
+  const gen = (L.gen || 1) + 1; const parent = { name: L.p.name, gender: L.p.gender };
+  resetJourney();
+  saved = { v: 1, profile, past: { cash: 0 }, savedAt: Date.now() };
+  localStorage.setItem(KEY, JSON.stringify(saved));
+  const nl = newJourneyLife(profile, 8, { gen, parent, fam: profile.fam });
+  nl.inheritPending = share;
+  nl.lastLine = `${parent.gender === 'f' ? 'أمك' : 'أبوك'} ${parent.name} ${parent.gender === 'f' ? 'تركت' : 'ترك'} لك ${SAR(share)} تنتظرك لين تكبر.`;
+  saveL(nl);
+  localStorage.setItem(CHAP_KEY, 'child');
+  S = fresh(); go('home'); window.scrollTo(0, 0);
+}
 
 function fresh() {
   return { screen: 'home', p: { name: '', gender: '', age: 8, look: null, traits: [], habit: '', background: '', region: '', city: '' }, past: null, quote: null, analysing: false, opts: {} };
@@ -122,15 +153,32 @@ function who() {
   return [a[a.length - 1]?.gender || saved?.profile?.gender || S.p.gender || 'm', null];
 }
 
+// بعد كل لعبة: نشوف وش تغير في حفظ الفصول، ونرسله للمهام اليومية
+const CH_KEYS = { child: 'lkm.ch1.v1', school: 'lkm.ch2.v1', hs: 'lkm.ch3.v1', uni: 'lkm.ch4.v1', job: 'lkm.ch5.v1', home: 'lkm.ch6.v1', old: 'lkm.ch7.v1' };
+const DONE_F = { child: 'childDone', school: 'schoolDone', hs: 'hsDone', uni: 'uniDone', job: 'jobDone', home: 'homeDone', old: 'oldDone' };
+const snapCh = () => Object.fromEntries(Object.entries(CH_KEYS).map(([c, k]) => { try { return [c, JSON.parse(localStorage.getItem(k)) || {}]; } catch { return [c, {}]; } }));
+function trackGames(before) {
+  const after = snapCh(); const won = [];
+  for (const c of Object.keys(CH_KEYS)) {
+    const a = after[c]; const b = before[c];
+    const done = !!a[DONE_F[c]] && !b[DONE_F[c]];
+    const items = Object.entries(a).filter(([k, v]) => v && typeof v === 'object' && (v.plays || 0) > (b[k]?.plays || 0)).map(([k, v]) => [k, v.best || 0, b[k]?.best || 0]);
+    if (c === 'child' && (a.plays || 0) > (b.plays || 0)) items.push(['_bath', a.best || 0, b.best || 0]);
+    for (const [key, nb, ob] of items) won.push(...track('game', journeyL(), { key, id: key, chap: c, record: ob > 0 && nb > ob, done: done && ['boss', 'finals', 'admit', 'defense', 'review', 'eid', 'legacy'].includes(key) }));
+  }
+  if (won.length) S.pops = won;
+}
+
 function school(screen, fn) {
   const life = loadLife();
+  const before = snapCh();
   const pr = saved?.profile || life?.p || {};
   const g = pr.gender || who()[0] || 'm';
   S.screen = screen;
   app.innerHTML = '<div class="mg-root"></div>';
   const age = CH[chap()]?.age ?? pr.look?.age;
   const lk = pr.look ? { ...pr.look, gender: g, age, beard: g === 'm' && age >= 20 ? (pr.look.beard || 1) : g === 'm' && age < 18 ? 0 : pr.look.beard } : pr.look;
-  fn(app.firstChild, { gender: g, name: pr.name, look: lk, onExit: () => go('home') });
+  fn(app.firstChild, { gender: g, name: pr.name, look: lk, onExit: () => { trackGames(before); go('home'); } });
 }
 
 function go(screen) {
@@ -142,7 +190,12 @@ function go(screen) {
 // ---------- الشاشات ----------
 
 const CHAP_KEY = 'lkm.chap';
-const chap = () => localStorage.getItem(CHAP_KEY) || current();
+const chap = () => {
+  const c = localStorage.getItem(CHAP_KEY);
+  // خلّصت زعيم الفصل؟ ننقلك للفصل الجاي و«مرّت السنين»
+  if (!c || (isDone(c) && current() !== c && needsYears(current()))) return current();
+  return c;
+};
 function schoolBtns() {
   const sc = loadSchool();
   const g = who()[0];
@@ -251,6 +304,7 @@ function journeyBar() {
   const pr = saved?.profile;
   return `<div class="jr">
     <div class="jr-top">${pr ? `<div class="frame sm">${avatar({ ...pr.look, gender: pr.gender, age: CH[current()].age }, 44)}</div>` : ''}<div><b>🧭 رحلة حياتك${pr ? ` · ${esc(pr.name)}` : ''}</b><small>${gx(n >= 7 ? '🏁 [خلصت|خلصتي] الرحلة كلها! [تقدر|تقدرين] تعيد أي فصل' : `[وصلت|وصلتي] الفصل ${ar(ORDER.indexOf(current()) + 1)} من ٧`, g)}</small></div></div>
+    ${lifeMeters(g)}
     <div class="jr-path"><i class="jr-line"><i style="width:${Math.round((n / 6) * 100)}%"></i></i>${ORDER.map((k) => {
       const st = isDone(k) ? 'done' : unlocked(k) ? 'open' : 'lock';
       return `<button class="jr-st ${st} ${k === c ? 'on' : ''} ${k === current() && st === 'open' ? 'now' : ''}" data-act="chap" data-v="${k}"><span>${st === 'lock' ? '🔒' : CH[k].ic}</span><small>${CH[k].name}</small></button>`;
@@ -258,7 +312,36 @@ function journeyBar() {
   </div>`;
 }
 
+// عدادات حياتك (من محرك السنين)
+function lifeMeters(g) {
+  const L = journeyL(); if (!L) return '';
+  const m = meters(L);
+  const lvl = (v) => (v >= 70 ? 'hi' : v < 35 ? 'lo' : '');
+  return `<div class="jr-meters"><button data-act="jlife" class="jr-m"><i>💰</i>${SAR(m.cash)}</button><span class="jr-m ${lvl(m.health)}"><i>❤️</i>${ar(m.health)}</span><span class="jr-m ${lvl(m.happy)}"><i>😊</i>${ar(m.happy)}</span><span class="jr-m ${lvl(m.rep)}"><i>⭐</i>${ar(m.rep)}</span>${(L.gen || 1) > 1 ? `<span class="jr-m">📖 الجيل ${ar(L.gen)}</span>` : ''}</div>`;
+}
+
+function journeyEndCard(g) {
+  const L0 = loadL();
+  if (L0?.journey && L0.ending) {
+    const e = ENDINGS.find((x) => x.key === L0.ending.key);
+    return `<div class="card jr-card end"><span class="jr-tag">🏁 الرحلة خلصت</span><h3>${e?.icon || '📜'} ${gx(e?.name || '', L0.p.gender)}</h3><p>${gx('[شوف|شوفي] نهايتك، و[كمّل|كمّلي] القصة بأحد عيالك… أو [اختم|اختمي] قصة العيلة.', g)}</p>
+      <button class="btn big green" data-act="continue-life">📖 النهاية وقصة العيلة</button></div>`;
+  }
+  if (isDone('old') && journeyL()) {
+    return `<div class="card jr-card end"><span class="jr-tag">🏁 خلّصت الفصول السبعة!</span><h3>📜 ${gx('وش كانت نهايتك؟', g)}</h3><p>${gx('حياتك كلها، من الطفولة للشيخوخة، تنحسب الحين… ولك وحدة من ٦٣ نهاية.', g)}</p>
+      <button class="btn big green" data-act="jend">🎬 ${gx('[شوف|شوفي] نهايتك', g)}</button></div>`;
+  }
+  return '';
+}
+
 function chapterArea() {
+  const body = chapterBody();
+  if (S.askNew || !saved?.profile) return body;
+  const endC = journeyEndCard(who()[0]);
+  return endC && (chap() === 'old' || loadL()?.ending) ? endC + body : body;
+}
+
+function chapterBody() {
   const c = chap(); const g = who()[0];
   if (S.askNew) {
     return `<div class="card jr-card"><h3>🌱 حياة جديدة؟</h3><p>${gx('رحلتك الحالية بتبدأ من الصفر: الفصول، والنتائج، والصفات. [متأكد|متأكدة]؟', g)}</p>
@@ -295,7 +378,8 @@ function yearsCard(c) {
   }
   const o = Y.opts[pk];
   return `${head}<div class="jr-res ${o.bad ? 'bad' : ''}"><b>${o.ic} ${gx(o.txt, g)}</b><p>${gx(o.res, g)}</p><small>${o.bad ? '😬 عيب جديد في فصل' : '✨ ميزة جديدة في فصل'} ${CH[c].name}: ${gx(o.gain, g)}</small></div>
-    <button class="btn big green" data-act="ygo">${CH[c].ic} ${gx('[ادخل|ادخلي] فصل', g)} ${CH[c].name}</button></div>`;
+    <button class="btn big green" data-act="ylive">⏳ ${gx(journeyL()?.phase?.to === c ? '[كمّل|كمّلي] السنين' : `[عش|عيشي] السنين لين عمر ${ar(CH[c].age)}`, g)}</button>
+    <p class="mk-small">${gx('٣ أدوار: [وزّع|وزّعي] وقتك، و[واجه|واجهي] مواقف الحياة… وحالتك تأثر على الفصل الجاي.', g)}</p></div>`;
 }
 
 function home() {
@@ -306,7 +390,9 @@ function home() {
   const alb = album();
   const found = ENDINGS.filter((e) => alb[e.key]).length;
   const tk = today(who()[1]);
-  return `
+  const pops = S.pops?.length ? `<div class="task-pop">${S.pops.map((w) => `<div>🎯 ${gx(w.bonus ? w.text : `[خلصت|خلصتي] مهمة: ${w.text}`, who()[0])} <b>+${ar(w.gems)} 💎</b></div>`).join('')}</div>` : '';
+  S.pops = null;
+  return `${pops}
   <section class="home">
     <div class="wall">${faces}</div>
     <h1 class="logo">لو كنت مكانك</h1>
@@ -314,7 +400,7 @@ function home() {
     <button class="btn big green" data-act="new">حياة جديدة</button>
     ${journeyBar()}
     ${chapterArea()}
-    ${life && !life.ending ? `
+    ${life && !life.journey && !life.ending ? `
     <div class="card saved old-life">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
       <div><b>⏳ ${esc(life.p.name)}</b><small>حياتك القديمة (سنة بسنة) · ${ar(life.age)} سنة</small></div>
@@ -522,6 +608,8 @@ function readyStep() {
       <div class="fact"><i>🏠</i><small>الأسرة</small><b>${BACKGROUNDS.find((b) => b.key === p.background).name}</b></div>
     </div>
     <div class="card jr-card"><h3>🧭 رحلة الحياة</h3><p>${gx('[بتعيش|بتعيشين] حياتك ٧ فصول: 🧸 الطفولة ← 📚 المدرسة ← 🎒 الثانوي ← 🎓 الجامعة ← 💼 الوظيفة ← 🏠 البيت ← 👴 الشيخوخة.', g)}</p><p>${gx('كل فصل له ألعابه وزعيمه، وصفاتك فيه تعطيك مزايا (أو عيوب 😅) في الفصل اللي بعده. وبين كل فصلين «مرّت السنين»… وقرارك له أثر.', g)}</p></div>
+    ${scenRow({ ...p, age: 99 })}
+    ${p.scenario ? `<p class="mk-small">${gx('🎬 البداية الخاصة بتصير لك في وقتها من الرحلة… [انتظرها|انتظريها] 😉', g)}</p>` : ''}
     <button class="btn big green" data-act="start-journey">🧸 ابدأ من الطفولة</button>
     <button class="btn big" data-act="restart">[سوّ|سوّي] شخصية ثانية</button>
     <button class="btn pill" data-act="home">الرئيسية</button>
@@ -544,6 +632,7 @@ function shell(body) {
 }
 
 function render() {
+  setTaskCtx({ g: who()[0], open: saved?.profile ? unlocked : null });
   const views = { name: nameStep, age: ageStep, look: lookStep, traits: traitsStep, analysis: analysisStep, place: placeStep, past: pastStep, ready: readyStep };
   app.innerHTML = S.screen === 'home' ? home() : S.screen === 'album' ? albumScreen(S) : S.screen === 'tasks' ? tasksScreen(...who()) : S.screen === 'store' ? storeScreen(S, who()[0]) : t(shell(views[S.screen]()));
   const nm = document.getElementById('name');
@@ -610,7 +699,27 @@ const actions = {
   sfx() { setSfx(!sfxOn()); keepScroll(() => {}); },
   ypick(el) { pickYears(chap(), +el.dataset.v); render(); },
   ygo() { seeYears(chap()); go('home'); },
-  'start-journey'() { localStorage.setItem(CHAP_KEY, 'child'); S = fresh(); go('home'); },
+  ylive() {
+    const c = chap();
+    const L = ensureL(saved?.profile, newYear); if (!L) return go('home');
+    if (L.age < CH[ORDER[ORDER.indexOf(c) - 1]].age) ageTo(L, CH[ORDER[ORDER.indexOf(c) - 1]].age, newYear);
+    if (!L.phase || L.phase.to !== c) {
+      L.phase = { to: c, target: CH[c].age, turns: 3, done: 0, name: CH[c].name, icon: CH[c].ic };
+      // البداية الخاصة من المتجر تصير في وقتها من الرحلة
+      const SC_AT = { sc_farm: 'school', sc_viral: 'hs', sc_newcity: 'uni', sc_broke: 'job', sc_scholar: 'home', sc_twins: 'home' };
+      if (L.scPending && SC_AT[L.scPending] === c) { applyScenario(L, L.scPending); L.scPending = null; }
+    }
+    L.tp = Math.max(L.tp || 0, 0) || 3;
+    saveL(L);
+    lifeUI.open(L); window.scrollTo(0, 0);
+  },
+  jend() {
+    const L = ensureL(saved?.profile, newYear); if (!L) return;
+    ageTo(L, Math.max(L.age, 70 + Math.floor(Math.random() * 18)), newYear);
+    saveL(L); lifeUI.endJourney(L); window.scrollTo(0, 0);
+  },
+  jlife() { const L = journeyL(); if (L) { lifeUI.open(L); window.scrollTo(0, 0); } },
+  'start-journey'() { resetJourney(); newJourneyLife(saved.profile, 8, { scPending: saved.profile.scenario || null }); localStorage.setItem(CHAP_KEY, 'child'); S = fresh(); go('home'); },
   'open-saved'() { S = fresh(); S.fromSaved = true; go('ready'); },
   home() { go('home'); },
   album() { S.atab = 'end'; S.asel = null; go('album'); },

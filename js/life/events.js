@@ -735,6 +735,9 @@ export const SEEDS = {
 
 // ---------- اختيار مواقف السنة ----------
 
+// في رحلة الفصول: التخرج والقبول تحددها الفصول نفسها
+const JOURNEY_SKIP = new Set(['school_end', 'uni_end', 'gap_end']);
+
 export function pickEvents(L, due, quiet = false) {
   const out = [];
   const st = stage(L);
@@ -746,6 +749,7 @@ export function pickEvents(L, due, quiet = false) {
   }
   const avail = [...Object.entries(EVENTS), ...packEntries(L)].filter(([id, e]) => {
     if (id === 'death') return false;
+    if (L.journey && JOURNEY_SKIP.has(id)) return false;
     if (e.once && L.done[id] != null) return false;
     if (e.cool && L.done[id] != null && L.age - L.done[id] < e.cool) return false;
     if (e.force) return e.force(L);

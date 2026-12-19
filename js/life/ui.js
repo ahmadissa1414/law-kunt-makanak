@@ -57,7 +57,7 @@ const TIPS = {
     'قلت لك… وما [سمعت|سمعتي]. قلت لك ثاني… وما [سمعت|سمعتي]. قلت لك ثالث… إيه أكيد ما [سمعت|سمعتي].', 'أنا ما أحب أقول «ما قلت لك»… كذب، أحبها مرة.', 'دفتري فيه كل نصيحة عطيتك إياها، وكلها عليها علامة «ما انسمعت».'],
 };
 
-export function createLifeUI({ app, goHome, onNewLife }) {
+export function createLifeUI({ app, goHome, onNewLife, onPhaseGo, phaseEndLines, onHeir }) {
   let L = null;
   let V = { view: 'life' };
 
@@ -68,6 +68,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     L = life;
     L.packs = ownedPacks();
     V = { view: L.ending ? 'end' : 'life' };
+    if (!L.ending && L.phase && L.age >= L.phase.target && !L.queue?.length) V = { view: 'phaseEnd', pend: L.phase, lines: (L.phase.lines ||= phaseEndLines?.(L) || []) };
     save();
     render();
   }
@@ -140,8 +141,23 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       <div class="acts">${acts.map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}</div>
       ${V.toast ? `<div class="toast2" onclick="this.remove()">${t(V.toast)}</div>` : ''}
       ${V.toast && V.jab ? nq(V.jab[0], V.jab[1], 'jab') : ''}
-      <div class="footer two"><button class="btn big green" data-l="year">${{ 1: 'سنة جديدة +١', 2: 'كمّل +سنتين', 3: 'كمّل +٣ سنين' }[L.pace || 1]}</button><button class="btn ff" data-l="ff">⏩ ٥ سنين</button></div>
-      <p class="whisper">${t('«⏩» [يقدّم|يقدّمين] ٥ سنين، ويوقف إذا صار شي مهم.')}</p>`;
+      ${L.phase ? phaseFoot() : `<div class="footer two"><button class="btn big green" data-l="year">${{ 1: 'سنة جديدة +١', 2: 'كمّل +سنتين', 3: 'كمّل +٣ سنين' }[L.pace || 1]}</button><button class="btn ff" data-l="ff">⏩ ٥ سنين</button></div>
+      <p class="whisper">${t('«⏩» [يقدّم|يقدّمين] ٥ سنين، ويوقف إذا صار شي مهم.')}</p>`}`;
+  }
+
+  // «مرّت السنين»: كم سنة يقدّم كل دور
+  const phaseStep = () => { const P = L.phase; const left = Math.max(1, P.turns - P.done); return Math.max(1, Math.ceil((P.target - L.age) / left)); };
+  function phaseFoot() {
+    const P = L.phase; const k = phaseStep(); const rem = P.target - L.age;
+    return `<div class="phase-foot"><div class="phase-info">⏳ باقي ${ar(rem)} ${rem <= 10 && rem > 2 ? 'سنين' : 'سنة'} على فصل ${P.name} ${P.icon} (عمر ${ar(P.target)})</div>
+      <button class="btn big green" data-l="year">${k >= rem ? `${P.icon} [عش|عيشي] آخر ${k === 1 ? 'سنة' : `${ar(k)} سنين`}` : `⏳ [عش|عيشي] ${k === 1 ? 'سنة' : `${ar(k)} سنين`}`}</button></div>
+      <p class="whisper">${t('[وزّع|وزّعي] نقاط وقتك قبل ما [تكمل|تكملين]… كل شي [تسويه|تسوينه] يأثر على الفصل الجاي.')}</p>`;
+  }
+  function phaseEndView() {
+    const P = V.pend;
+    return `${top()}<div class="card sum phase-end"><span class="jr-tag">⏳ مرّت السنين</span><h3>🎂 [وصلت|وصلتي] عمر ${ar(L.age)}!</h3>
+      <h4>حياتك وش سوت في فصل ${P.name} ${P.icon}؟</h4><ul>${V.lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>
+      <div class="footer"><button class="btn big green" data-l="phasego">${P.icon} [ادخل|ادخلي] فصل ${P.name}</button></div>`;
   }
 
   function eventView() {
@@ -324,7 +340,7 @@ export function createLifeUI({ app, goHome, onNewLife }) {
   const sig = (type, d) => { pops.push(...track(type, L, d)); };
 
   function render() {
-    const views = { life: lifeView, event: eventView, reveal: revealView, summary: summaryView, person: personView, sheet: sheetView, end: endView, finale: () => finaleView(L, archive()) };
+    const views = { life: lifeView, event: eventView, reveal: revealView, summary: summaryView, person: personView, sheet: sheetView, end: endView, phaseEnd: phaseEndView, finale: () => finaleView(L, archive()) };
     const pop = pops.length ? `<div class="task-pop">${pops.map((w) => `<div>🎯 ${w.bonus ? w.text : `[خلصت|خلصتي] مهمة: ${w.text}`} <b>+${ar(w.gems)} 💎</b></div>`).join('')}</div>` : '';
     pops = [];
     app.innerHTML = t(`<div class="life">${pop}${views[V.view]()}</div>`);
@@ -419,7 +435,9 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (a === 'home') { save(); return goHome(); }
     if (a === 'year') {
       L.yearSeed = false;
-      advance(L, pickEvents, L.pace || 1, () => sig('year'));
+      if (L.phase) { const k = phaseStep(); L.phase.done++; advance(L, pickEvents, k, () => sig('year')); }
+      else advance(L, pickEvents, L.pace || 1, () => sig('year'));
+      if (L.dead && L.journey) { L.dead = null; L.st.health = Math.max(L.st.health, 15); }
       if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
       return nextInQueue();
     }
@@ -458,6 +476,10 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     if (a === 'next') return nextInQueue();
     if (a === 'sumdone') {
       if (L.dead) return end();
+      if (L.phase && L.age >= L.phase.target) {
+        V = { view: 'phaseEnd', pend: L.phase, lines: (L.phase.lines ||= phaseEndLines?.(L) || []) };
+        save(); render(); return window.scrollTo(0, 0);
+      }
       V = { view: 'life' };
       save();
       render();
@@ -499,7 +521,8 @@ export function createLifeUI({ app, goHome, onNewLife }) {
       return render();
     }
     if (a === 'newlife') { localStorage.removeItem(LIFE_KEY); return onNewLife(); }
-    if (a === 'heir') return heirLife();
+    if (a === 'phasego') { const c = L.phase?.to; L.phase = null; save(); return onPhaseGo?.(c); }
+    if (a === 'heir') return L.journey && onHeir ? onHeir(L) : heirLife();
     if (a === 'finale') {
       if (!L.finaleGems) { L.finaleGems = FINAL_GEMS; localStorage.setItem(GEMS_KEY, String(gems() + FINAL_GEMS)); localStorage.setItem('lkm.seasons.v1', String(+(localStorage.getItem('lkm.seasons.v1') || 0) + 1)); }
       V = { view: 'finale' };
@@ -509,5 +532,12 @@ export function createLifeUI({ app, goHome, onNewLife }) {
     }
   });
 
-  return { open, begin, isOpen: () => !!document.querySelector('.life') };
+  // نهاية رحلة الفصول: نحسب النهاية من حياتك كاملة
+  function endJourney(life) {
+    L = life; L.packs = ownedPacks();
+    end();
+  }
+  const current = () => L;
+
+  return { open, begin, endJourney, current, isOpen: () => !!document.querySelector('.life') };
 }

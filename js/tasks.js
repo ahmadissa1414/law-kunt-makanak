@@ -8,6 +8,25 @@ import { CHOICES } from './life/choices.js';
 import { netWorth, debtTotal, kids, spouse, alive } from './life/engine.js';
 
 const TASK_KEY = 'lkm.tasks.v1';
+
+// ---------- مهام الفصول ----------
+// [الفصل، مفتاح الحفظ، الاسم، الجنس، زعيم؟]
+export const GAMES = [
+  ['child', '_bath', 'موعد الحمام'], ['child', 'groc', 'مشوار البقالة'], ['child', 'bus', 'الباص جاء!'], ['child', 'mkt', 'السوق مع أمك'],
+  ['child', 'rope', 'نطّة الحبل', 'f'], ['child', 'kit', 'مطبخ جدتي', 'f'], ['child', 'foot', 'مباراة الحارة', 'm'], ['child', 'bike', 'مشوار الدراجة', 'm'], ['child', 'boss', 'اجتماع أولياء الأمور', null, 1],
+  ['school', 'quiz', 'الاختبار المفاجئ'], ['school', 'radio', 'الإذاعة المدرسية'], ['school', 'sci', 'مشروع العلوم'], ['school', 'plan', 'ليلة الواجبات'],
+  ['school', 'sadu', 'نقشة السدو', 'f'], ['school', 'lib', 'أمينة المكتبة', 'f'], ['school', 'cant', 'طابور المقصف', 'm'], ['school', 'mon', 'عريف الفصل', 'm'], ['school', 'finals', 'الاختبارات النهائية', null, 1],
+  ['hs', 'week', 'أسبوع في الثانوي'], ['hs', 'tracks', 'يوم المسارات'], ['hs', 'drive', 'تعليم السواقة'], ['hs', 'shop', 'مشروعي الصغير', 'f'], ['hs', 'camp', 'طلعة البر', 'm'], ['hs', 'admit', 'القدرات وليلة القبول', null, 1],
+  ['uni', 'reg', 'التسجيل الساعة ١٢'], ['uni', 'group', 'المشروع الجماعي'], ['uni', 'online', 'محاضرة أونلاين'], ['uni', 'event', 'فعالية النادي', 'f'], ['uni', 'cook', 'طبخة السكن', 'm'], ['uni', 'defense', 'مناقشة التخرج', null, 1],
+  ['job', 'interview', 'المقابلة الشخصية'], ['job', 'inbox', 'صندوق الإيميل'], ['job', 'sheet', 'تقرير المدير'], ['job', 'party', 'حفلة توديع زميلة', 'f'], ['job', 'commute', 'زحمة الدوام', 'm'], ['job', 'review', 'التقييم السنوي', null, 1],
+  ['home', 'shopping', 'مقاضي الشهر'], ['home', 'furnish', 'تأثيث البيت'], ['home', 'gathering', 'جمعة العيلة'], ['home', 'garden', 'حديقة البيت', 'f'], ['home', 'fix', 'صيانة البيت', 'm'], ['home', 'eid', 'العيد في بيتك', null, 1],
+  ['old', 'memories', 'صندوق الذكريات'], ['old', 'stories', 'قصص زمان'], ['old', 'meds', 'علبة الدواء'], ['old', 'album', 'ألبوم العيلة', 'f'], ['old', 'domino', 'دومينو المجلس', 'm'], ['old', 'legacy', 'لمّة الأجيال', null, 1],
+];
+const CH_NAME = { child: 'الطفولة', school: 'المدرسة', hs: 'الثانوي', uni: 'الجامعة', job: 'الوظيفة', home: 'البيت', old: 'الشيخوخة' };
+// سياق اللاعب الحالي: الجنس، والفصول المفتوحة
+let CTX = { g: null, open: null };
+export const setTaskCtx = (c) => { CTX = { ...CTX, ...c }; };
+const fitsCtx = (t) => (!t.g || !CTX.g || t.g === CTX.g) && (!t.chap || !CTX.open || CTX.open(t.chap));
 const GEMS_KEY = 'lkm.gems.v1';
 export const GEMS = { easy: 10, med: 20, hard: 35 };
 export const BONUS = 25;
@@ -242,6 +261,23 @@ export function allTasks() {
   ];
   for (const [id, tier, amax, text, f] of FUN) add({ id, kind: 'year', n: 1, amax, tier, text, m: (d, L) => f(L) });
 
+  // ٣) مهام الفصول
+  for (const [chap, key, name, g, boss] of GAMES) {
+    const q = `«${name}»`;
+    if (boss) {
+      add({ id: `gb:${key}`, kind: 'game', n: 1, chap, g, tier: 'med', text: `[جرّب|جرّبي] زعيم فصل ${CH_NAME[chap]}: ${q}`, m: (d) => d.key === key });
+      add({ id: `gd:${key}`, kind: 'game', n: 1, chap, g, tier: 'hard', text: `[خلّص|خلّصي] فصل ${CH_NAME[chap]} بالفوز على زعيمه ${q}`, m: (d) => d.key === key && d.done });
+      continue;
+    }
+    add({ id: `g1:${key}`, kind: 'game', n: 1, chap, g, tier: 'easy', text: `[العب|العبي] ${q}`, m: (d) => d.key === key });
+    add({ id: `g2:${key}`, kind: 'game', n: 2, chap, g, tier: 'easy', text: `[العب|العبي] ${q} مرتين`, m: (d) => d.key === key });
+    add({ id: `gr:${key}`, kind: 'game', n: 1, chap, g, tier: 'med', text: `[حطّم|حطّمي] رقمك القياسي في ${q}`, m: (d) => d.key === key && d.record });
+  }
+  for (const chap of Object.keys(CH_NAME)) {
+    add({ id: `gm:${chap}`, kind: 'game', n: 3, pair: true, chap, tier: 'med', text: `[العب|العبي] ٣ ألعاب مختلفة من فصل ${CH_NAME[chap]}`, m: (d) => d.chap === chap });
+    if (chap !== 'child') add({ id: `ph:${chap}`, kind: 'phase', n: 1, chap, tier: 'med', text: `[عش|عيشي] «مرّت السنين» لين فصل ${CH_NAME[chap]}`, m: (d) => d.to === chap });
+  }
+
   ALL = T;
   return T;
 }
@@ -271,8 +307,14 @@ function draw(s, curAge, exclude = []) {
     if (exclude.length && out.length + exclude.length >= 3) break;
     const unseen = (t) => !seen.has(t.id) && !exclude.includes(t.id) && !out.some((o) => o.id === t.id);
     let pool = all.filter((t) => t.tier === tier && unseen(t));
+    // في رحلة الفصول: غالباً مهمة فصل، وأحياناً مهمة سنين
+    if (CTX.open) {
+      const ch = pool.filter((t) => (t.kind === 'game' || t.kind === 'phase') && fitsCtx(t));
+      const yr = pool.filter((t) => t.kind === 'act' && t.scope !== 'life');
+      pool = ch.length && (Math.random() < 0.75 || !yr.length) ? ch : yr.length ? yr : pool;
+    }
     if (!pool.length) pool = all.filter(unseen);
-    const fits = pool.filter((t) => curAge == null || t.amax >= curAge);
+    const fits = pool.filter((t) => t.amax == null || curAge == null || t.amax >= curAge);
     if (fits.length > 20) pool = fits;
     const fresh = pool.filter((t) => !usedKinds.has(t.kind));
     const t = pick(fresh.length ? fresh : pool);
@@ -296,6 +338,12 @@ export function today(curAge = null) {
     s.bonus = false;
     store(s);
   }
+  // أول مرة بعد رحلة الفصول: نبدّل مهام اليوم القديمة إذا ما بديت فيها
+  if (CTX.open && !s.v2) {
+    s.v2 = true;
+    if (!s.list?.some((x) => x.p > 0 || x.done)) { s.list = draw(s, curAge); s.seen = [...(s.seen || []), ...s.list.map((x) => x.id)]; }
+    store(s);
+  }
   return s;
 }
 
@@ -309,7 +357,7 @@ export function swapTask(i, curAge = null) {
   const old = all.find((t) => t.id === s.list[i].id);
   const others = s.list.filter((_, j) => j !== i).map((x) => x.id);
   const seen = new Set(s.seen);
-  const fits = all.filter((t) => t.tier === old.tier && !seen.has(t.id) && (curAge == null || t.amax >= curAge));
+  const fits = all.filter((t) => t.tier === old.tier && !seen.has(t.id) && (t.amax == null || curAge == null || t.amax >= curAge) && (!CTX.open || ((t.kind === 'game' || t.kind === 'phase') && fitsCtx(t))));
   const t = pick(fits.length ? fits : all.filter((x) => x.tier === old.tier && !others.includes(x.id)));
   s.list[i] = { id: t.id, p: 0, done: false };
   s.seen.push(t.id);

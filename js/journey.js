@@ -120,5 +120,6 @@ export function seeYears(c) { const j = loadJ(); j.seen[c] = true; saveJ(j); }
 export function resetJourney() {
   Object.values(SAVE).forEach((k) => localStorage.removeItem(k));
   localStorage.removeItem(J_KEY);
+  localStorage.removeItem('lkm.life.v1');
   localStorage.setItem('lkm.chap', 'child');
 }
