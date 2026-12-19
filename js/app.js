@@ -3,6 +3,7 @@ import { STAGES, stageOf, TRAITS, HABITS, BACKGROUNDS, REGIONS, NARRATORS, unloc
 import { avatar, defaultLook, SKINS, HAIRS, SCARVES, DRESSES, SCARF_NAMES, HEADS, BASE, PREMIUM, ACCS } from './avatar.js';
 import { owns, ownedScenarios, item as storeItem, buy, gemsNow } from './store.js';
 import { storeScreen } from './storeui.js';
+import { startBath, loadChild } from './chapters/bath.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
 if (owns('pk_cities')) unlockCities();
@@ -87,6 +88,7 @@ function home() {
     <h1 class="logo">لو كنت مكانك</h1>
     <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
     <button class="btn big green" data-act="new">حياة جديدة</button>
+    <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
     ${life ? `
     <div class="card saved">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
@@ -391,6 +393,14 @@ const actions = {
   home() { go('home'); },
   album() { S.atab = 'end'; S.asel = null; go('album'); },
   tasks() { go('tasks'); },
+  bath() {
+    const life = loadLife();
+    const pr = saved?.profile || life?.p || {};
+    const g = pr.gender || who()[0] || 'm';
+    S.screen = 'bath';
+    app.innerHTML = '<div class="mg-root"></div>';
+    startBath(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
+  },
   store(el) {
     if (S.screen !== 'store') S.storeFrom = S.screen;
     S.scat = el.dataset.v || (S.screen === 'look' ? 'look' : S.scat || 'look');
