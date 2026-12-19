@@ -8,6 +8,10 @@ import { startGrocery } from './chapters/grocery.js';
 import { startFootball } from './chapters/football.js';
 import { startBike } from './chapters/bike.js';
 import { startBus } from './chapters/bus.js';
+import { startMarket } from './chapters/market.js';
+import { startRope } from './chapters/rope.js';
+import { startKitchen } from './chapters/kitchen.js';
+import { startBoss } from './chapters/boss.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
 if (owns('pk_cities')) unlockCities();
@@ -67,7 +71,7 @@ function who() {
   const life = loadLife();
   if (life) return [life.p.gender, life.ending ? null : life.age];
   const a = archive();
-  return [a[a.length - 1]?.gender || S.p.gender || 'm', null];
+  return [a[a.length - 1]?.gender || saved?.profile?.gender || S.p.gender || 'm', null];
 }
 
 function go(screen) {
@@ -95,8 +99,11 @@ function home() {
     <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
     <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
     <button class="btn big try-ch bus" data-act="bus"><span>🚌 فصل الطفولة: الباص جاء!</span><small>جديدة · ${loadChild().bus?.best ? `أحسن نتيجة ${ar(loadChild().bus.best)}` : gx('[جهّز|جهّزي] نفسك قبل ما يمشي أبو صالح!', who()[0])}</small></button>
-    ${who()[0] === 'f' ? '<div class="btn big try-ch soon"><span>🎀 مهمة البنات</span><small>قريباً…</small></div>' : `<button class="btn big try-ch foot" data-act="foot"><span>⚽ فصل الطفولة: مباراة الحارة</span><small>جديدة · ${loadChild().foot?.best ? `أحسن نتيجة ${ar(loadChild().foot.best)}` : 'اختار فريقك ولا تزعّل سعود!'}</small></button>
+    <button class="btn big try-ch mkt" data-act="mkt"><span>🛍️ فصل الطفولة: السوق مع أمك</span><small>جديدة · ${loadChild().mkt?.best ? `أحسن نتيجة ${ar(loadChild().mkt.best)}` : gx('لا [تضيع|تضيعين] في الزحمة!', who()[0])}</small></button>
+    ${who()[0] === 'f' ? `<button class="btn big try-ch rope" data-act="rope"><span>🪢 فصل الطفولة: نطّة الحبل</span><small>للبنات · ${loadChild().rope?.best ? `أحسن نتيجة ${ar(loadChild().rope.best)}` : 'نطّي على الإيقاع مع بنات الجيران!'}</small></button>
+    <button class="btn big try-ch kit" data-act="kit"><span>🍯 فصل الطفولة: مطبخ جدتي</span><small>للبنات · ${loadChild().kit?.best ? `أحسن نتيجة ${ar(loadChild().kit.best)}` : 'ضيّفي جارات جدتك قبل ما يزهقون!'}</small></button>` : `<button class="btn big try-ch foot" data-act="foot"><span>⚽ فصل الطفولة: مباراة الحارة</span><small>جديدة · ${loadChild().foot?.best ? `أحسن نتيجة ${ar(loadChild().foot.best)}` : 'اختار فريقك ولا تزعّل سعود!'}</small></button>
     <button class="btn big try-ch bike" data-act="bike"><span>🚲 فصل الطفولة: مشوار الدراجة</span><small>جديدة · ${loadChild().bike?.best ? `أحسن نتيجة ${ar(loadChild().bike.best)}` : 'وصّل المرقوق لجدتك قبل المغرب!'}</small></button>`}
+    <button class="btn big try-ch boss" data-act="boss"><span>🏫 زعيم الفصل: اجتماع أولياء الأمور</span><small>${loadChild().childDone ? `خلّصت الفصل · أحسن نتيجة ${ar(loadChild().boss?.best || 0)}` : gx('المعلمين بيتكلمون عنك… [دافع|دافعي] عن نفسك!', who()[0])}</small></button>
     ${life ? `
     <div class="card saved">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
@@ -423,6 +430,36 @@ const actions = {
     S.screen = 'bus';
     app.innerHTML = '<div class="mg-root"></div>';
     startBus(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
+  },
+  mkt() {
+    const life = loadLife();
+    const pr = saved?.profile || life?.p || {};
+    const g = pr.gender || who()[0] || 'm';
+    S.screen = 'mkt';
+    app.innerHTML = '<div class="mg-root"></div>';
+    startMarket(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
+  },
+  rope() {
+    const life = loadLife();
+    const pr = saved?.profile || life?.p || {};
+    S.screen = 'rope';
+    app.innerHTML = '<div class="mg-root"></div>';
+    startRope(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
+  },
+  kit() {
+    const life = loadLife();
+    const pr = saved?.profile || life?.p || {};
+    S.screen = 'kit';
+    app.innerHTML = '<div class="mg-root"></div>';
+    startKitchen(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
+  },
+  boss() {
+    const life = loadLife();
+    const pr = saved?.profile || life?.p || {};
+    const g = pr.gender || who()[0] || 'm';
+    S.screen = 'boss';
+    app.innerHTML = '<div class="mg-root"></div>';
+    startBoss(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
   },
   bike() {
     const life = loadLife();
