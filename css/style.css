@@ -452,3 +452,22 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .mg-opts.two { grid-template-columns: 1fr 1fr; }
 .mg-opts .btn { padding-inline: 6px; font-size: 17px; }
 .mg-card .quote.mom { margin-top: 4px; }
+/* مباراة الحارة */
+.btn.try-ch.foot { background: var(--green); }
+.btn.try-ch.soon { background: #eee4f3; opacity: .75; cursor: default; }
+.fb-score { display: inline-flex; align-items: center; gap: 6px; }
+.fb-score i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+.fb-score i.us, .fb-final .us { background: #7fa9e8; }
+.fb-score i.them, .fb-final .them { background: #ec8c82; }
+.mg-b.shoot.ready { background: var(--green); }
+.fb-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.fb-kid { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; padding: 8px 6px; font: inherit; cursor: pointer; }
+.fb-kid img { width: 56px; height: 65px; }
+.fb-kid b { font-family: 'Marhey', sans-serif; font-size: 16px; }
+.fb-kid small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.fb-kid.on { background: var(--green); box-shadow: 0 0 0 3px #f3c623; }
+.fb-kid.on small { color: var(--ink); }
+.fb-vs { font-size: 14px; }
+.fb-final { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
+.fb-final span { border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px; font-size: 14px; }
+.fb-final b { font-family: 'Marhey', sans-serif; font-size: 30px; }
