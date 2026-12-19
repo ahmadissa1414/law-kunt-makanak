@@ -339,9 +339,10 @@ export function startBath(root, opts) {
     // الأم
     if (m.sayT > 0) m.sayT -= dt;
     if (m.stun > 0) { m.stun -= dt; return after(); }
+    if (m.wait > 0) { m.wait -= dt; return after(); }
     const sees = seesPlayer();
     if (sees) {
-      if (m.state !== 'chase') say('chase');
+      if (m.state !== 'chase') { say('chase'); m.wait = 0.45; puff(m.x, m.y - 1.1, '❗'); }
       m.state = 'chase'; m.lastSeen = { x: p.x, y: p.y };
     } else if (m.state === 'chase') {
       m.state = 'hunt'; m.path = []; m.pathT = 0;
@@ -372,8 +373,8 @@ export function startBath(root, opts) {
       if (m.sayT <= 0 && Math.random() < dt * 0.25) say('search');
     }
     if (m.pathT <= 0 || !m.path.length) { m.path = path(m.x, m.y, tx, ty); m.pathT = 0.25; }
-    const base = m.state === 'chase' ? 3.15 : m.state === 'hunt' ? 3.0 : 2.3;
-    const sp = (base + S.t * 0.026) * (mod?.key === 'fast' ? 1.12 : 1);
+    const base = m.state === 'chase' ? 2.6 : m.state === 'hunt' ? 2.5 : 1.9;
+    const sp = (base + S.t * 0.018) * (mod?.key === 'fast' ? 1.1 : 1);
     let nx = tx, ny = ty;
     if (m.path.length) { const [cx, cy] = m.path[0]; nx = cx + 0.5; ny = cy + 0.5; if (Math.hypot(nx - m.x, ny - m.y) < 0.15) m.path.shift(); }
     const d = Math.hypot(nx - m.x, ny - m.y);
