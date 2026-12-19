@@ -1819,18 +1819,52 @@ button.jr-m { cursor: pointer; }
 .phase-end ul { text-align: right; }
 .sec-sub { font: 700 15px 'Marhey', sans-serif; margin: 12px 0 6px; color: #6b5a48; }
 
-/* الجوال بالعرض: الألعاب المصممة بالطول تنعرض بعمود في النص بدل ما تنمط (الكورة والسيكل مستثناة) */
-@media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+/* ===== مقاسات كل الجوالات والأجهزة ===== */
+/* الشاشات العريضة (جوال بالعرض، تابلت بالطول أو بالعرض): الألعاب المصممة بالطول تنعرض بعمود في النص (الكورة والسيكل مستثناة) */
+@media (min-width: 560px) {
   body { background: #e9dcc6; }
   #app { min-height: 100dvh; background: var(--bg); box-shadow: 0 0 40px rgba(0,0,0,.08); }
   .mg-root:not(:has(> .fb)) { background: #e9dcc6; }
   .mg-root > .mg:not(.fb) {
-    --mgw: min(100vw, 460px);
+    --mgw: min(100vw, max(460px, 56vh));
     left: calc(50% - var(--mgw) / 2); right: auto; width: var(--mgw);
     background-color: #fbf3e6; box-shadow: 0 0 40px rgba(0,0,0,.14);
   }
-  /* الشاشة قصيرة بالعرض: الألعاب اللي مو سحب تنزل بالتمرير، والكرت يثبت بالشاشة */
-  .mg-root > .mg:not(.fb):not(.bus):not(.week):not(.sadu):not(:has(canvas)) { overflow-y: auto; touch-action: pan-y; }
-  .mg-root > .mg:not(.fb) > .mg-hud { position: sticky; top: 0; z-index: 6; }
-  .mg-root > .mg:not(.fb) > .mg-over { position: fixed; }
+}
+/* أي شاشة قصيرة أو صغيرة: الألعاب اللي مو سحب تنزل بالتمرير، الشريط فوق ثابت، والكرت يثبت بالشاشة */
+.mg-root > .mg:not(.fb):not(.bus):not(.week):not(.sadu):not(:has(canvas)) { overflow-y: auto; touch-action: pan-y; }
+.mg-root > .mg:not(.fb) > .mg-hud { position: sticky; top: 0; z-index: 6; }
+.mg-root > .mg:not(.fb) > .mg-over { position: fixed; }
+
+/* جوالات صغيرة (عرض ٣٦٠ وأقل) */
+@media (max-width: 360px) {
+  .jr-path { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
+  .jr-st { min-width: 0; }
+  .jr-st span { width: 34px; height: 34px; font-size: 17px; }
+  .jr-line { top: 17px; }
+  .jr-st small { font-size: 9px; }
+  .jr-st.done span::after { margin-left: 7px; }
+  .lg-scene { gap: 6px; padding: 8px 6px 0; }
+  .lg-scene > .frame svg { width: 52px; height: auto; }
+  .lg-scene .frame.sm svg { width: 36px; height: auto; }
+  .lg-kids { gap: 2px; min-width: 0; flex-wrap: wrap; justify-content: center; }
+  .mg-card { padding: 12px; }
+  .mg-card h2 { font-size: 24px; }
+}
+
+/* شاشات قصيرة (جوال بالعرض): نصغّر الأشياء الطويلة */
+@media (max-height: 500px) {
+  .mg-hud { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  .mg-card h2 { font-size: 22px; }
+  .mg-over { padding: 8px; }
+  .wk-meters { padding: 4px 14px 0; }
+  .wk-m > div { height: 30px; width: 26px; }
+  .wk-m i { font-size: 17px; }
+  .wk-stage { padding: 4px 16px; }
+  .wk-card { padding: 8px 12px; }
+  .wk-card p { font-size: 15px; line-height: 1.5; margin: 4px 0; }
+  .wk-who i { font-size: 22px; }
+  .wk-me { display: none; }
+  .wk-btns { padding: 4px 14px calc(4px + env(safe-area-inset-bottom)); }
+  .wk-btns .btn.big { font-size: 18px; padding: 2px 8px; min-height: 0; }
 }
