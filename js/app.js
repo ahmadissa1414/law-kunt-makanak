@@ -6,6 +6,7 @@ import { storeScreen } from './storeui.js';
 import { startBath, loadChild } from './chapters/bath.js';
 import { startGrocery } from './chapters/grocery.js';
 import { startFootball } from './chapters/football.js';
+import { startBike } from './chapters/bike.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
 if (owns('pk_cities')) unlockCities();
@@ -92,7 +93,8 @@ function home() {
     <button class="btn big green" data-act="new">حياة جديدة</button>
     <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
     <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
-    ${who()[0] === 'f' ? '<div class="btn big try-ch soon"><span>🎀 مهمة البنات</span><small>قريباً…</small></div>' : `<button class="btn big try-ch foot" data-act="foot"><span>⚽ فصل الطفولة: مباراة الحارة</span><small>جديدة · ${loadChild().foot?.best ? `أحسن نتيجة ${ar(loadChild().foot.best)}` : 'اختار فريقك ولا تزعّل سعود!'}</small></button>`}
+    ${who()[0] === 'f' ? '<div class="btn big try-ch soon"><span>🎀 مهمة البنات</span><small>قريباً…</small></div>' : `<button class="btn big try-ch foot" data-act="foot"><span>⚽ فصل الطفولة: مباراة الحارة</span><small>جديدة · ${loadChild().foot?.best ? `أحسن نتيجة ${ar(loadChild().foot.best)}` : 'اختار فريقك ولا تزعّل سعود!'}</small></button>
+    <button class="btn big try-ch bike" data-act="bike"><span>🚲 فصل الطفولة: مشوار الدراجة</span><small>جديدة · ${loadChild().bike?.best ? `أحسن نتيجة ${ar(loadChild().bike.best)}` : 'وصّل المرقوق لجدتك قبل المغرب!'}</small></button>`}
     ${life ? `
     <div class="card saved">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
@@ -411,6 +413,13 @@ const actions = {
     S.screen = 'foot';
     app.innerHTML = '<div class="mg-root"></div>';
     startFootball(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
+  },
+  bike() {
+    const life = loadLife();
+    const pr = saved?.profile || life?.p || {};
+    S.screen = 'bike';
+    app.innerHTML = '<div class="mg-root"></div>';
+    startBike(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
   },
   groc() {
     const life = loadLife();

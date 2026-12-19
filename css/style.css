@@ -488,3 +488,17 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .mg-b.fb-run.on { background: #bfe0ef; }
 .fb-rot { margin: 4px auto 8px; display: block; }
 @media (orientation: landscape) { .fb-cards { grid-template-columns: repeat(4, 1fr); } .fb-pick h2 { font-size: 22px; } }
+/* مشوار الدراجة */
+.btn.try-ch.bike { background: #f6b7b0; }
+.bk-pad { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 10px; direction: ltr; }
+.bk-pad.left { left: calc(14px + env(safe-area-inset-left)); }
+.bk-pad.right { right: calc(14px + env(safe-area-inset-right)); }
+.bk-pad .mg-b { width: 60px; height: 60px; font-size: 24px; }
+.bk-pad .mg-b.bk-go, .bk-pad .mg-b.bk-brake { width: 82px; height: 82px; font-size: 34px; }
+.bk-pad .mg-b.bk-go { background: var(--green); }
+.bk-pad .mg-b.bk-brake { background: #f6b7b0; }
+.bk-pad .mg-b.press { transform: scale(.9); filter: brightness(.95); }
+.bk-pad .mg-b small { white-space: nowrap; }
+.mg-hud .bk-prog { position: relative; flex: 1; min-width: 70px; max-width: 220px; height: 18px; padding: 0; overflow: hidden; }
+.mg-hud .bk-prog i { position: absolute; inset: 0 auto 0 0; background: var(--green); direction: ltr; }
+.mg-hud .bk-prog em { position: absolute; right: 4px; top: -2px; font-style: normal; font-size: 14px; }
