@@ -12,6 +12,12 @@ import { startMarket } from './chapters/market.js';
 import { startRope } from './chapters/rope.js';
 import { startKitchen } from './chapters/kitchen.js';
 import { startBoss } from './chapters/boss.js';
+import { startQuiz } from './chapters/quiz.js';
+import { startRadio } from './chapters/radio.js';
+import { startScience } from './chapters/science.js';
+import { startPlanner } from './chapters/planner.js';
+import { startFinals } from './chapters/finals.js';
+import { loadSchool } from './chapters/school.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
 if (owns('pk_cities')) unlockCities();
@@ -74,6 +80,15 @@ function who() {
   return [a[a.length - 1]?.gender || saved?.profile?.gender || S.p.gender || 'm', null];
 }
 
+function school(screen, fn) {
+  const life = loadLife();
+  const pr = saved?.profile || life?.p || {};
+  const g = pr.gender || who()[0] || 'm';
+  S.screen = screen;
+  app.innerHTML = '<div class="mg-root"></div>';
+  fn(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
+}
+
 function go(screen) {
   S.screen = screen;
   render();
@@ -81,6 +96,21 @@ function go(screen) {
 }
 
 // ---------- الشاشات ----------
+
+const CHAP_KEY = 'lkm.chap';
+const chap = () => localStorage.getItem(CHAP_KEY) || 'child';
+function schoolBtns() {
+  const sc = loadSchool();
+  const g = who()[0];
+  const best = (k, def) => (sc[k]?.best ? `أحسن نتيجة ${ar(sc[k].best)}` : gx(def, g));
+  return `
+    <p class="mk-small">${gx(loadChild().childDone ? '🧸 صفات طفولتك تعطيك مزايا في المدرسة!' : '🧸 [خلّص|خلّصي] ألعاب الطفولة عشان تجيك مزايا في المدرسة.', g)}</p>
+    <button class="btn big try-ch quiz" data-act="quiz"><span>📝 فصل المدرسة: الاختبار المفاجئ</span><small>جديدة · ${best('quiz', 'عيونك على ورقتك… والمعلم يشوف!')}</small></button>
+    <button class="btn big try-ch radio" data-act="radio"><span>🎤 فصل المدرسة: الإذاعة المدرسية</span><small>جديدة · ${best('radio', '[اقرأ|اقرئي] قدام المدرسة كلها بدون تلعثم!')}</small></button>
+    <button class="btn big try-ch sci" data-act="sci"><span>🔬 فصل المدرسة: مشروع العلوم</span><small>جديدة · ${best('sci', '[وصّل|وصّلي] الدائرة قبل يوصل الحكّام!')}</small></button>
+    <button class="btn big try-ch plan" data-act="plan"><span>🌙 فصل المدرسة: ليلة الواجبات</span><small>جديدة · ${best('plan', '[رتب|رتبي] وقتك بين الواجب واللعب!')}</small></button>
+    <button class="btn big try-ch boss" data-act="finals"><span>🏆 زعيم الفصل: الاختبارات النهائية</span><small>${sc.schoolDone ? `خلّصت المتوسطة · أعلى نسبة ${ar(sc.finals?.best || 0)}٪` : gx('٣ أوراق، مراقب، وبرشامة تغريك…', g)}</small></button>`;
+}
 
 function home() {
   const n = NARRATORS;
@@ -96,6 +126,8 @@ function home() {
     <h1 class="logo">لو كنت مكانك</h1>
     <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
     <button class="btn big green" data-act="new">حياة جديدة</button>
+    <div class="chap-tabs"><button class="${chap() === 'child' ? 'on' : ''}" data-act="chap" data-v="child">🧸 الطفولة</button><button class="${chap() === 'school' ? 'on' : ''}" data-act="chap" data-v="school">📚 المدرسة</button></div>
+    ${chap() === 'school' ? schoolBtns() : `
     <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
     <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
     <button class="btn big try-ch bus" data-act="bus"><span>🚌 فصل الطفولة: الباص جاء!</span><small>جديدة · ${loadChild().bus?.best ? `أحسن نتيجة ${ar(loadChild().bus.best)}` : gx('[جهّز|جهّزي] نفسك قبل ما يمشي أبو صالح!', who()[0])}</small></button>
@@ -104,6 +136,7 @@ function home() {
     <button class="btn big try-ch kit" data-act="kit"><span>🍯 فصل الطفولة: مطبخ جدتي</span><small>للبنات · ${loadChild().kit?.best ? `أحسن نتيجة ${ar(loadChild().kit.best)}` : 'ضيّفي جارات جدتك قبل ما يزهقون!'}</small></button>` : `<button class="btn big try-ch foot" data-act="foot"><span>⚽ فصل الطفولة: مباراة الحارة</span><small>جديدة · ${loadChild().foot?.best ? `أحسن نتيجة ${ar(loadChild().foot.best)}` : 'اختار فريقك ولا تزعّل سعود!'}</small></button>
     <button class="btn big try-ch bike" data-act="bike"><span>🚲 فصل الطفولة: مشوار الدراجة</span><small>جديدة · ${loadChild().bike?.best ? `أحسن نتيجة ${ar(loadChild().bike.best)}` : 'وصّل المرقوق لجدتك قبل المغرب!'}</small></button>`}
     <button class="btn big try-ch boss" data-act="boss"><span>🏫 زعيم الفصل: اجتماع أولياء الأمور</span><small>${loadChild().childDone ? `خلّصت الفصل · أحسن نتيجة ${ar(loadChild().boss?.best || 0)}` : gx('المعلمين بيتكلمون عنك… [دافع|دافعي] عن نفسك!', who()[0])}</small></button>
+    `}
     ${life ? `
     <div class="card saved">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
@@ -461,6 +494,12 @@ const actions = {
     app.innerHTML = '<div class="mg-root"></div>';
     startBoss(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
   },
+  chap(b) { localStorage.setItem(CHAP_KEY, b.dataset.v); go('home'); },
+  quiz() { school('quiz', startQuiz); },
+  radio() { school('radio', startRadio); },
+  sci() { school('sci', startScience); },
+  plan() { school('plan', startPlanner); },
+  finals() { school('finals', startFinals); },
   bike() {
     const life = loadLife();
     const pr = saved?.profile || life?.p || {};
