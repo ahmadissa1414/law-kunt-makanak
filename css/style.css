@@ -502,3 +502,104 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .mg-hud .bk-prog { position: relative; flex: 1; min-width: 70px; max-width: 220px; height: 18px; padding: 0; overflow: hidden; }
 .mg-hud .bk-prog i { position: absolute; inset: 0 auto 0 0; background: var(--green); direction: ltr; }
 .mg-hud .bk-prog em { position: absolute; right: 4px; top: -2px; font-style: normal; font-size: 14px; }
+/* الباص جاء! */
+.btn.try-ch.bus { background: #f3e36b; }
+.mg.bus { background: #fbf3e6; }
+.mg.bus .mg-hud .bs-road { position: relative; flex: 1; min-width: 110px; height: 28px; background: #e7ddcc; overflow: hidden; }
+.bs-road em { position: absolute; left: 4px; top: 0; font-style: normal; }
+.bs-road i { position: absolute; right: 0; top: 0; font-style: normal; transform: scaleX(-1); transition: right .3s linear; }
+.bs-road i.near { animation: shake .3s infinite; }
+.bs-top { text-align: center; padding: 8px 12px 0; }
+.bs-top h2 { margin: 4px 0 0; font-size: 24px; }
+.bs-top p { margin: 2px 0; font-size: 14px; color: var(--muted); }
+.bs-dots { display: flex; gap: 6px; justify-content: center; }
+.bs-dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.bs-dots i.d { background: var(--green-d); }
+.bs-dots i.c { background: var(--orange); transform: scale(1.25); }
+.bs-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 10px 14px; overflow-y: auto; }
+.bs-foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 3px solid var(--ink); background: var(--card); min-height: 58px; }
+.bs-mom { flex: 1; margin: 0; font-family: 'Marhey', sans-serif; font-size: 15px; }
+.bs-mom:not(:empty)::before { content: '👩 '; }
+.bs-mom.pop { animation: pop .3s; }
+.bs-skip { flex: none; }
+.mg.bus.sleepy .bs-stage { filter: brightness(.92) blur(.4px); }
+.mg.bus.yawn .bs-stage { animation: yawn 1.4s; }
+@keyframes yawn { 0%, 100% { filter: none; } 40%, 60% { filter: blur(3px) brightness(.7); } }
+@keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+.bs-ok { font-size: 80px; animation: pop .3s; }
+.bs-note { margin: 0; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 4px 12px; font-family: 'Marhey', sans-serif; }
+.bs-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; width: 100%; }
+.bs-row .btn { flex: 1; min-width: 130px; }
+.bs-meter { width: min(320px, 90%); height: 14px; border: 2.5px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; }
+.bs-meter i { display: block; height: 100%; width: 0; background: var(--green-d); transition: width .15s; }
+/* الصحيان */
+.bs-bed { position: relative; width: min(330px, 100%); height: 300px; background: #c9d8f0; border: 3px solid var(--ink); border-radius: 20px; overflow: hidden; }
+.bs-alarm { position: absolute; top: 10px; right: 12px; z-index: 3; width: 78px; height: 78px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; font-size: 44px; box-shadow: var(--shadow); }
+.bs-alarm.shake { animation: shake .25s infinite; }
+.bs-sleeper { position: absolute; left: 30px; top: 60px; }
+.bs-sleeper .zz { position: absolute; top: -10px; right: -20px; font-size: 28px; }
+.bs-blanket { position: absolute; left: 0; right: 0; bottom: -60px; height: 190px; background: repeating-linear-gradient(45deg, #f2a7b8 0 18px, #f7c2cf 18px 36px); border-top: 3px solid var(--ink); display: flex; justify-content: center; padding-top: 12px; font-family: 'Marhey', sans-serif; z-index: 2; touch-action: none; }
+.bs-blanket span { opacity: 0; }
+.bs-blanket.go span { opacity: 1; background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px; height: max-content; animation: pop .4s; }
+.bs-snooze { position: absolute; bottom: 10px; left: 10px; z-index: 3; }
+/* الفرشاة */
+.bs-mouth { position: relative; width: min(320px, 92%); height: 160px; background: #e06c75; border: 3px solid var(--ink); border-radius: 80px; overflow: hidden; touch-action: none; }
+.bs-mouth .teeth { position: absolute; inset: 22px 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bs-mouth .teeth i { background: #fffef6; border: 2px solid var(--ink); border-radius: 10px; }
+.bs-mouth .spot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #d4b15a; opacity: .85; transition: opacity .3s; pointer-events: none; }
+.bs-mouth .spot.gone { opacity: 0; }
+.bs-mouth .brush { position: absolute; top: 50%; left: 40%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 54px; pointer-events: none; }
+.bs-mouth em { position: absolute; bottom: 10px; font-style: normal; animation: rise .7s forwards; pointer-events: none; }
+@keyframes rise { to { transform: translateY(-110px); opacity: 0; } }
+.bs-mouth.shine { box-shadow: 0 0 0 6px #fff6a8; }
+/* اللبس والشنطة */
+.bs-dress { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.bs-kid { position: relative; display: flex; gap: 8px; align-items: center; }
+.bs-kid .worn { display: flex; flex-direction: column; font-size: 26px; min-width: 30px; }
+.bs-kid .worn i { font-style: normal; animation: pop .3s; }
+.bs-items, .bs-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(380px, 100%); }
+.bs-item { display: flex; flex-direction: column; align-items: center; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; padding: 6px 2px; font: 700 13px 'Tajawal', sans-serif; color: var(--ink); box-shadow: var(--shadow); }
+.bs-item i { font-style: normal; font-size: 30px; line-height: 1.2; }
+.bs-item.on { background: var(--green); }
+.bs-item:disabled { opacity: .5; box-shadow: none; }
+.bs-item.no, .bs-shoe.no { animation: nope .35s; background: #f6b7b0; }
+@keyframes nope { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.bs-sched { display: flex; flex-direction: column; gap: 6px; align-items: center; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 12px 22px; font-family: 'Marhey', sans-serif; font-size: 20px; }
+.bs-count { font: 700 40px 'Marhey', sans-serif; }
+.bs-bag { min-height: 52px; width: min(380px, 100%); background: #8fb8de; border: 3px solid var(--ink); border-radius: 16px; padding: 6px 10px; font-size: 26px; text-align: center; }
+/* الفطور */
+.bs-table { position: relative; width: min(340px, 100%); height: 170px; background: #d9a066; border: 3px solid var(--ink); border-radius: 16px; }
+.bs-sand { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 70px; background: none; border: 0; }
+.bs-sand.bite { animation: pop .15s; }
+.bs-cup { position: absolute; bottom: 10px; left: 10%; transform: translateX(-50%); font-size: 46px; background: none; border: 0; transition: left .08s linear; }
+.bs-cup.fall { transform: translateX(-50%) rotate(90deg); }
+.bs-edge { position: absolute; right: 8px; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(#e2574c 0 10px, #fff 10px 20px); }
+/* الجزمة */
+.bs-shoes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(380px, 100%); }
+.bs-shoe { position: relative; height: 82px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
+.bs-shoe i { font-style: normal; font-size: 36px; }
+.bs-shoe b { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; }
+.bs-shoe.on { background: var(--green); }
+/* الحمام */
+.bs-door { display: flex; flex-direction: column; align-items: center; font-size: 90px; }
+.bs-door span { font: 16px 'Marhey', sans-serif; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 2px 10px; }
+.bs-cat { font-size: 70px; transition: transform .2s; }
+.bs-cat.awake { transform: scale(1.15); }
+/* الركضة */
+.bs-stairs { width: min(360px, 100%); display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.bs-track { position: relative; width: 100%; height: 86px; border: 3px solid var(--ink); border-radius: 16px; background: repeating-linear-gradient(90deg, #e7ddcc 0 28px, #d4c6ad 28px 30px); overflow: hidden; }
+.bs-track > i { position: absolute; left: 0; bottom: 0; height: 6px; width: 0; background: var(--green-d); }
+.bs-track span { position: absolute; left: 0; bottom: 6px; transition: left .12s; }
+.bs-track em { position: absolute; right: 6px; top: 16px; font-style: normal; font-size: 40px; }
+.bs-hold { display: flex; flex-direction: column; gap: 6px; align-items: center; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 10px; animation: pop .3s; }
+.bs-hold[hidden] { display: none; }
+.bs-row.feet { direction: ltr; }
+.bs-foot-b { flex: 1; max-width: 150px; height: 110px; border: 3px solid var(--ink); border-radius: 22px; background: var(--orange); box-shadow: var(--shadow); font-size: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
+.bs-foot-b small { font: 700 15px 'Marhey', sans-serif; }
+.bs-foot-b:active { transform: scale(.94); }
+/* الليلة والتقرير */
+.bs-night { background: #2c3e66; color: #fff; }
+.bs-night .btn:not(.green) { background: #fff; }
+.bs-night .btn { color: var(--ink); }
+.bs-report { list-style: none; padding: 0; margin: 0; text-align: start; display: grid; gap: 4px; }
+.bs-report li { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 4px 10px; font-size: 14px; }
