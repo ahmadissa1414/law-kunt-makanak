@@ -12,7 +12,7 @@ const INK = '#3a2a20';
 const COLS = 13, ROWS = 21;
 // الملعب: من x=١ لين ١٢، ومن y=١ لين ٢٠. مرمانا تحت (y=٢٠) ونهجم فوق (y=١).
 const FX0 = 1.2, FX1 = 11.8, FY0 = 1.2, FY1 = 19.8;
-const GX0 = 4.9, GX1 = 8.1, CX = 6.5, CY = 10.5;
+const GX0 = 4.6, GX1 = 8.4, CX = 6.5, CY = 10.5;
 const LANE = 10.5; // الشارع اللي تمر منه السيارة
 const WINDOWS = [[1, 5.5], [12, 5.5], [1, 15.5], [12, 15.5]];
 
@@ -23,9 +23,9 @@ const PICKS = [
   { id: 'majed', name: 'ماجد', desc: 'حارس… بس يخاف من الكورة.', look: { skin: 0, hair: 3, glasses: true }, sp: 3.0, tackle: 0.9, passP: 0.7, shot: 0.8, gk: 'fear', hi: 'أنا حارس… بس لا تشوتون قوي 😬' },
 ];
 const OPP = [
-  { id: 'saud', name: 'سعود', look: { skin: 1, hair: 0 }, sp: 3.6, tackle: 1.6, passP: 0.55, shot: 1.05 },
-  { id: 'faisal', name: 'فيصل', look: { skin: 2, hair: 2 }, sp: 3.5, tackle: 1.4, passP: 0.65, shot: 0.95 },
-  { id: 'badr', name: 'بدر', look: { skin: 0, hair: 1 }, sp: 3.0, tackle: 0.9, passP: 0.7, shot: 0.8, gk: 0.72 },
+  { id: 'saud', name: 'سعود', look: { skin: 1, hair: 0 }, sp: 3.05, tackle: 0.75, passP: 0.55, shot: 0.9 },
+  { id: 'faisal', name: 'فيصل', look: { skin: 2, hair: 2 }, sp: 2.95, tackle: 0.65, passP: 0.65, shot: 0.85 },
+  { id: 'badr', name: 'بدر', look: { skin: 0, hair: 1 }, sp: 2.9, tackle: 0.8, passP: 0.7, shot: 0.8, gk: 0.48 },
 ];
 
 const SAY = {
@@ -110,7 +110,7 @@ export function startFootball(root, opts) {
   for (const k of [...PICKS, ...OPP]) IMG[k.id] = svgImg(avatar(kidLook(k.look, k.age || 10), 120));
 
   root.innerHTML = `
-  <div class="mg">
+  <div class="mg fb">
     <div class="mg-hud">
       <button class="mg-x" data-mg="exit" aria-label="خروج">✕</button>
       <span>⏱️ <b id="mg-t">${ar(DUR)}</b></span>
@@ -118,10 +118,12 @@ export function startFootball(root, opts) {
       <span class="mg-mod" id="mg-mod"></span>
     </div>
     <canvas id="mg-cv"></canvas>
-    <div class="mg-btns">
-      <button class="mg-b pass" data-mg="pass">🤝<small id="mg-pl">مرر</small></button>
-      <p class="mg-help">اسحب إصبعك، و<b>اضغط مطوّل</b> على «سدد» عشان تقوى الشوتة</p>
-      <button class="mg-b shoot" data-mg="shoot">🦶<small id="mg-sl">سدد</small></button>
+    <div class="fb-joy" id="fb-joy"><i></i></div>
+    <div class="fb-pad">
+      <button class="mg-b fb-tk" data-k="tackle">🦵<small>قطع</small></button>
+      <button class="mg-b fb-run" data-k="run">💨<small>جري</small></button>
+      <button class="mg-b fb-ps" data-k="pass">🤝<small id="mg-pl">مرر</small></button>
+      <button class="mg-b fb-sh" data-k="shoot">🦶<small>سدد</small></button>
     </div>
     <div class="mg-over" id="mg-over"></div>
   </div>`;
@@ -132,18 +134,26 @@ export function startFootball(root, opts) {
   const $s = root.querySelector('#mg-s');
   const $mod = root.querySelector('#mg-mod');
   const $over = root.querySelector('#mg-over');
-  const $pass = root.querySelector('[data-mg=pass]');
-  const $shoot = root.querySelector('[data-mg=shoot]');
+  const $pass = root.querySelector('[data-k=pass]');
+  const $shoot = root.querySelector('[data-k=shoot]');
+  const $tackle = root.querySelector('[data-k=tackle]');
+  const $run = root.querySelector('[data-k=run]');
+  const $joy = root.querySelector('#fb-joy');
+  const $knob = $joy.firstChild;
   const $pl = root.querySelector('#mg-pl');
-  const $sl = root.querySelector('#mg-sl');
-  let W = 0, H = 0, ts = 30, dpr = 1;
+  // الملعب ينرسم بالعرض: طول الملعب (y) يصير أفقي، ونهاجم يمين
+  let W = 0, H = 0, ts = 30, dpr = 1, ox = 0, oy = 0, portrait = false;
   function resize() {
     const r = cv.getBoundingClientRect();
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    ts = Math.min(W / COLS, 56);
+    portrait = H > W;
+    if (portrait) { ts = Math.min(W / ROWS, (H - 190) / COLS); ox = (W - ROWS * ts) / 2; oy = Math.max(6, (H - 190 - COLS * ts) / 2); }
+    else { const side = Math.min(150, W * 0.18); ts = Math.min((W - side * 2) / ROWS, H / COLS); ox = (W - ROWS * ts) / 2; oy = (H - COLS * ts) / 2; }
+    root.querySelector('.mg').classList.toggle('port', portrait);
   }
+  const px = (x, y) => [(ROWS - y) * ts, x * ts];
   window.addEventListener('resize', resize);
 
   // ---------- الحالة ----------
@@ -151,7 +161,7 @@ export function startFootball(root, opts) {
   if (location.hash.includes('dbg')) window.__foot = () => S;
   let S;
   function reset() {
-    S = { state: 'pick', picked: [], t: 0, endAt: DUR, score: [0, 0], players: [], ball: null, events: [], car: null, msg: null, parts: [], shake: 0, flat: false, yardDone: false, warned: false, maxDiff: 0, freeze: 0, charge: 0, callCd: 0,
+    S = { state: 'pick', picked: [], t: 0, inp: { x: 0, y: 0 }, run: false, sta: 1, endAt: DUR, score: [0, 0], players: [], ball: null, events: [], car: null, msg: null, parts: [], shake: 0, flat: false, yardDone: false, warned: false, maxDiff: 0, freeze: 0, charge: 0, callCd: 0,
       stats: { goals: 0, shots: 0, passes: 0, tackles: 0, scold: 0, polite: false, ran: false } };
     $mod.textContent = '';
     showPick();
@@ -164,6 +174,7 @@ export function startFootball(root, opts) {
         <p>انت الكابتن. اختار <b>لاعبين اثنين</b> لفريقك:</p>
         <div class="fb-cards">${PICKS.map((k) => `<button class="fb-kid${S.picked.includes(k.id) ? ' on' : ''}" data-mg="pick" data-v="${k.id}"><img src="${IMG[k.id].src}" alt=""><b>${k.name}</b><small>${k.desc}</small></button>`).join('')}</div>
         <p class="fb-vs">ضدكم: <b>سعود</b> (صاحب الكورة) و<b>فيصل</b> و<b>بدر</b> الحارس</p>
+        ${innerHeight > innerWidth ? '<button class="btn pill fb-rot" data-mg="land">📱↻ لف جوالك بالعرض… أحسن للعب</button>' : ''}
         <div class="mg-actions"><button class="btn big green" data-mg="play" ${S.picked.length === 2 ? '' : 'disabled'}>⚽ يلا نلعب!</button><button class="btn pill" data-mg="exit">رجوع</button></div>
       </div>`;
   }
@@ -209,43 +220,56 @@ export function startFootball(root, opts) {
 
   // ---------- الإدخال ----------
   const keys = {};
-  const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
+  const joy = { id: null, dx: 0, dy: 0 };
   const onKey = (e, v) => {
     const k = e.key.toLowerCase();
     if (keys[k] === v) { if (k === ' ') e.preventDefault(); return; }
     keys[k] = v;
     if (k === ' ') v ? shootDown() : shootUp();
     if (v && k === 'e') act('pass');
+    if (v && k === 'q') tackle();
+    if (k === 'shift') S.run = v;
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   };
   const kd = (e) => onKey(e, true);
   const ku = (e) => onKey(e, false);
   window.addEventListener('keydown', kd);
   window.addEventListener('keyup', ku);
-  cv.addEventListener('pointerdown', (e) => {
-    if (joy.id !== null) return;
-    joy.id = e.pointerId; joy.ox = e.offsetX; joy.oy = e.offsetY; joy.dx = 0; joy.dy = 0;
-    cv.setPointerCapture(e.pointerId);
-  });
-  cv.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== joy.id) return;
-    let dx = e.offsetX - joy.ox, dy = e.offsetY - joy.oy;
-    const d = Math.hypot(dx, dy), R = 55;
-    if (d > R) { joy.ox += dx * (1 - R / d); joy.oy += dy * (1 - R / d); dx = e.offsetX - joy.ox; dy = e.offsetY - joy.oy; }
+  // عصا الحركة الثابتة على اليسار
+  function joyMove(e) {
+    const r = $joy.getBoundingClientRect(), R = r.width / 2 - 10;
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(dx, dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
     joy.dx = dx / R; joy.dy = dy / R;
-  });
-  const endJoy = (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.dx = joy.dy = 0; } };
-  cv.addEventListener('pointerup', endJoy);
-  cv.addEventListener('pointercancel', endJoy);
-  root.addEventListener('click', (e) => { const b = e.target.closest('[data-mg]'); if (b && !b.disabled && !b.classList.contains('mg-b')) act(b.dataset.mg, b); });
-  $pass.addEventListener('pointerdown', (e) => { e.preventDefault(); act('pass'); });
-  $shoot.addEventListener('pointerdown', (e) => { e.preventDefault(); $shoot.setPointerCapture(e.pointerId); shootDown(); });
-  $shoot.addEventListener('pointerup', (e) => { e.preventDefault(); shootUp(); });
-  $shoot.addEventListener('pointercancel', () => shootUp());
+    $knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+  $joy.addEventListener('pointerdown', (e) => { e.preventDefault(); joy.id = e.pointerId; $joy.setPointerCapture(e.pointerId); joyMove(e); });
+  $joy.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) joyMove(e); });
+  const endJoy = (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.dx = joy.dy = 0; $knob.style.transform = ''; } };
+  $joy.addEventListener('pointerup', endJoy);
+  $joy.addEventListener('pointercancel', endJoy);
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-mg]'); if (b && !b.disabled) act(b.dataset.mg, b); });
+  const hold = (el, down, up) => {
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* */ } el.classList.add('press'); down(); });
+    const u = () => { el.classList.remove('press'); up?.(); };
+    el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u);
+  };
+  hold($pass, () => act('pass'));
+  hold($shoot, () => shootDown(), () => shootUp());
+  hold($tackle, () => tackle());
+  hold($run, () => { S.run = true; }, () => { S.run = false; });
+  root.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  async function land() {
+    try { await document.documentElement.requestFullscreen?.(); await screen.orientation?.lock?.('landscape'); } catch { /* الجوال ما يدعمها */ }
+    setTimeout(resize, 300);
+  }
 
   function act(a, el) {
-    if (a === 'exit') return stop(true);
+    if (a === 'exit') { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); return stop(true); }
     if (a === 'again') { reset(); return; }
+    if (a === 'land') { land(); return; }
     if (S.state === 'pick') {
       if (a === 'pick') { const v = el.dataset.v; const i = S.picked.indexOf(v); if (i >= 0) S.picked.splice(i, 1); else if (S.picked.length < 2) S.picked.push(v); else { S.picked.shift(); S.picked.push(v); } showPick(); }
       if (a === 'play' && S.picked.length === 2) startMatch();
@@ -264,18 +288,26 @@ export function startFootball(root, opts) {
       }
     }
   }
-  function shootDown() {
+  // قطع الكورة: يندفع لقدام شوي ويحاول ياخذها
+  function tackle() {
     if (S.state !== 'play' || S.freeze > 0 || S.car) return;
     const me = S.me, b = S.ball;
-    if (b.owner === me) { S.charge = 0.001; return; }
-    // خذها: محاولة سرقة
-    if (me.grabCd > 0) return;
-    me.grabCd = 1;
+    if (me.grabCd > 0 || b.owner === me || me.stun > 0) return;
+    me.grabCd = 0.8;
     const o = b.owner;
-    if (o && o.team === 1 && Math.hypot(o.x - me.x, o.y - me.y) < 0.9) {
-      if (Math.random() < (o.role === 'gk' ? 0.25 : 0.45)) { steal(me, o); S.stats.tackles++; }
-      else puff(me.x, me.y - 1, '💨');
-    }
+    const tx = o ? o.x : b.x, ty = o ? o.y : b.y;
+    const d = Math.hypot(tx - me.x, ty - me.y) || 1;
+    const lunge = Math.min(0.5, d * 0.5);
+    me.x = clamp(me.x + ((tx - me.x) / d) * lunge, FX0, FX1); me.y = clamp(me.y + ((ty - me.y) / d) * lunge, FY0, FY1);
+    if (o && o.team === 1 && Math.hypot(o.x - me.x, o.y - me.y) < 1.2) {
+      if (Math.random() < (o.role === 'gk' ? 0.35 : 0.72)) { steal(me, o); S.stats.tackles++; }
+      else puff(me.x, me.y, '💨');
+    } else if (!o && d < 1.4) { b.owner = me; b.vx = b.vy = 0; }
+    else puff(me.x, me.y, '💨');
+  }
+  function shootDown() {
+    if (S.state !== 'play' || S.freeze > 0 || S.car) return;
+    if (S.ball.owner === S.me) S.charge = 0.001;
   }
   function shootUp() {
     if (!S.charge) return;
@@ -283,10 +315,10 @@ export function startFootball(root, opts) {
     const k = clamp(S.charge / 0.8, 0, 1);
     S.charge = 0;
     if (b.owner !== me || S.state !== 'play') return;
-    // كل ما بعدت عن المرمى تقل الدقة
+    // كل ما بعدت عن المرمى تقل الدقة، والعصا تختار الزاوية
     const far = Math.hypot(CX - me.x, me.y - 1);
-    const tx = clamp(CX + joy.dx * 2.2 + ((keys.arrowleft || keys.a) ? -1.6 : 0) + ((keys.arrowright || keys.d) ? 1.6 : 0) + rnd(-1, 1) * far * 0.09, 2, 11);
-    kick(me, tx, 0.6, 7 + k * 6.5);
+    const tx = clamp(CX + S.inp.x * 2.3 + rnd(-1, 1) * far * 0.05, 2, 11);
+    kick(me, tx, 0.6, 8 + k * 6);
     S.stats.shots++;
   }
 
@@ -303,7 +335,7 @@ export function startFootball(root, opts) {
     if (power > 10) S.shake = 0.12;
   }
   function passTo(p, q) {
-    const tx = q.x + (q.human ? joy.dx : q.dx) * 0.6, ty = q.y + (q.human ? joy.dy : q.dy) * 0.6;
+    const tx = q.x + (q.human ? S.inp.x : q.dx) * 0.6, ty = q.y + (q.human ? S.inp.y : q.dy) * 0.6;
     const d = Math.hypot(tx - p.x, ty - p.y);
     kick(p, tx, ty, clamp(3.5 + d * 1.25, 5, 11));
     if (q.id === 'bro') { q.say = pick(SAY.broYes); q.sayT = 1.3; }
@@ -317,7 +349,7 @@ export function startFootball(root, opts) {
     S.ball.owner = p; S.ball.vx = S.ball.vy = 0;
     o.grabCd = 0.8; o.stun = 0.25;
     if (!p.human) { p.say = pick(SAY.steal); p.sayT = 1; }
-    puff(p.x, p.y - 1.1, '⚡');
+    puff(p.x, p.y, '⚡');
   }
   function goal(team) {
     S.score[team]++;
@@ -350,7 +382,7 @@ export function startFootball(root, opts) {
       const wx = b.x < FX0 ? 1 : 12;
       const win = WINDOWS.find(([x, y]) => x === wx && Math.abs(y - b.y) < 0.75);
       if (win && spd > 6 && !S.yardDone) return yard(b.last);
-      b.x = clamp(b.x, FX0, FX1); b.vx *= -0.55; puff(b.x, b.y - 0.4, '💥');
+      b.x = clamp(b.x, FX0, FX1); b.vx *= -0.55; puff(b.x, b.y, '💥');
     }
     if (b.y < FY0) {
       if (b.x > GX0 && b.x < GX1) return goal(0);
@@ -369,7 +401,7 @@ export function startFootball(root, opts) {
       let ch;
       if (p.gk === 'fear') ch = spd > 8 ? 0.2 : 0.75;
       else ch = clamp(p.gk + 0.25 - (spd - 6) * 0.07, 0.15, 0.95);
-      if (Math.random() < ch) { b.owner = p; b.vx = b.vy = 0; p.holdT = 0.9; p.say = pick(SAY.save); p.sayT = 1.2; puff(p.x, p.y - 1, '🧤'); return; }
+      if (Math.random() < ch) { b.owner = p; b.vx = b.vy = 0; p.holdT = 0.9; p.say = pick(SAY.save); p.sayT = 1.2; puff(p.x, p.y, '🧤'); return; }
       if (p.gk === 'fear') { p.say = pick(SAY.majedFear); p.sayT = 1.4; p.stun = 0.6; }
     }
     // أحد ياخذها
@@ -425,8 +457,8 @@ export function startFootball(root, opts) {
         p.decT = 0.35;
         const close = foes.some((q) => q.role === 'field' && Math.hypot(q.x - p.x, q.y - p.y) < 1.4);
         const dg = Math.abs(p.y - gy);
-        if (dg < (p.id === 'rayan' ? 7.5 : 6) && Math.random() < 0.55) {
-          kick(p, CX + rnd(-1.9, 1.9), gy + (p.team === 0 ? -0.4 : 0.4), rnd(8, 11.5) * p.shot);
+        if (dg < (p.id === 'rayan' ? 7.5 : p.team === 1 ? 4.8 : 6) && Math.random() < 0.55) {
+          kick(p, CX + rnd(p.team === 1 ? -2.4 : -1.9, p.team === 1 ? 2.4 : 1.9), gy + (p.team === 0 ? -0.4 : 0.4), rnd(8, 11.5) * p.shot);
         } else if (close && mate && Math.random() < p.passP) passTo(p, mate);
       }
       return;
@@ -444,7 +476,7 @@ export function startFootball(root, opts) {
     const iChase = p.team === 1 ? first === p : first === p || (first?.human && !owner && dist(p) < 1.2);
     if (iChase) {
       moveTo(p, b.x, b.y, p.sp, dt);
-      if (owner && owner.team !== p.team && Math.hypot(owner.x - p.x, owner.y - p.y) < 0.65 && Math.random() < p.tackle * dt) steal(p, owner);
+      if (owner && owner.team !== p.team && Math.hypot(owner.x - p.x, owner.y - p.y) < 0.65 && Math.random() < p.tackle * (owner.human ? 0.55 : 1) * dt) steal(p, owner);
     } else {
       const oy = ownY(p.team);
       moveTo(p, clamp((b.x + CX) / 2 + (p.team === 0 ? -1 : 1), 2, 11), clamp((b.y + oy) / 2, 3, 18), p.sp * 0.85, dt);
@@ -522,14 +554,19 @@ export function startFootball(root, opts) {
 
     // اللاعب
     const me = S.me;
-    let ix = joy.dx, iy = joy.dy;
-    if (keys.arrowleft || keys.a) ix = -1; if (keys.arrowright || keys.d) ix = 1;
-    if (keys.arrowup || keys.w) iy = -1; if (keys.arrowdown || keys.s) iy = 1;
+    // اتجاه الشاشة ← اتجاه الملعب: يمين الشاشة = نهجم
+    let jx = joy.dx, jy = joy.dy;
+    if (keys.arrowleft || keys.a) jx = -1; if (keys.arrowright || keys.d) jx = 1;
+    if (keys.arrowup || keys.w) jy = -1; if (keys.arrowdown || keys.s) jy = 1;
+    let ix = jy, iy = -jx;
     const il = Math.hypot(ix, iy);
     if (il > 1) { ix /= il; iy /= il; }
+    S.inp = { x: ix, y: iy };
     me.moving = il > 0.15 && me.stun <= 0;
+    const sprint = S.run && S.sta > 0.05 && me.moving;
+    S.sta = clamp(S.sta + (sprint ? -0.42 : 0.28) * dt, 0, 1);
     if (me.moving) {
-      const sp = S.ball.owner === me ? 3.2 : 3.7;
+      const sp = (S.ball.owner === me ? 3.6 : 4) * (sprint ? 1.45 : 1);
       me.x = clamp(me.x + ix * sp * dt, FX0, FX1); me.y = clamp(me.y + iy * sp * dt, FY0, FY1);
       const l = Math.hypot(ix, iy); me.dx = ix / l; me.dy = iy / l;
       if (Math.abs(ix) > 0.2) me.face = ix > 0 ? 1 : -1;
@@ -561,11 +598,13 @@ export function startFootball(root, opts) {
     updateBall(dt);
     // الأزرار
     const has = S.ball.owner === me;
-    $sl.textContent = has ? 'سدد' : 'خذها';
-    $shoot.firstChild.textContent = has ? '🦶' : '🦵';
     $shoot.classList.toggle('ready', has);
     $pl.textContent = has ? 'مرر' : 'نادِ';
     $pass.firstChild.textContent = has ? '🤝' : '📣';
+    const foe = S.ball.owner && S.ball.owner.team === 1 && Math.hypot(S.ball.owner.x - me.x, S.ball.owner.y - me.y) < 1.4;
+    $tackle.classList.toggle('ready', !!foe);
+    $run.classList.toggle('on', sprint);
+    $run.style.setProperty('--sta', S.sta.toFixed(2));
     $t.textContent = ar(Math.max(0, Math.ceil(S.endAt - S.t)));
   }
 
@@ -574,54 +613,48 @@ export function startFootball(root, opts) {
     const c = ctx;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = '#efe4cf'; c.fillRect(0, 0, W, H);
-    const worldW = COLS * ts, worldH = ROWS * ts;
-    const ox = (W - worldW) / 2;
-    const fy = S.ball ? S.ball.y : CY;
-    const camY = worldH <= H ? -(H - worldH) / 2 : clamp(fy * ts - H * 0.5, 0, worldH - H);
+    const FWp = ROWS * ts, FHp = COLS * ts;
     const sh = S.shake > 0 ? (Math.random() - 0.5) * 6 : 0;
-    c.save(); c.translate(ox + sh, -camY);
-    // البيوت على الجنبين
-    for (let y = 0; y < ROWS; y++) for (const x of [0, 12]) {
-      c.fillStyle = (Math.floor(y / 4) % 2) ? '#e9cfa6' : '#dcc09a'; c.fillRect(x * ts, y * ts, ts + 0.5, ts + 0.5);
-    }
-    // الشارع الجانبي
-    c.fillStyle = '#a9a39a'; c.fillRect(0, (LANE - 0.9) * ts, ts, 1.8 * ts); c.fillRect(12 * ts, (LANE - 0.9) * ts, ts, 1.8 * ts);
+    c.save(); c.translate(ox + sh, oy);
+    // البيوت فوق وتحت
+    for (let u = 0; u < ROWS; u++) for (const v of [0, 12]) { c.fillStyle = (Math.floor(u / 4) % 2) ? '#e9cfa6' : '#dcc09a'; c.fillRect(u * ts, v * ts, ts + 0.5, ts + 0.5); }
+    const lu = ROWS - LANE;
+    c.fillStyle = '#a9a39a'; c.fillRect((lu - 0.9) * ts, 0, 1.8 * ts, ts); c.fillRect((lu - 0.9) * ts, 12 * ts, 1.8 * ts, ts);
     // الأسفلت
-    c.fillStyle = '#c9c3b8'; c.fillRect(ts, 0, 11 * ts, ROWS * ts);
+    c.fillStyle = '#c9c3b8'; c.fillRect(0, ts, FWp, 11 * ts);
     c.fillStyle = 'rgba(255,255,255,.12)';
-    for (let i = 0; i < 40; i++) { const x = ((i * 73) % 11) + 1, y = (i * 37) % ROWS; c.fillRect(x * ts + (i % 5) * 4, y * ts + (i % 7) * 3, 3, 3); }
-    // خطوط بالطباشير
+    for (let i = 0; i < 40; i++) { const v = ((i * 73) % 11) + 1, u = (i * 37) % ROWS; c.fillRect(u * ts + (i % 5) * 4, v * ts + (i % 7) * 3, 3, 3); }
     c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.setLineDash([8, 6]);
-    c.beginPath(); c.moveTo(ts * 1.2, CY * ts); c.lineTo(ts * 11.8, CY * ts); c.stroke();
-    c.beginPath(); c.arc(CX * ts, CY * ts, ts * 1.6, 0, 7); c.stroke();
+    c.beginPath(); c.moveTo(lu * ts, 1.2 * ts); c.lineTo(lu * ts, 11.8 * ts); c.stroke();
+    c.beginPath(); c.arc(lu * ts, CX * ts, ts * 1.6, 0, 7); c.stroke();
     c.setLineDash([]);
-    // النوافذ والأبواب
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (const [x, y] of WINDOWS) { c.font = `${ts * 0.65}px sans-serif`; c.fillText('🪟', (x === 1 ? 0.5 : 12.5) * ts, y * ts); }
-    for (const [x, y] of [[0, 2.5], [12, 2.5], [0, 18], [12, 18], [0, 8], [12, 13]]) { c.font = `${ts * 0.62}px sans-serif`; c.fillText('🚪', (x + 0.5) * ts, y * ts); }
+    for (const [x, y] of WINDOWS) { c.font = `${ts * 0.65}px sans-serif`; c.fillText('🪟', (ROWS - y) * ts, (x === 1 ? 0.5 : 12.5) * ts); }
+    for (const [v, y] of [[0.5, 2.5], [12.5, 2.5], [0.5, 18], [12.5, 18], [0.5, 8], [12.5, 13]]) { c.font = `${ts * 0.62}px sans-serif`; c.fillText('🚪', (ROWS - y) * ts, v * ts); }
     // المرمى: حجرين
     for (const gy of [1, 20]) {
-      c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(GX0 * ts, (gy - (gy === 1 ? 0.2 : 0)) * ts - 2, (GX1 - GX0) * ts, 4);
-      c.font = `${ts * 0.7}px sans-serif`; c.fillText('🪨', GX0 * ts, gy * ts); c.fillText('🪨', GX1 * ts, gy * ts);
+      const u = (ROWS - gy) * ts;
+      c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(u - 2, GX0 * ts, 4, (GX1 - GX0) * ts);
+      c.font = `${ts * 0.7}px sans-serif`; c.fillText('🪨', u, GX0 * ts); c.fillText('🪨', u, GX1 * ts);
     }
-    // اللي ما انختاروا قاعدين على الرصيف
+    // اللي ما انختاروا قاعدين على الرصيف تحت
     if (S.bench) S.bench.forEach((k, i) => {
-      const x = 0.5 * ts, y = (15.6 + i * 1.6) * ts, s = ts * 1.05;
+      const x = (2.6 + i * 1.5) * ts, y = 12.75 * ts, s = ts * 0.95;
       c.drawImage(IMG[k.id], x - s / 2, y - s * 0.8, s, s * 140 / 120);
       if (k.id === 'bro' && S.state !== 'pick') { c.font = `${ts * 0.4}px sans-serif`; c.fillText(Math.sin(now / 200) > 0 ? '😭' : '💧', x + ts * 0.4, y - s * 0.7); }
     });
-    // السيارة
+    // السيارة تنزل من فوق لتحت في الشارع الجانبي
     if (S.car) {
       const car = S.car;
-      if (car.warn > 0) { c.fillStyle = `rgba(230,80,60,${0.25 + 0.2 * Math.sin(now / 80)})`; c.fillRect(ts, (LANE - 0.9) * ts, 11 * ts, 1.8 * ts); }
-      else { c.save(); c.translate(car.x * ts, LANE * ts); c.scale(-1, 1); c.font = `${ts * 1.5}px sans-serif`; c.fillText('🚗', 0, 0); c.restore(); }
+      if (car.warn > 0) { c.fillStyle = `rgba(230,80,60,${0.25 + 0.2 * Math.sin(now / 80)})`; c.fillRect((lu - 0.9) * ts, ts, 1.8 * ts, 11 * ts); }
+      else { c.save(); c.translate(lu * ts, car.x * ts); c.rotate(-Math.PI / 2); c.font = `${ts * 1.5}px sans-serif`; c.fillText('🚗', 0, 0); c.restore(); }
     }
-    // اللاعبين والكورة بالترتيب حسب y
-    const ents = S.players.map((p) => ({ y: p.y, f: () => drawKid(c, now, p) }));
-    if (S.ball && S.ball.x > -2) ents.push({ y: S.ball.y + 0.01, f: () => drawBall(c, now) });
-    ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
-    for (const p of S.players) if (p.sayT > 0 && p.say) bubble(c, p.x * ts, p.y * ts - ts * 1.25, p.say);
-    for (const q of S.parts) { c.globalAlpha = Math.min(1, q.t * 2); c.font = `700 ${ts * 0.42}px Marhey, sans-serif`; c.fillStyle = '#2e6b12'; c.fillText(q.e, q.x * ts, (q.y - (1 - q.t)) * ts); c.globalAlpha = 1; }
+    // اللاعبين والكورة بالترتيب من فوق لتحت
+    const ents = S.players.map((p) => ({ v: p.x, f: () => drawKid(c, now, p) }));
+    if (S.ball && S.ball.x > -2) ents.push({ v: S.ball.x + 0.01, f: () => drawBall(c) });
+    ents.sort((a, b) => a.v - b.v).forEach((e) => e.f());
+    for (const p of S.players) if (p.sayT > 0 && p.say) { const [u, v] = px(p.x, p.y); bubble(c, u, v - ts * 1.15, p.say); }
+    for (const q of S.parts) { const [u, v] = px(q.x, q.y); c.globalAlpha = Math.min(1, q.t * 2); c.font = `700 ${ts * 0.42}px Marhey, sans-serif`; c.fillStyle = '#2e6b12'; c.fillText(q.e, u, v - ts * 0.9 - (1 - q.t) * ts); c.globalAlpha = 1; }
     c.restore();
     // رسالة فوق
     if (S.msg) {
@@ -629,34 +662,33 @@ export function startFootball(root, opts) {
       const pre = S.msg.who === 'mom' ? '📢 أمك: ' : '';
       c.font = `700 16px Marhey, Tajawal, sans-serif`;
       const txt = pre + S.msg.txt, w = Math.min(W - 16, c.measureText(txt).width + 24);
-      rr(c, (W - w) / 2, 8, w, 42, 14, bg);
-      c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, 30, W - 30);
+      rr(c, (W - w) / 2, oy + 6, w, 40, 14, bg);
+      c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, oy + 27, W - 30);
     }
     // شحن الشوتة
     if (S.charge && S.me) {
-      const k = clamp(S.charge / 0.8, 0, 1), bw = 120;
-      rr(c, W / 2 - bw / 2, H - 26, bw, 14, 7, '#fff');
-      rr(c, W / 2 - bw / 2, H - 26, Math.max(10, bw * k), 14, 7, k > 0.8 ? '#e2574c' : k > 0.45 ? '#f0a742' : '#8cc45a');
-    }
-    if (joy.id !== null) {
-      c.globalAlpha = 0.5; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.arc(joy.ox, joy.oy, 55, 0, 7); c.stroke();
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(joy.ox + joy.dx * 55, joy.oy + joy.dy * 55, 22, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1;
+      const k = clamp(S.charge / 0.8, 0, 1), bw = 120, by = oy + FHp - 24;
+      rr(c, W / 2 - bw / 2, by, bw, 14, 7, '#fff');
+      rr(c, W / 2 - bw / 2, by, Math.max(10, bw * k), 14, 7, k > 0.8 ? '#e2574c' : k > 0.45 ? '#f0a742' : '#8cc45a');
     }
     if (S.state === 'count') {
       c.fillStyle = 'rgba(251,243,230,.55)'; c.fillRect(0, 0, W, H);
       c.fillStyle = INK; c.textAlign = 'center';
-      c.font = `700 ${Math.min(W, H) * 0.24}px Marhey, sans-serif`; c.fillText(S.count > 0.3 ? ar(Math.ceil(S.count - 0.3)) : '⚽', W / 2, H * 0.42);
-      c.font = `700 19px Marhey, sans-serif`; c.fillText('تهاجمون فوق ⬆️ ومرماكم تحت', W / 2, H * 0.58);
+      const cy = oy + FHp / 2;
+      c.font = `700 ${Math.min(FHp * 0.4, 120)}px Marhey, sans-serif`; c.fillText(S.count > 0.3 ? ar(Math.ceil(S.count - 0.3)) : '⚽', W / 2, cy - 10);
+      c.font = `700 18px Marhey, sans-serif`; c.fillText('تهاجمون يمين ➡️ ومرماكم يسار', W / 2, cy + FHp * 0.28);
     }
   }
   function drawKid(c, now, p) {
-    const x = p.x * ts, y = p.y * ts;
+    const [x, y] = px(p.x, p.y);
     const bob = p.moving && p.stun <= 0 ? Math.abs(Math.sin(now / 85 + p.x)) * ts * 0.08 : 0;
     c.fillStyle = p.team === 0 ? 'rgba(70,130,220,.55)' : 'rgba(220,80,70,.55)';
     c.beginPath(); c.ellipse(x, y + ts * 0.28, ts * 0.38, ts * 0.13, 0, 0, 7); c.fill();
     if (p.human) { c.strokeStyle = '#f3c623'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y + ts * 0.28, ts * 0.44, ts * 0.17, 0, 0, 7); c.stroke(); }
+    // يطالع جهة اللعب
+    if (Math.abs(p.dy) > 0.25) p.face = p.dy < 0 ? 1 : -1;
     const s = ts * (p.id === 'bro' ? 1.0 : 1.2);
-    c.save(); c.translate(x, y - bob); c.scale(p.face, 1);
+    c.save(); c.translate(x, y - bob); c.scale(p.face || 1, 1);
     if (p.stun > 0) c.rotate(Math.sin(now / 50) * 0.2);
     c.drawImage(p.img, -s / 2, -s * 0.95, s, s * 140 / 120);
     c.restore();
@@ -666,23 +698,29 @@ export function startFootball(root, opts) {
     rr(c, x - lw / 2, y + ts * 0.42, lw, lh, lh / 2, p.human ? '#f3c623' : p.team === 0 ? '#7fa9e8' : '#ec8c82', false);
     c.fillStyle = INK; c.fillText(lb, x, y + ts * 0.42 + lh / 2 + 1);
     if (p.role === 'gk') { c.font = `${ts * 0.32}px sans-serif`; c.fillText('🧤', x + ts * 0.36, y - ts * 0.1); }
-    if (p.human && S.ball?.owner !== p) { c.font = `${ts * 0.36}px sans-serif`; c.fillText('🔻', x, y - s * 1.0 - bob); }
+    if (p.human) {
+      if (S.ball?.owner !== p) { c.font = `${ts * 0.36}px sans-serif`; c.fillText('🔻', x, y - s * 1.0 - bob); }
+      if (S.sta < 0.99) { rr(c, x - ts * 0.4, y + ts * 0.42 + lh + 3, ts * 0.8, 5, 2, 'rgba(58,42,32,.25)', false); rr(c, x - ts * 0.4, y + ts * 0.42 + lh + 3, ts * 0.8 * S.sta, 5, 2, '#4aa3df', false); }
+    }
   }
-  function drawBall(c, now) {
-    const b = S.ball, x = b.x * ts, y = b.y * ts;
+  function drawBall(c) {
+    const b = S.ball;
+    const [x, y] = px(b.x, b.y);
     const spd = Math.hypot(b.vx, b.vy);
-    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y + ts * 0.14, ts * 0.17, ts * 0.06, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y + ts * 0.16, ts * 0.2, ts * 0.07, 0, 0, 7); c.fill();
     c.save(); c.translate(x, y); c.rotate((b.x + b.y) * 2);
-    c.font = `${ts * (S.flat ? 0.46 : 0.56)}px sans-serif`; c.fillText('⚽', 0, 0);
+    c.font = `${ts * (S.flat ? 0.48 : 0.58)}px sans-serif`; c.fillText('⚽', 0, 0);
     c.restore();
-    if (spd > 9) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - b.vx * ts * 0.05, y - b.vy * ts * 0.05); c.stroke(); }
+    // الكورة تتحرك على الشاشة: أفقي = -vy، عمودي = vx
+    if (spd > 9) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + b.vy * ts * 0.05, y - b.vx * ts * 0.05); c.stroke(); }
   }
   function bubble(c, x, y, txt) {
     c.font = `700 ${Math.max(13, ts * 0.38)}px Marhey, Tajawal, sans-serif`;
     const w = c.measureText(txt).width + 18, h = Math.max(13, ts * 0.38) + 14;
-    const bx = Math.max(w / 2 + 4 - (W - COLS * ts) / 2, Math.min(COLS * ts - w / 2 - 4 + (W - COLS * ts) / 2, x));
-    rr(c, bx - w / 2, y - h, w, h, 10, '#fff', true);
-    c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, bx, y - h / 2 + 1);
+    const bx = clamp(x, w / 2 + 4 - ox, W - ox - w / 2 - 4);
+    const by = Math.max(h + 2 - oy, y);
+    rr(c, bx - w / 2, by - h, w, h, 10, '#fff', true);
+    c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, bx, by - h / 2 + 1);
   }
   function rr(c, x, y, w, h, r, fillc, stroke = true) {
     c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();

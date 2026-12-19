@@ -471,3 +471,20 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .fb-final { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
 .fb-final span { border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px; font-size: 14px; }
 .fb-final b { font-family: 'Marhey', sans-serif; font-size: 30px; }
+/* مباراة الحارة بالعرض: عصا يسار وأزرار يمين */
+.mg-over { align-items: flex-start; }
+.mg-over > .mg-card { margin: auto; }
+.mg.fb .mg-hud { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+.fb-joy { position: absolute; left: calc(16px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); width: 118px; height: 118px; border-radius: 50%; border: 3px solid var(--ink); background: rgba(255,255,255,.5); touch-action: none; }
+.fb-joy i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: var(--shadow); pointer-events: none; }
+.fb-pad { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); direction: ltr; display: grid; grid-template-columns: 58px 72px; grid-template-rows: 58px 72px; gap: 8px; align-items: center; justify-items: center; }
+.fb-pad .mg-b { width: 56px; height: 56px; font-size: 24px; }
+.fb-pad .mg-b.fb-sh { width: 72px; height: 72px; font-size: 32px; }
+.fb-pad .mg-b.press { transform: scale(.9); }
+.mg-b.fb-sh.ready { background: var(--green); }
+.mg-b.fb-tk.ready { background: var(--orange); animation: pop .3s; }
+.mg-b.fb-run { position: relative; overflow: hidden; }
+.mg-b.fb-run::after { content: ''; position: absolute; left: 0; bottom: 0; height: 6px; width: calc(var(--sta, 1) * 100%); background: #4aa3df; }
+.mg-b.fb-run.on { background: #bfe0ef; }
+.fb-rot { margin: 4px auto 8px; display: block; }
+@media (orientation: landscape) { .fb-cards { grid-template-columns: repeat(4, 1fr); } .fb-pick h2 { font-size: 22px; } }
