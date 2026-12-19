@@ -43,6 +43,13 @@ import { startSheet } from './chapters/sheet.js';
 import { startCommute } from './chapters/commute.js';
 import { startParty } from './chapters/party.js';
 import { startReview } from './chapters/review.js';
+import { loadHome } from './chapters/home.js';
+import { startShopping } from './chapters/shopping.js';
+import { startFurnish } from './chapters/furnish.js';
+import { startGathering } from './chapters/gathering.js';
+import { startFix } from './chapters/fix.js';
+import { startGarden } from './chapters/garden.js';
+import { startEid } from './chapters/eid.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
 if (owns('pk_cities')) unlockCities();
@@ -154,6 +161,20 @@ function hsBtns() {
     <button class="btn big try-ch boss" data-act="admit"><span>🎓 زعيم الفصل: القدرات وليلة القبول</span><small>${hs.hsDone ? `انقبلت في ${MAJOR_NAMES[hs.major] || ''} · أعلى موزونة ${ar(hs.admit?.best || 0)}٪` : gx('اختبار القدرات… وبعدين رسالة القبول!', g)}</small></button>`;
 }
 
+function homeBtns() {
+  const h = loadHome();
+  const j = loadJob();
+  const g = who()[0];
+  const best = (k, def) => (h[k]?.best ? `أحسن نتيجة ${ar(h[k].best)}` : gx(def, g));
+  return `
+    <p class="mk-small">${gx(j.jobDone ? '🏠 صفات الوظيفة تعطيك مزايا في البيت!' : '🏠 [خلّص|خلّصي] التقييم السنوي عشان تجمع مزايا من الوظيفة', g)}${h.title ? ` · لقبك: ${h.title}` : ''}</p>
+    <button class="btn big try-ch u1" data-act="shpg"><span>🛒 فصل البيت: مقاضي الشهر</span><small>جديدة · ${best('shopping', '[قارن|قارني] الأحجام… ولا [تشتري|تشترين] اللي يخرب!')}</small></button>
+    <button class="btn big try-ch u2" data-act="furn"><span>🛋️ فصل البيت: تأثيث البيت</span><small>جديدة · ${best('furnish', '[رتّب|رتّبي] العفش… والممر من الباب!')}</small></button>
+    <button class="btn big try-ch u3" data-act="gath"><span>👨‍👩‍👧‍👦 فصل البيت: جمعة العيلة</span><small>جديدة · ${best('gathering', 'الكراسي، القهوة بالترتيب، والأسئلة المحرجة 🙊')}</small></button>
+    ${g === 'f' ? `<button class="btn big try-ch u4" data-act="gard"><span>🌱 فصل البيت: حديقة البيت</span><small>للبنات · ${best('garden', 'كل نبتة تحب مكان… والصبار ما يحب الموية!')}</small></button>` : `<button class="btn big try-ch u4" data-act="fixh"><span>🔧 فصل البيت: صيانة البيت</span><small>للأولاد · ${best('fix', 'الحنفية، الكهرباء، المكيف… والسلامة أول!')}</small></button>`}
+    <button class="btn big try-ch boss" data-act="eid"><span>🌙 زعيم الفصل: العيد في بيتك</span><small>${h.homeDone ? `لقبك: ${h.title || ''}` : gx('العيديات، الضيافة، وصورة العيلة 📸', g)}</small></button>`.replace(/\[([^\]|]*)\|([^\]]*)\]/g, (_, m, f) => (g === 'f' ? f : m));
+}
+
 function jobBtns() {
   const j = loadJob();
   const u = loadUni();
@@ -199,8 +220,8 @@ function home() {
     <h1 class="logo">لو كنت مكانك</h1>
     <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
     <button class="btn big green" data-act="new">حياة جديدة</button>
-    <div class="chap-tabs"><button class="${chap() === 'child' ? 'on' : ''}" data-act="chap" data-v="child">🧸 الطفولة</button><button class="${chap() === 'school' ? 'on' : ''}" data-act="chap" data-v="school">📚 المدرسة</button><button class="${chap() === 'hs' ? 'on' : ''}" data-act="chap" data-v="hs">🎒 الثانوي</button><button class="${chap() === 'uni' ? 'on' : ''}" data-act="chap" data-v="uni">🎓 الجامعة</button><button class="${chap() === 'job' ? 'on' : ''}" data-act="chap" data-v="job">💼 الوظيفة</button></div>
-    ${chap() === 'school' ? schoolBtns() : chap() === 'hs' ? hsBtns() : chap() === 'uni' ? uniBtns() : chap() === 'job' ? jobBtns() : `
+    <div class="chap-tabs"><button class="${chap() === 'child' ? 'on' : ''}" data-act="chap" data-v="child">🧸 الطفولة</button><button class="${chap() === 'school' ? 'on' : ''}" data-act="chap" data-v="school">📚 المدرسة</button><button class="${chap() === 'hs' ? 'on' : ''}" data-act="chap" data-v="hs">🎒 الثانوي</button><button class="${chap() === 'uni' ? 'on' : ''}" data-act="chap" data-v="uni">🎓 الجامعة</button><button class="${chap() === 'job' ? 'on' : ''}" data-act="chap" data-v="job">💼 الوظيفة</button><button class="${chap() === 'home' ? 'on' : ''}" data-act="chap" data-v="home">🏠 البيت</button></div>
+    ${chap() === 'school' ? schoolBtns() : chap() === 'hs' ? hsBtns() : chap() === 'uni' ? uniBtns() : chap() === 'job' ? jobBtns() : chap() === 'home' ? homeBtns() : `
     <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
     <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
     <button class="btn big try-ch bus" data-act="bus"><span>🚌 فصل الطفولة: الباص جاء!</span><small>جديدة · ${loadChild().bus?.best ? `أحسن نتيجة ${ar(loadChild().bus.best)}` : gx('[جهّز|جهّزي] نفسك قبل ما يمشي أبو صالح!', who()[0])}</small></button>
@@ -595,6 +616,12 @@ const actions = {
   cmt() { school('cmt', startCommute); },
   pty() { school('pty', startParty); },
   rvw() { school('rvw', startReview); },
+  shpg() { school('shpg', startShopping); },
+  furn() { school('furn', startFurnish); },
+  gath() { school('gath', startGathering); },
+  fixh() { school('fixh', startFix); },
+  gard() { school('gard', startGarden); },
+  eid() { school('eid', startEid); },
   bike() {
     const life = loadLife();
     const pr = saved?.profile || life?.p || {};
