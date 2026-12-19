@@ -1818,3 +1818,19 @@ button.jr-m { cursor: pointer; }
 .phase-end h4 { font: 700 16px 'Marhey', sans-serif; margin: 10px 0 6px; }
 .phase-end ul { text-align: right; }
 .sec-sub { font: 700 15px 'Marhey', sans-serif; margin: 12px 0 6px; color: #6b5a48; }
+
+/* الجوال بالعرض: الألعاب المصممة بالطول تنعرض بعمود في النص بدل ما تنمط (الكورة والسيكل مستثناة) */
+@media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+  body { background: #e9dcc6; }
+  #app { min-height: 100dvh; background: var(--bg); box-shadow: 0 0 40px rgba(0,0,0,.08); }
+  .mg-root:not(:has(> .fb)) { background: #e9dcc6; }
+  .mg-root > .mg:not(.fb) {
+    --mgw: min(100vw, 460px);
+    left: calc(50% - var(--mgw) / 2); right: auto; width: var(--mgw);
+    background-color: #fbf3e6; box-shadow: 0 0 40px rgba(0,0,0,.14);
+  }
+  /* الشاشة قصيرة بالعرض: الألعاب اللي مو سحب تنزل بالتمرير، والكرت يثبت بالشاشة */
+  .mg-root > .mg:not(.fb):not(.bus):not(.week):not(.sadu):not(:has(canvas)) { overflow-y: auto; touch-action: pan-y; }
+  .mg-root > .mg:not(.fb) > .mg-hud { position: sticky; top: 0; z-index: 6; }
+  .mg-root > .mg:not(.fb) > .mg-over { position: fixed; }
+}
