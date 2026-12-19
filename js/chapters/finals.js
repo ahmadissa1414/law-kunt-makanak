@@ -32,6 +32,11 @@ const BOOSTS = [
   { key: 'planner', icon: '🗓️', name: 'مخطط', why: 'المذاكرة تفيدك أكثر' },
   { key: 'scientist', icon: '🔬', name: 'عالم صغير', why: 'تلميح زيادة في العلوم' },
   { key: 'engineer', icon: '🔧', name: 'مهندس', why: 'تلميح زيادة في الرياضيات' },
+  { key: 'leader', icon: '📋', name: 'قائد', why: 'التوتر يطلع أبطأ' },
+  { key: 'quietkeeper', icon: '🤫', name: 'تحب الهدوء', why: 'التوتر يطلع أبطأ' },
+  { key: 'sharpeye', icon: '👁️', name: 'عينها حادة', why: '+١ث لكل سؤال' },
+  { key: 'reader', icon: '🔎', name: 'تقرأ التفاصيل', why: 'تلميح زيادة في المنوعة' },
+  { key: 'reliable', icon: '🤝', name: 'ربعه يعتمدون عليه', why: 'الشلة تهديك في الاستراحة' },
   { key: 'cheat', icon: '👀', name: 'يغش', why: 'المراقب عينه عليك', bad: true },
   { key: 'nervous', icon: '😰', name: 'يتوتر', why: 'توترك يبدأ أعلى', bad: true },
   { key: 'procrast', icon: '⏳', name: 'يأجل', why: 'المذاكرة تفيدك أقل', bad: true },
@@ -41,6 +46,10 @@ const TRAIT_NAMES = {
   speaker: ['🎤', '[خطيب|خطيبة]'], shy: ['😳', '[خجول|خجولة]'], cool: ['🧊', 'أعصاب حديد'], eyecontact: ['👀', '[واثق|واثقة]'],
   engineer: ['🔧', '[مهندس|مهندسة]'], teamplayer: ['🤝', '[يشتغل|تشتغل] بالفريق'], solo: ['🦸', '[يسوي|تسوي] كل شي [لحاله|لحالها]'], scientist: ['🔬', '[عالم|عالمة] صغير[|ة]'],
   planner: ['🗓️', '[مخطط|مخططة]'], procrast: ['⏳', '[يأجل|تأجل]'], balanced: ['⚖️', '[متوازن|متوازنة]'], gamer: ['🎮', '[قيمر|قيمرة]'], kindsib: ['💛', '[يساعد|تساعد] [أخوه|أخوها]'],
+  queuefair: ['🧍', 'يحترم الدور'], cutter: ['🏃', 'يدخل الطوابير'], rough: ['😤', 'يدف'], reliable: ['🤝', 'ربعه يعتمدون عليه'], healthy: ['🥗', 'أكله صحي'], honestcoin: ['🤍', 'أمين'],
+  leader: ['📋', 'قائد'], fairboss: ['⚖️', 'عادل'], favor: ['🙈', 'يجامل ربعه'], strict: ['📝', 'حازم'], bribed: ['🍫', 'ينرشي'], incorrupt: ['🤍', 'ما ينرشي'],
+  artist: ['🎨', 'فنانة'], sharpeye: ['👁️', 'عينها حادة'], sharing: ['💛', 'تساعد زميلاتها'], rushart: ['😅', 'مستعجلة'],
+  libneat: ['📚', 'منظمة'], helpful: ['🙋', 'تخدم غيرها'], quietkeeper: ['🤫', 'تحب الهدوء'], messy: ['🌀', 'تلخبط'], reader: ['🔎', 'تقرأ التفاصيل'],
   calm: ['😌', '[هادي|هادية] وقت الضغط'], honest: ['🤍', 'صادق[|ة]'], topclass: ['🏅', 'من الأوائل'], earlybird: ['🌅', '[ينام|تنام] بدري'],
 };
 const TRAITS = [
@@ -129,7 +138,7 @@ export function startFinals(root, opts) {
   }
 
   // ---------- القاعة ----------
-  const nervePace = () => (hasB('speaker') || hasB('cool') ? 0.7 : 1) * (P.has('bold') ? 0.8 : 1);
+  const nervePace = () => (hasB('speaker') || hasB('cool') || hasB('leader') || hasB('quietkeeper') ? 0.7 : 1) * (P.has('bold') ? 0.8 : 1);
   function startPaper() {
     S.paper++;
     if (S.paper >= PAPERS.length) return finish();
@@ -159,11 +168,12 @@ export function startFinals(root, opts) {
     let h = n.hint * (hasB('planner') ? 1.3 : 1) * (hasB('procrast') ? 0.7 : 1) + (P.has('mind') ? 0.1 : 0);
     if (S.paper === 0 && hasB('engineer')) h += 0.15;
     if (S.paper === 1 && hasB('scientist')) h += 0.15;
+    if (S.paper === 2 && hasB('reader')) h += 0.15;
     return Math.min(0.85, h);
   };
   function qTime(q) {
     const tired = NIGHT.find((x) => x.key === S.night).tired;
-    return Q_TIME + (hasB('nerd') ? 1 : 0) + (P.has('speed') ? 2 : 0) + (q.math && P.has('calc') ? 3 : 0) - (P.has('hasty') ? 1 : 0) - (tired ? 2 : 0) - (S.nerve > 0.7 ? 2 : 0);
+    return Q_TIME + (hasB('nerd') || hasB('sharpeye') ? 1 : 0) + (P.has('speed') ? 2 : 0) + (q.math && P.has('calc') ? 3 : 0) - (P.has('hasty') ? 1 : 0) - (tired ? 2 : 0) - (S.nerve > 0.7 ? 2 : 0);
   }
   function next() {
     S.i++;
@@ -293,7 +303,7 @@ export function startFinals(root, opts) {
     const bb = e.target.closest('[data-brk]');
     if (bb && S.state === 'break') {
       if (bb.dataset.brk === 'review') S.extraHint = 2;
-      else S.nerve = P.has('team') ? 0 : Math.max(0, S.nerve - 0.35);
+      else S.nerve = P.has('team') || hasB('reliable') ? 0 : Math.max(0, S.nerve - 0.35);
       return startPaper();
     }
     const b = e.target.closest('[data-mg]');

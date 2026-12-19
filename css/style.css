@@ -911,3 +911,108 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .chap-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
 .chap-tabs button { border: 2.5px solid var(--ink); border-radius: 999px; background: #fff; font: 700 15px 'Marhey', sans-serif; padding: 6px; color: var(--ink); }
 .chap-tabs button.on { background: var(--orange); box-shadow: var(--shadow); }
+
+/* طابور المقصف (أولاد) */
+.mg.canteen { background: #f3e9d6; }
+.ct-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.ct-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px; box-shadow: var(--shadow); }
+.ct-win { display: flex; flex-direction: column; align-items: center; margin-inline-end: 6px; }
+.ct-win span { font-size: 18px; }
+.ct-kid { font-size: 28px; }
+.ct-kid.back { opacity: .45; }
+.ct-me .frame { background: #f3e36b; }
+.ct-duty { display: flex; align-items: center; gap: 6px; align-self: flex-start; }
+.ct-evc { background: #fff1c9; border: 3px solid var(--ink); border-radius: 16px; padding: 10px; box-shadow: var(--shadow); animation: pop .3s; }
+.ct-evc p { margin: 0 0 8px; font: 700 15px 'Marhey', sans-serif; text-align: center; }
+.ct-evb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.ct-say { margin: 0; text-align: center; font: 15px 'Marhey', sans-serif; min-height: 24px; }
+.ct-say.pop, .sd-say.pop, #mo-say.pop { animation: pop .3s; }
+.ct-memo { background: #fff; border: 2.5px solid var(--ink); border-radius: 12px; padding: 6px 10px; margin: 6px 0; font-size: 15px; }
+.ct-cash { margin: 0; }
+.ct-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ct-tabs button { border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; font: 600 14px 'Marhey', sans-serif; color: var(--ink); padding: 4px; display: flex; flex-direction: column; }
+.ct-tabs button.on { background: var(--orange); box-shadow: var(--shadow); }
+.ct-tabs small { font-size: 14px; min-height: 18px; }
+.ct-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ct-item { display: flex; flex-direction: column; align-items: center; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; padding: 6px 2px; box-shadow: var(--shadow); font: inherit; color: var(--ink); }
+.ct-item i { font-style: normal; font-size: 28px; }
+.ct-item b { font-size: 12px; }
+.ct-item small { font-size: 11px; color: var(--muted); }
+.ct-item:active { transform: scale(.94); }
+.ct-tray { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; min-height: 40px; background: #d9b98a; border: 2.5px solid var(--ink); border-radius: 12px; padding: 4px; }
+.ct-tray button { border: 2px solid var(--ink); border-radius: 10px; background: #fff; font-size: 18px; padding: 2px 6px; }
+.ct-tray b { background: #fff; border-radius: 8px; padding: 0 8px; font-size: 13px; }
+.ct-tray b.over { background: #f6b7b0; }
+
+/* عريف الفصل (أولاد) */
+.mg.monitor { background: #e9efe4; }
+.mo-nz { display: inline-flex; align-items: center; gap: 4px; }
+.mo-nz i { display: inline-block; width: 60px; height: 9px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; direction: ltr; }
+.mo-nz b { display: block; height: 100%; width: 0; background: #f0a742; transition: width .2s; }
+.mo-nz b.hot { background: #e2574c; }
+.mo-board { margin: 8px 12px 0; background: #2f5d46; color: #fff; border: 4px solid #8a6a3b; border-radius: 10px; padding: 6px 10px; font: 14px 'Marhey', sans-serif; min-height: 36px; }
+.mo-class { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 12px; align-content: center; }
+.mo-desk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1 / 1.05; border: 2.5px solid var(--ink); border-radius: 14px; background: #d9b98a; font: inherit; color: var(--ink); box-shadow: var(--shadow); padding: 2px; touch-action: none; }
+.mo-desk i { font-style: normal; font-size: 30px; }
+.mo-desk small { font-size: 11px; white-space: nowrap; }
+.mo-desk em { position: absolute; top: -8px; inset-inline-end: -6px; font-style: normal; font-size: 22px; background: #fff; border: 2px solid var(--ink); border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; animation: pulse .7s infinite; }
+.mo-desk em small { position: absolute; bottom: -6px; font-size: 10px; background: var(--orange); border-radius: 6px; padding: 0 3px; }
+.mo-desk.bad { background: #f6b7b0; animation: shake .4s infinite; }
+.mo-desk.friend { border-color: #d4a83a; border-width: 3.5px; }
+.mo-desk.named small { text-decoration: underline wavy #c0392b; }
+.mo-desk.ask { outline: 4px dashed #3fa06a; }
+.mo-desk.empty { background: #fff7d6; border-style: dashed; box-shadow: none; }
+.mo-foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 3px solid var(--ink); background: var(--card); }
+.mo-foot p { flex: 1; margin: 0; font: 14px 'Marhey', sans-serif; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mo-foot p .btn { padding: 2px 10px; font-size: 13px; }
+.mo-door { font-size: 34px; }
+
+/* نقشة السدو (بنات) */
+.mg.sadu { background: #f5e8dc; }
+.sd-say { margin: 8px 12px 0; text-align: center; font: 15px 'Marhey', sans-serif; min-height: 24px; }
+.sd-wrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px 12px; }
+.sd-grid { display: grid; gap: 2px; width: min(100%, 360px); aspect-ratio: 1; background: var(--ink); border: 4px solid var(--ink); border-radius: 8px; touch-action: none; }
+.sd-grid i { background: #e9e2d6; }
+.sd-grid i.blank { background: repeating-linear-gradient(45deg, #ece5d9 0 6px, #e2dacb 6px 12px); }
+.sd-grid.show { outline: 5px solid #d4a83a; outline-offset: 3px; }
+.sd-foot { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 3px solid var(--ink); background: var(--card); }
+.sd-pal { display: flex; justify-content: center; gap: 12px; }
+.sd-c { width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--ink); background: var(--c); box-shadow: var(--shadow); }
+.sd-c.on { transform: translateY(-5px) scale(1.1); outline: 3px solid #3fa06a; outline-offset: 2px; }
+.sd-c.gone { opacity: .2; }
+.sd-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sd-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.sd-mini { display: grid; gap: 1px; background: var(--ink); border: 2px solid var(--ink); aspect-ratio: 1; }
+.sd-mini i { background: #ece5d9; }
+.sd-mini i.x { box-shadow: inset 0 0 0 2px #e2574c; }
+
+/* أمينة المكتبة (بنات) */
+.mg.library { background: #efe7f5; }
+.lb-top { display: flex; gap: 8px; padding: 8px 12px 0; align-items: stretch; min-height: 64px; }
+.lb-tables { display: flex; gap: 6px; }
+.lb-tb { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2.5px solid var(--ink); border-radius: 12px; background: #d9b98a; padding: 2px 6px; font: inherit; touch-action: none; }
+.lb-tb i { font-style: normal; font-size: 18px; }
+.lb-tb span { font-size: 14px; }
+.lb-tb.talk { background: #f6b7b0; animation: shake .4s infinite; }
+.lb-req { flex: 1; }
+.lb-rq { width: 100%; height: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; padding: 4px 8px; font: 13px 'Marhey', sans-serif; color: var(--ink); text-align: start; animation: pop .3s; touch-action: none; }
+.lb-rq i { font-style: normal; font-size: 22px; }
+.lb-rq span { flex: 1; }
+.lb-rq .qz-timer { width: 100%; height: 6px; }
+.lb-rq.on { background: #fff1a8; outline: 3px dashed #3fa06a; }
+.lb-shelves { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 12px; align-content: center; }
+.lb-sh { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--ink); border-radius: 14px; background: var(--c); padding: 8px 4px; box-shadow: var(--shadow); font: inherit; color: var(--ink); touch-action: none; }
+.lb-sh i { font-style: normal; font-size: 28px; }
+.lb-sh b { font-size: 14px; }
+.lb-sh span { font-size: 10px; letter-spacing: -1px; color: #5a3825; min-height: 14px; }
+.lb-sh small { font-size: 11px; }
+.lb-sh:active { transform: scale(.94); }
+.lb-sh.fetch { outline: 3px dashed #3fa06a; outline-offset: 2px; }
+.lb-cart { display: flex; align-items: center; gap: 10px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 3px solid var(--ink); background: var(--card); min-height: 100px; }
+.lb-book { flex: none; }
+.lb-cover { width: 112px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--c); border: 3px solid var(--ink); border-inline-start-width: 8px; border-radius: 6px 12px 12px 6px; padding: 4px; text-align: center; animation: pop .25s; box-shadow: var(--shadow); }
+.lb-cover i { font-style: normal; font-size: 24px; background: #fff; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid var(--ink); }
+.lb-cover b { font-size: 12px; line-height: 1.3; }
+.lb-q { flex: 1; display: flex; flex-wrap: wrap; gap: 3px; align-items: flex-end; }
+.lb-q span { width: 14px; height: 40px; background: var(--c); border: 2px solid var(--ink); border-radius: 3px; }
+.lb-q em { font-style: normal; font-size: 12px; color: #c0392b; width: 100%; }

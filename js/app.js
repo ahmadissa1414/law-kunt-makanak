@@ -17,6 +17,10 @@ import { startRadio } from './chapters/radio.js';
 import { startScience } from './chapters/science.js';
 import { startPlanner } from './chapters/planner.js';
 import { startFinals } from './chapters/finals.js';
+import { startCanteen } from './chapters/canteen.js';
+import { startMonitor } from './chapters/monitor.js';
+import { startSadu } from './chapters/sadu.js';
+import { startLibrary } from './chapters/library.js';
 import { loadSchool } from './chapters/school.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
@@ -109,6 +113,9 @@ function schoolBtns() {
     <button class="btn big try-ch radio" data-act="radio"><span>🎤 فصل المدرسة: الإذاعة المدرسية</span><small>جديدة · ${best('radio', '[اقرأ|اقرئي] قدام المدرسة كلها بدون تلعثم!')}</small></button>
     <button class="btn big try-ch sci" data-act="sci"><span>🔬 فصل المدرسة: مشروع العلوم</span><small>جديدة · ${best('sci', '[وصّل|وصّلي] الدائرة قبل يوصل الحكّام!')}</small></button>
     <button class="btn big try-ch plan" data-act="plan"><span>🌙 فصل المدرسة: ليلة الواجبات</span><small>جديدة · ${best('plan', '[رتب|رتبي] وقتك بين الواجب واللعب!')}</small></button>
+    ${g === 'f' ? `<button class="btn big try-ch sadu" data-act="sadu"><span>🧶 فصل المدرسة: نقشة السدو</span><small>للبنات · ${best('sadu', 'احفظي النقشة وارسميها من ذاكرتك!')}</small></button>
+    <button class="btn big try-ch lib" data-act="lib"><span>📚 فصل المدرسة: أمينة المكتبة</span><small>للبنات · ${best('lib', 'رتبي الكتب وهدّي الطاولات!')}</small></button>` : `<button class="btn big try-ch cant" data-act="cant"><span>🥪 فصل المدرسة: طابور المقصف</span><small>للأولاد · ${best('cant', 'الفسحة قصيرة والطابور طويل!')}</small></button>
+    <button class="btn big try-ch mon" data-act="mon"><span>📋 فصل المدرسة: عريف الفصل</span><small>للأولاد · ${best('mon', 'هدّ الفصل قبل يجي المدير!')}</small></button>`}
     <button class="btn big try-ch boss" data-act="finals"><span>🏆 زعيم الفصل: الاختبارات النهائية</span><small>${sc.schoolDone ? `خلّصت المتوسطة · أعلى نسبة ${ar(sc.finals?.best || 0)}٪` : gx('٣ أوراق، مراقب، وبرشامة تغريك…', g)}</small></button>`;
 }
 
@@ -500,6 +507,10 @@ const actions = {
   sci() { school('sci', startScience); },
   plan() { school('plan', startPlanner); },
   finals() { school('finals', startFinals); },
+  cant() { school('cant', startCanteen); },
+  mon() { school('mon', startMonitor); },
+  sadu() { school('sadu', startSadu); },
+  lib() { school('lib', startLibrary); },
   bike() {
     const life = loadLife();
     const pr = saved?.profile || life?.p || {};

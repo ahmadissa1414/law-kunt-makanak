@@ -1,7 +1,7 @@
 // يشغّل اللعبة بدون إنترنت. يجيب الأحدث من الشبكة أول، وإذا ما فيه شبكة يفتح المحفوظ.
-const CACHE = 'lkm-v31';
+const CACHE = 'lkm-v32';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/app.js', 'js/data.js', 'js/avatar.js', 'js/text.js', 'js/analysis.js', 'js/past.js', 'js/life/engine.js', 'js/life/events.js', 'js/life/endings.js', 'js/life/ui.js', 'js/life/roasts.js', 'js/album.js', 'js/tasks.js', 'js/tasksui.js', 'js/life/choices.js', 'js/life/dreams.js', 'js/life/finale.js', 'js/store.js', 'js/storeui.js', 'js/life/packs.js', 'js/life/scenarios.js', 'js/life/acttext.js', 'js/chapters/bath.js',
-  'js/chapters/grocery.js', 'js/chapters/football.js', 'js/chapters/bike.js', 'js/chapters/bus.js', 'js/chapters/market.js', 'js/chapters/rope.js', 'js/chapters/kitchen.js', 'js/chapters/boss.js', 'js/chapters/school.js', 'js/chapters/quiz.js', 'js/chapters/radio.js', 'js/chapters/science.js', 'js/chapters/planner.js', 'js/chapters/finals.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'js/chapters/grocery.js', 'js/chapters/football.js', 'js/chapters/bike.js', 'js/chapters/bus.js', 'js/chapters/market.js', 'js/chapters/rope.js', 'js/chapters/kitchen.js', 'js/chapters/boss.js', 'js/chapters/school.js', 'js/chapters/quiz.js', 'js/chapters/radio.js', 'js/chapters/science.js', 'js/chapters/planner.js', 'js/chapters/finals.js', 'js/chapters/canteen.js', 'js/chapters/monitor.js', 'js/chapters/sadu.js', 'js/chapters/library.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
