@@ -424,3 +424,31 @@ input[type=range] { width: 100%; accent-color: var(--green-d); height: 30px; }
 .mg-traits span { background: var(--orange); border: 2.5px solid var(--ink); border-radius: 999px; padding: 2px 12px; font-family: 'Marhey', sans-serif; }
 .mg-card .quote { text-align: start; margin: 6px 0 12px; }
 .mg-actions { display: grid; gap: 8px; }
+/* مشوار البقالة */
+.btn.try-ch.groc { background: var(--orange); }
+.mg-hud span.neg { background: #f6b7b0; }
+.mg-b.take.ready { background: var(--green); animation: pop .3s; }
+.mg-b.take small, .mg-b.peek small { max-width: 62px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gl-memo { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
+.gl-memo span { display: flex; flex-direction: column; align-items: center; background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; padding: 6px 12px; font-family: 'Marhey', sans-serif; font-size: 17px; min-width: 70px; }
+.gl-memo i { font-style: normal; font-size: 34px; line-height: 1.2; }
+.gl-mod { background: var(--purple); border: 2px solid var(--ink); border-radius: 12px; padding: 4px 10px; font-size: 14px; }
+.mg-bar { height: 10px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; margin: 10px 0; }
+.mg-bar i { display: block; height: 100%; background: var(--orange); animation: mgbar 7s linear forwards; }
+@keyframes mgbar { from { width: 100%; } to { width: 0; } }
+.mg-card .quote .frame img { width: 54px; height: 63px; display: block; }
+.gl-say { font-family: 'Marhey', sans-serif; font-size: 16px; }
+.gl-say.big { font-size: 20px; }
+.gl-bag, .gl-review { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.gl-item, .gl-review span { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
+.gl-item i, .gl-review i { font-style: normal; font-size: 18px; }
+.gl-item b { color: var(--muted); font-weight: 700; }
+button.gl-item { font: inherit; cursor: pointer; }
+button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
+.gl-review .ok { background: #dff0cf; }
+.gl-review .bad { background: #f9d6d1; }
+.gl-review .extra { background: #fff1c2; }
+.mg-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.mg-opts.two { grid-template-columns: 1fr 1fr; }
+.mg-opts .btn { padding-inline: 6px; font-size: 17px; }
+.mg-card .quote.mom { margin-top: 4px; }

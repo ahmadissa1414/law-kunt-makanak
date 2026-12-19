@@ -4,6 +4,7 @@ import { avatar, defaultLook, SKINS, HAIRS, SCARVES, DRESSES, SCARF_NAMES, HEADS
 import { owns, ownedScenarios, item as storeItem, buy, gemsNow } from './store.js';
 import { storeScreen } from './storeui.js';
 import { startBath, loadChild } from './chapters/bath.js';
+import { startGrocery } from './chapters/grocery.js';
 import { ITEMS } from './store.js';
 const ITEMS_N = ITEMS.length;
 if (owns('pk_cities')) unlockCities();
@@ -89,6 +90,7 @@ function home() {
     <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
     <button class="btn big green" data-act="new">حياة جديدة</button>
     <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
+    <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
     ${life ? `
     <div class="card saved">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
@@ -400,6 +402,14 @@ const actions = {
     S.screen = 'bath';
     app.innerHTML = '<div class="mg-root"></div>';
     startBath(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
+  },
+  groc() {
+    const life = loadLife();
+    const pr = saved?.profile || life?.p || {};
+    const g = pr.gender || who()[0] || 'm';
+    S.screen = 'groc';
+    app.innerHTML = '<div class="mg-root"></div>';
+    startGrocery(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
   },
   store(el) {
     if (S.screen !== 'store') S.storeFrom = S.screen;
