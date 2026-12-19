@@ -199,6 +199,8 @@ export function startGrocery(root, opts) {
     ts = Math.min(W / COLS, (H - 50) / ROWS, 56);
   }
   window.addEventListener('resize', resize);
+  // لما ينلف الجوال: نعيد القياس بعد ما تخلص الشاشة لفتها عشان الرسم ما ينمط
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null; ro?.observe(cv);
 
   // ---------- الحالة ----------
   const forced = (location.hash.match(/mod=(\w+)/) || [])[1];
@@ -808,7 +810,7 @@ export function startGrocery(root, opts) {
   }
   function stop(exit) {
     alive = false; cancelAnimationFrame(raf);
-    window.removeEventListener('resize', resize);
+    window.removeEventListener('resize', resize); ro?.disconnect();
     window.removeEventListener('keydown', kd);
     window.removeEventListener('keyup', ku);
     if (exit) opts.onExit?.();

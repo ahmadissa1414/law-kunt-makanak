@@ -105,6 +105,8 @@ export function startRope(root, opts) {
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   }
   window.addEventListener('resize', resize);
+  // لما ينلف الجوال: نعيد القياس بعد ما تخلص الشاشة لفتها عشان الرسم ما ينمط
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null; ro?.observe(cv);
 
   const forced = (location.hash.match(/mod=(\w+)/) || [])[1];
   if (location.hash.includes('dbg')) window.__rope = () => S;
@@ -447,7 +449,7 @@ export function startRope(root, opts) {
   }
   function stop(exit) {
     alive = false; cancelAnimationFrame(raf);
-    window.removeEventListener('resize', resize);
+    window.removeEventListener('resize', resize); ro?.disconnect();
     window.removeEventListener('keydown', kd);
     if (exit) opts.onExit?.();
   }

@@ -257,7 +257,7 @@ export function startDrive(root, opts) {
     if (b.dataset.mg === 'go' && S.state === 'intro') { S.state = 'play'; hide(); }
   });
   let raf = 0, last = 0, alive = true;
-  function loop(now) { if (!alive) return; const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; if (cv.clientWidth !== W) size(); tick(dt); draw(); raf = requestAnimationFrame(loop); }
+  function loop(now) { if (!alive) return; const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; if (cv.clientWidth !== W || cv.clientHeight !== H) size(); tick(dt); draw(); raf = requestAnimationFrame(loop); }
   function stop(exit) { alive = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); if (exit) opts.onExit?.(); }
   reset();
   raf = requestAnimationFrame(loop);

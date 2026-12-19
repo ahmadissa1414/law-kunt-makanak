@@ -135,6 +135,8 @@ export function startBike(root, opts) {
     root.querySelector('.mg').classList.toggle('port', H > W);
   }
   window.addEventListener('resize', resize);
+  // لما ينلف الجوال: نعيد القياس بعد ما تخلص الشاشة لفتها عشان الرسم ما ينمط
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null; ro?.observe(cv);
 
   // ---------- المرحلة ----------
   const forced = (location.hash.match(/mod=(\w+)/) || [])[1];
@@ -596,7 +598,7 @@ export function startBike(root, opts) {
   }
   function stop(exit) {
     alive = false; cancelAnimationFrame(raf);
-    window.removeEventListener('resize', resize);
+    window.removeEventListener('resize', resize); ro?.disconnect();
     window.removeEventListener('keydown', kd);
     window.removeEventListener('keyup', ku);
     if (exit) opts.onExit?.();
