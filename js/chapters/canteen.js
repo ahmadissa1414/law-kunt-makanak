@@ -18,7 +18,7 @@ const FRIENDS = ['سعود', 'ناصر'];
 const START_POS = 8;
 const MODS = [
   { key: 'rush', icon: '🏃', name: 'زحمة', desc: 'الكل جوعان اليوم… اللي يدخل قدامك أكثر.' },
-  { key: 'short', icon: '⏱️', name: 'فسحة قصيرة', desc: 'الفسحة اليوم أقصر بعشر ثواني!' },
+  { key: 'short', icon: '⏱️', name: 'فسحة قصيرة', desc: 'الفسحة اليوم أقصر بربع دقيقة!' },
   { key: 'duty', icon: '👮', name: 'الأستاذ المناوب', desc: 'واقف عند الطابور… أي دفة أو دخلة يشوفها.' },
   { key: 'broke', icon: '🪙', name: 'نسيت المصروف', desc: 'معك ريالين بس اليوم!' },
 ];
@@ -70,7 +70,7 @@ export function startCanteen(root, opts) {
   function reset() {
     const mod = forced ? MODS.find((m) => m.key === forced) || null : Math.random() < 0.6 ? pick(MODS) : null;
     S = {
-      state: 'intro', mod, t: mod?.key === 'short' ? 32 : 42, money: mod?.key === 'broke' ? 2 : 5, pos: START_POS, qT: 2.2, evT: 3, ev: null,
+      state: 'intro', mod, t: mod?.key === 'short' ? 60 : 75, money: mod?.key === 'broke' ? 2 : 5, pos: START_POS, qT: 2.2, evT: 3, ev: null,
       friends: FRIENDS.map((n) => ({ n, order: order() })), trays: [[], [], []], tab: 0, win: 0,
       cuts: 0, pushes: 0, polite: 0, caught: 0, lost: 0, gave: false, kept: false, events: 0,
     };
@@ -94,9 +94,9 @@ export function startCanteen(root, opts) {
     card(`<h2>🗣️ ربعك يوصونك</h2>
       ${S.friends.map((f) => `<div class="ct-memo"><b>${f.n}</b> يعطيك ٣ ريال: «جيب لي ${f.order.map((k) => `${IT[k].icon} ${IT[k].name}`).join(' و ')}»</div>`).join('')}
       <p class="mk-small">احفظها زين… عند الشباك ما بتشوفها!</p>
-      <div class="mg-bar"><i style="animation-duration:${P.has('mind') ? 9 : 6}s"></i></div>
+      <div class="mg-bar"><i style="animation-duration:${P.has('mind') ? 12 : 8}s"></i></div>
       <div class="mg-actions"><button class="btn big green" data-mg="queue">🧍 حفظتها، يلا الطابور</button></div>`);
-    S.memoT = P.has('mind') ? 9 : 6;
+    S.memoT = P.has('mind') ? 12 : 8;
     if (P.has('sleepy')) S.pos += 2;
     if (P.has('team')) S.pos = Math.max(3, S.pos - 2);
   }
@@ -148,7 +148,7 @@ export function startCanteen(root, opts) {
     hud();
   }
   function toWindow() {
-    S.state = 'window'; S.win = (P.has('focus') ? 15 : 12) - (P.has('hasty') ? 2 : 0);
+    S.state = 'window'; S.win = (P.has('focus') ? 26 : 20) - (P.has('hasty') ? 3 : 0);
     S.winMax = S.win;
     drawWindow(); hud();
   }
@@ -179,7 +179,7 @@ export function startCanteen(root, opts) {
     const st = { cuts: S.cuts, pushes: S.pushes, polite: S.polite, friendsOk, healthy, gave: S.gave };
     const got = TRAITS.filter((x) => x[3](st));
     let score = 0;
-    if (!hungry) score = friendsOk * 30 + (fed ? 25 : 0) + (healthy ? 15 : 0) + Math.round(Math.max(0, S.win)) * 2 + Math.round(Math.max(0, S.t)) + S.polite * 10 - S.pushes * 10 - S.cuts * 10;
+    if (!hungry) score = friendsOk * 30 + (fed ? 25 : 0) + (healthy ? 15 : 0) + Math.round(Math.max(0, S.win)) + Math.round(Math.max(0, S.t) / 2) + S.polite * 10 - S.pushes * 10 - S.cuts * 10;
     score = Math.max(0, score);
     const best = saveSchool('cant', score, got.map((x) => x[0]));
     const tier = hungry ? 'hungry' : friendsOk === 2 && fed ? 'good' : over ? 'broke' : 'bad';
@@ -230,7 +230,7 @@ export function startCanteen(root, opts) {
     }
     if (S.ev) {
       S.ev.t -= dt;
-      const w = $('#ct-evt'); if (w) w.style.width = `${Math.max(0, S.ev.t / 3 * 100)}%`;
+      const w = $('#ct-evt'); if (w) w.style.width = `${Math.max(0, S.ev.t / 5 * 100)}%`;
       if (S.ev.t <= 0) { S.evK = S.ev.k; S.ev.k === 'cut' ? (S.evK = 'cut') : 0; choose('none'); drawQueue(); }
       return;
     }
@@ -241,8 +241,8 @@ export function startCanteen(root, opts) {
       const pool = ['cut', 'cut', 'friend', 'coin'];
       if (S.mod?.key === 'rush') pool.push('cut', 'cut');
       const k = pick(pool.filter((x) => x !== 'coin' || !S.gave && !S.kept));
-      S.ev = { k, t: 3 }; S.evK = k;
-      S.evT = (S.mod?.key === 'rush' ? 2.6 : 3.6) + Math.random() * 2;
+      S.ev = { k, t: 5 }; S.evK = k;
+      S.evT = (S.mod?.key === 'rush' ? 3.5 : 5) + Math.random() * 2.5;
       drawQueue();
     }
     hud();
