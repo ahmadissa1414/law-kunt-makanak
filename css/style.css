@@ -1663,3 +1663,106 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .ei-slot.front { background: #fdf2e0; }
 .ei-slot .frame svg { width: 40px; height: 40px; }
 .ei-slot span { font-size: 22px; }
+
+/* ===== فصل الشيخوخة ===== */
+.chap-tabs { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.chap-tabs button { font-size: 12px; padding: 6px 1px; }
+.sy-stage, .md-rx, .al-line, .lg-stage, .dm-line { touch-action: pan-y; overflow-y: auto; }
+
+/* صندوق الذكريات */
+.mg.memories { background: #f3ebdd; }
+.me-grid { direction: ltr; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 14px 0; }
+.me-grid.n20 { gap: 5px; }
+.me-c { aspect-ratio: 1; border: 2.5px solid var(--ink); border-radius: 12px; background: #b79be0; font-size: 26px; box-shadow: 0 3px 0 var(--ink); transition: transform .2s, background .2s; }
+.me-grid.n20 .me-c { aspect-ratio: 1.15; font-size: 22px; }
+.me-c.up { background: #fffaf0; transform: rotateY(0) scale(1.02); }
+.me-c.got { background: var(--green); box-shadow: none; }
+.me-story { margin: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 12px; text-align: center; font-size: 14px; min-height: 64px; }
+.me-story p { margin: 4px 0 0; }
+
+/* قصص زمان */
+.mg.stories { background: #f7eedc; }
+.sy-kids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 10px 0; text-align: center; }
+.sy-kid { display: flex; flex-direction: column; align-items: center; font-size: 12px; }
+.sy-kid small { min-height: 28px; font-size: 11px; }
+.sy-kid.zz { opacity: .55; }
+.sy-att { margin: 4px 14px 0; height: 12px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; direction: ltr; }
+.sy-att i { display: block; height: 100%; transition: width .3s; }
+.sy-att i.hi { background: #6fcf6f; } .sy-att i.mid { background: #f3c13b; } .sy-att i.lo { background: #e2574c; }
+.sy-stage { flex: 1; min-height: 0; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+.sy-stage h3 { text-align: center; }
+.sy-told { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.sy-told p { margin: 2px 0; }
+.sy-stage .iv-bub { margin-bottom: 8px; }
+
+/* علبة الدواء */
+.mg.meds { background: #e8f1f4; }
+.md-box { direction: rtl; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 8px 10px 0; }
+.md-slot { min-height: 96px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font: inherit; color: var(--ink); padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.md-slot b { font-size: 12px; }
+.md-slot small { font-size: 10px; color: var(--muted); }
+.md-slot div { display: flex; flex-wrap: wrap; justify-content: center; font-size: 20px; }
+.md-slot.can { background: #fffbe8; border-style: dashed; }
+.md-rx { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; }
+.md-med { display: flex; align-items: center; gap: 8px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; padding: 5px 8px; font: inherit; color: var(--ink); text-align: start; }
+.md-med i { font-style: normal; font-size: 26px; }
+.md-med div { flex: 1; display: flex; flex-direction: column; }
+.md-med small { font-size: 12.5px; }
+.md-med em { font-style: normal; font-size: 12px; color: #2d7a3e; }
+.md-med mark { background: #fff1a8; padding: 0 2px; border-radius: 3px; }
+.md-med.on { background: #fff1a8; outline: 3px solid #3a86ff; }
+.md-med.ok { background: #e6f5dc; }
+.md-med.no { background: #fde3df; }
+.md-foot { padding: 4px 12px calc(10px + env(safe-area-inset-bottom)); }
+.md-foot .btn { width: 100%; }
+.md-msg { text-align: center; font-size: 13px; margin-bottom: 6px; }
+
+/* الدومينو */
+.mg.domino { background: #2f6b4f; color: #fff; }
+.mg.domino .mg-hud, .mg.domino .mg-over { color: var(--ink); }
+.dm-opp { display: flex; align-items: center; gap: 6px; padding: 8px 12px 0; flex-wrap: wrap; font-size: 13px; }
+.dm-opp span { letter-spacing: -4px; font-size: 18px; }
+.dm-line { direction: ltr; flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 3px; padding: 10px; }
+.dm-t { display: inline-flex; border: 2px solid #222; border-radius: 6px; background: #fffdf5; padding: 0; color: #222; font: 700 14px 'Marhey', sans-serif; box-shadow: 0 2px 0 #111; }
+.dm-t span { width: 24px; height: 30px; display: grid; place-items: center; }
+.dm-t span + span { border-inline-start: 2px solid #222; }
+.dm-t.dbl { background: #fff1c8; }
+.dm-hand .dm-t { font-size: 17px; }
+.dm-hand .dm-t span { width: 30px; height: 40px; }
+.dm-hand .dm-t:not(.can) { opacity: .5; }
+.dm-hand .dm-t.can { outline: 3px solid #f3e36b; }
+.dm-hand .dm-t.sel { transform: translateY(-6px); }
+.dm-msg { text-align: center; font: 600 14px 'Marhey', sans-serif; padding: 4px 12px; min-height: 26px; }
+.dm-hand { direction: ltr; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 4px 10px; }
+.dm-act { display: flex; justify-content: center; gap: 8px; padding: 6px 12px calc(10px + env(safe-area-inset-bottom)); min-height: 52px; }
+
+/* ألبوم العيلة */
+.mg.album { background: #f6ecef; }
+.al-line { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px; align-content: start; }
+.al-ph { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--ink); border-radius: 6px; background: #fffaf0; padding: 6px 6px 8px; font: inherit; color: var(--ink); box-shadow: 2px 3px 0 rgba(0,0,0,.25); }
+.al-ph:nth-child(odd) { transform: rotate(-1deg); }
+.al-ph:nth-child(even) { transform: rotate(1deg); }
+.al-ph b { position: absolute; top: -6px; inset-inline-start: -6px; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; }
+.al-ph i { font-style: normal; font-size: 30px; }
+.al-ph span { font-size: 11.5px; line-height: 1.3; text-align: center; }
+.al-ph.sel { outline: 4px solid #3a86ff; background: #fff1a8; }
+.al-ph.ok { background: #e6f5dc; }
+.al-msg { text-align: center; font: 600 13.5px 'Marhey', sans-serif; padding: 0 12px; }
+.al-foot { padding: 6px 12px calc(10px + env(safe-area-inset-bottom)); }
+.al-foot .btn { width: 100%; }
+
+/* لمّة الأجيال */
+.mg.legacy { background: #efe6d6; }
+.lg-scene { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px 0; }
+.lg-kids { display: flex; gap: 4px; }
+.lg-stage { flex: 1; min-height: 0; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+.lg-stage .iv-bub { margin-bottom: 8px; }
+.lg-will { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lg-w { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; padding: 6px; font: inherit; font-size: 13px; color: var(--ink); text-align: center; }
+.lg-w i { font-style: normal; font-size: 24px; }
+.lg-w.on { background: var(--green); outline: 3px solid #3fa06a; }
+.lg-life { display: grid; gap: 4px; margin: 6px 0; text-align: start; }
+.lg-life div { display: grid; grid-template-columns: 26px 70px 1fr; align-items: center; gap: 4px; font-size: 12.5px; opacity: .55; }
+.lg-life div.ok { opacity: 1; }
+.lg-life i { font-style: normal; font-size: 18px; }
+.lg-life small { font-size: 12px; }
