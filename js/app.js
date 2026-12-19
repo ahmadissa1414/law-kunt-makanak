@@ -71,10 +71,11 @@ import { today, swapTask } from './tasks.js';
 import { archive } from './life/ui.js';
 import { DREAMS } from './life/dreams.js';
 import { ENDINGS } from './life/endings.js';
-import { initSfx } from './sfx.js';
+import { initSfx, sfxOn, setSfx } from './sfx.js';
+import { ORDER, CH, unlocked, current, isDone, doneCount, hasProgress, played, bossOpen, BOSS_NEED, YEARS, needsYears, yearsPick, pickYears, seeYears, resetJourney } from './journey.js';
 
 const KEY = 'lkm.v1';
-const STEPS = ['name', 'age', 'look', 'traits', 'analysis', 'place', 'past', 'ready'];
+const STEPS = ['name', 'look', 'traits', 'analysis', 'place', 'ready'];
 const STEP_TITLES = {
   name: 'مين انت؟', age: 'كم عمرك؟', look: 'شكلك', traits: 'طبعك',
   analysis: 'تحليل شخصيتك', place: 'من وين؟', past: 'ماضيك', ready: 'حياتك جاهزة',
@@ -97,7 +98,7 @@ let saved = load();
 const lifeUI = createLifeUI({ app, goHome: () => go('home'), onNewLife: () => { S = fresh(); go('name'); } });
 
 function fresh() {
-  return { screen: 'home', p: { name: '', gender: '', age: 25, look: null, traits: [], habit: '', background: '', region: '', city: '' }, past: null, quote: null, analysing: false, opts: {} };
+  return { screen: 'home', p: { name: '', gender: '', age: 8, look: null, traits: [], habit: '', background: '', region: '', city: '' }, past: null, quote: null, analysing: false, opts: {} };
 }
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
@@ -114,6 +115,7 @@ const place = () => REGIONS.find((r) => r.key === S.p.region)?.places.find((c) =
 
 // جنس وعمر الشخصية الحالية (للمهام)
 function who() {
+  if (saved?.profile?.gender) return [saved.profile.gender, null];
   const life = loadLife();
   if (life) return [life.p.gender, life.ending ? null : life.age];
   const a = archive();
@@ -126,7 +128,9 @@ function school(screen, fn) {
   const g = pr.gender || who()[0] || 'm';
   S.screen = screen;
   app.innerHTML = '<div class="mg-root"></div>';
-  fn(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
+  const age = CH[chap()]?.age ?? pr.look?.age;
+  const lk = pr.look ? { ...pr.look, gender: g, age, beard: g === 'm' && age >= 20 ? (pr.look.beard || 1) : g === 'm' && age < 18 ? 0 : pr.look.beard } : pr.look;
+  fn(app.firstChild, { gender: g, name: pr.name, look: lk, onExit: () => go('home') });
 }
 
 function go(screen) {
@@ -138,7 +142,7 @@ function go(screen) {
 // ---------- الشاشات ----------
 
 const CHAP_KEY = 'lkm.chap';
-const chap = () => localStorage.getItem(CHAP_KEY) || 'child';
+const chap = () => localStorage.getItem(CHAP_KEY) || current();
 function schoolBtns() {
   const sc = loadSchool();
   const g = who()[0];
@@ -228,6 +232,72 @@ function uniBtns() {
     <button class="btn big try-ch boss" data-act="def"><span>🎓 زعيم الفصل: مناقشة التخرج</span><small>${u.uniDone ? `[تخرجت|تخرجتي] · أعلى معدل ${gpaTxt(u.gpa || 0)} من ٥` : gx('اللجنة تسألك… وبعدها حفل التخرج!', g)}</small></button>`.replace(/\[([^\]|]*)\|([^\]]*)\]/g, (_, m, f) => (g === 'f' ? f : m));
 }
 
+function chapBtns(c) {
+  return c === 'school' ? schoolBtns() : c === 'hs' ? hsBtns() : c === 'uni' ? uniBtns() : c === 'job' ? jobBtns() : c === 'home' ? homeBtns() : c === 'old' ? oldBtns() : `
+    <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
+    <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
+    <button class="btn big try-ch bus" data-act="bus"><span>🚌 فصل الطفولة: الباص جاء!</span><small>جديدة · ${loadChild().bus?.best ? `أحسن نتيجة ${ar(loadChild().bus.best)}` : gx('[جهّز|جهّزي] نفسك قبل ما يمشي أبو صالح!', who()[0])}</small></button>
+    <button class="btn big try-ch mkt" data-act="mkt"><span>🛍️ فصل الطفولة: السوق مع أمك</span><small>جديدة · ${loadChild().mkt?.best ? `أحسن نتيجة ${ar(loadChild().mkt.best)}` : gx('لا [تضيع|تضيعين] في الزحمة!', who()[0])}</small></button>
+    ${who()[0] === 'f' ? `<button class="btn big try-ch rope" data-act="rope"><span>🪢 فصل الطفولة: نطّة الحبل</span><small>للبنات · ${loadChild().rope?.best ? `أحسن نتيجة ${ar(loadChild().rope.best)}` : 'نطّي على الإيقاع مع بنات الجيران!'}</small></button>
+    <button class="btn big try-ch kit" data-act="kit"><span>🍯 فصل الطفولة: مطبخ جدتي</span><small>للبنات · ${loadChild().kit?.best ? `أحسن نتيجة ${ar(loadChild().kit.best)}` : 'ضيّفي جارات جدتك قبل ما يزهقون!'}</small></button>` : `<button class="btn big try-ch foot" data-act="foot"><span>⚽ فصل الطفولة: مباراة الحارة</span><small>جديدة · ${loadChild().foot?.best ? `أحسن نتيجة ${ar(loadChild().foot.best)}` : 'اختار فريقك ولا تزعّل سعود!'}</small></button>
+    <button class="btn big try-ch bike" data-act="bike"><span>🚲 فصل الطفولة: مشوار الدراجة</span><small>جديدة · ${loadChild().bike?.best ? `أحسن نتيجة ${ar(loadChild().bike.best)}` : 'وصّل المرقوق لجدتك قبل المغرب!'}</small></button>`}
+    <button class="btn big try-ch boss" data-act="boss"><span>🏫 زعيم الفصل: اجتماع أولياء الأمور</span><small>${loadChild().childDone ? `خلّصت الفصل · أحسن نتيجة ${ar(loadChild().boss?.best || 0)}` : gx('المعلمين بيتكلمون عنك… [دافع|دافعي] عن نفسك!', who()[0])}</small></button>
+    `;
+}
+
+// شريط رحلة الحياة: ٧ محطات، كل وحدة تنفتح لما تخلص زعيم اللي قبلها
+function journeyBar() {
+  const c = chap(); const g = who()[0]; const n = doneCount();
+  const pr = saved?.profile;
+  return `<div class="jr">
+    <div class="jr-top">${pr ? `<div class="frame sm">${avatar({ ...pr.look, gender: pr.gender, age: CH[current()].age }, 44)}</div>` : ''}<div><b>🧭 رحلة حياتك${pr ? ` · ${esc(pr.name)}` : ''}</b><small>${gx(n >= 7 ? '🏁 [خلصت|خلصتي] الرحلة كلها! [تقدر|تقدرين] تعيد أي فصل' : `[وصلت|وصلتي] الفصل ${ar(ORDER.indexOf(current()) + 1)} من ٧`, g)}</small></div></div>
+    <div class="jr-path"><i class="jr-line"><i style="width:${Math.round((n / 6) * 100)}%"></i></i>${ORDER.map((k) => {
+      const st = isDone(k) ? 'done' : unlocked(k) ? 'open' : 'lock';
+      return `<button class="jr-st ${st} ${k === c ? 'on' : ''} ${k === current() && st === 'open' ? 'now' : ''}" data-act="chap" data-v="${k}"><span>${st === 'lock' ? '🔒' : CH[k].ic}</span><small>${CH[k].name}</small></button>`;
+    }).join('')}</div>
+  </div>`;
+}
+
+function chapterArea() {
+  const c = chap(); const g = who()[0];
+  if (S.askNew) {
+    return `<div class="card jr-card"><h3>🌱 حياة جديدة؟</h3><p>${gx('رحلتك الحالية بتبدأ من الصفر: الفصول، والنتائج، والصفات. [متأكد|متأكدة]؟', g)}</p>
+      <div class="row2"><button class="btn pill green" data-act="newok">إيه، حياة جديدة</button><button class="btn pill" data-act="newno">لا، خلني</button></div></div>`;
+  }
+  if (!saved?.profile) {
+    return `<div class="card jr-card"><h3>👶 الرحلة تبدأ من الطفولة</h3><p>سوّ شخصيتك أول، وبعدها تعيش حياتها فصل فصل: من الطفولة لين الشيخوخة.</p>
+      <button class="btn big green" data-act="new">🧒 سوّ شخصيتك</button></div>`;
+  }
+  if (!unlocked(c)) {
+    const prev = ORDER[ORDER.indexOf(c) - 1];
+    return `<div class="card jr-card lock"><h3>🔒 ${CH[c].ic} فصل ${CH[c].name}</h3><p>${gx(`هالفصل ينفتح لما [تخلص|تخلصين] زعيم فصل ${CH[prev].name}: «${CH[prev].boss}».`, g)}</p>
+      <button class="btn pill blue" data-act="chap" data-v="${current()}">${CH[current()].ic} ${gx('[روح|روحي] لفصل', g)} ${CH[current()].name}</button></div>`;
+  }
+  if (needsYears(c)) return yearsCard(c);
+  let h = chapBtns(c);
+  if (!bossOpen(c)) {
+    const n = played(c);
+    h = h.replace(/<button class="btn big try-ch boss" data-act="[a-z]+"><span>([^<]*)<\/span><small>[^<]*<\/small><\/button>/,
+      (_, title) => `<button class="btn big try-ch boss locked" data-act="bosslock"><span>🔒 ${title.replace(/^\S+\s/, '')}</span><small>${gx(`[العب|العبي] ${ar(BOSS_NEED)} ألعاب من الفصل أول (${ar(Math.min(n, BOSS_NEED))}/${ar(BOSS_NEED)})`, g)}</small></button>`);
+  }
+  return h;
+}
+
+// «مرّت السنين»: قرار واحد بين الفصلين، وأثره يطلع في الفصل الجاي
+function yearsCard(c) {
+  const Y = YEARS[c]; const g = who()[0]; const nar = NARRATORS[Y.nar]; const pk = yearsPick(c);
+  const head = `<div class="card jr-card years"><span class="jr-tag">⏳ مرّت السنين · ${Y.title}</span>
+    <h3>🎂 ${gx(`صار عمرك ${ar(CH[c].age)} سنة!`, g)}</h3>
+    <div class="quote"><div class="frame sm">${avatar(nar.look, 54)}</div><div><b>${nar.name}</b><p>«${gx(Y.line, g)}»</p></div></div>`;
+  if (pk == null) {
+    return `${head}<h4>${gx(Y.q, g)}</h4><div class="jr-opts">${Y.opts.map((o, i) => `<button class="btn big" data-act="ypick" data-v="${i}"><span>${o.ic} ${gx(o.txt, g)}</span></button>`).join('')}</div>
+      <p class="mk-small">${gx('🤫 اختيارك له أثر في الفصل الجاي…', g)}</p></div>`;
+  }
+  const o = Y.opts[pk];
+  return `${head}<div class="jr-res ${o.bad ? 'bad' : ''}"><b>${o.ic} ${gx(o.txt, g)}</b><p>${gx(o.res, g)}</p><small>${o.bad ? '😬 عيب جديد في فصل' : '✨ ميزة جديدة في فصل'} ${CH[c].name}: ${gx(o.gain, g)}</small></div>
+    <button class="btn big green" data-act="ygo">${CH[c].ic} ${gx('[ادخل|ادخلي] فصل', g)} ${CH[c].name}</button></div>`;
+}
+
 function home() {
   const n = NARRATORS;
   const faces = ['maqult', 'oloom', 'qurshain', 'trend'].map((k) => `<div class="frame sm">${avatar(n[k].look, 58)}</div>`).join('');
@@ -242,32 +312,19 @@ function home() {
     <h1 class="logo">لو كنت مكانك</h1>
     <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
     <button class="btn big green" data-act="new">حياة جديدة</button>
-    <div class="chap-tabs"><button class="${chap() === 'child' ? 'on' : ''}" data-act="chap" data-v="child">🧸 الطفولة</button><button class="${chap() === 'school' ? 'on' : ''}" data-act="chap" data-v="school">📚 المدرسة</button><button class="${chap() === 'hs' ? 'on' : ''}" data-act="chap" data-v="hs">🎒 الثانوي</button><button class="${chap() === 'uni' ? 'on' : ''}" data-act="chap" data-v="uni">🎓 الجامعة</button><button class="${chap() === 'job' ? 'on' : ''}" data-act="chap" data-v="job">💼 الوظيفة</button><button class="${chap() === 'home' ? 'on' : ''}" data-act="chap" data-v="home">🏠 البيت</button><button class="${chap() === 'old' ? 'on' : ''}" data-act="chap" data-v="old">👴 الشيخوخة</button></div>
-    ${chap() === 'school' ? schoolBtns() : chap() === 'hs' ? hsBtns() : chap() === 'uni' ? uniBtns() : chap() === 'job' ? jobBtns() : chap() === 'home' ? homeBtns() : chap() === 'old' ? oldBtns() : `
-    <button class="btn big try-ch" data-act="bath"><span>🛁 فصل الطفولة: موعد الحمام</span><small>تجربة جديدة · ${loadChild().best ? `أحسن نتيجة ${ar(loadChild().best)}` : gx('[اهرب|اهربي] من أمك!', who()[0])}</small></button>
-    <button class="btn big try-ch groc" data-act="groc"><span>🛒 فصل الطفولة: مشوار البقالة</span><small>جديدة · ${loadChild().groc?.best ? `أحسن نتيجة ${ar(loadChild().groc.best)}` : gx('[احفظ|احفظي] القائمة و[لا تتلخبط|لا تتلخبطين]!', who()[0])}</small></button>
-    <button class="btn big try-ch bus" data-act="bus"><span>🚌 فصل الطفولة: الباص جاء!</span><small>جديدة · ${loadChild().bus?.best ? `أحسن نتيجة ${ar(loadChild().bus.best)}` : gx('[جهّز|جهّزي] نفسك قبل ما يمشي أبو صالح!', who()[0])}</small></button>
-    <button class="btn big try-ch mkt" data-act="mkt"><span>🛍️ فصل الطفولة: السوق مع أمك</span><small>جديدة · ${loadChild().mkt?.best ? `أحسن نتيجة ${ar(loadChild().mkt.best)}` : gx('لا [تضيع|تضيعين] في الزحمة!', who()[0])}</small></button>
-    ${who()[0] === 'f' ? `<button class="btn big try-ch rope" data-act="rope"><span>🪢 فصل الطفولة: نطّة الحبل</span><small>للبنات · ${loadChild().rope?.best ? `أحسن نتيجة ${ar(loadChild().rope.best)}` : 'نطّي على الإيقاع مع بنات الجيران!'}</small></button>
-    <button class="btn big try-ch kit" data-act="kit"><span>🍯 فصل الطفولة: مطبخ جدتي</span><small>للبنات · ${loadChild().kit?.best ? `أحسن نتيجة ${ar(loadChild().kit.best)}` : 'ضيّفي جارات جدتك قبل ما يزهقون!'}</small></button>` : `<button class="btn big try-ch foot" data-act="foot"><span>⚽ فصل الطفولة: مباراة الحارة</span><small>جديدة · ${loadChild().foot?.best ? `أحسن نتيجة ${ar(loadChild().foot.best)}` : 'اختار فريقك ولا تزعّل سعود!'}</small></button>
-    <button class="btn big try-ch bike" data-act="bike"><span>🚲 فصل الطفولة: مشوار الدراجة</span><small>جديدة · ${loadChild().bike?.best ? `أحسن نتيجة ${ar(loadChild().bike.best)}` : 'وصّل المرقوق لجدتك قبل المغرب!'}</small></button>`}
-    <button class="btn big try-ch boss" data-act="boss"><span>🏫 زعيم الفصل: اجتماع أولياء الأمور</span><small>${loadChild().childDone ? `خلّصت الفصل · أحسن نتيجة ${ar(loadChild().boss?.best || 0)}` : gx('المعلمين بيتكلمون عنك… [دافع|دافعي] عن نفسك!', who()[0])}</small></button>
-    `}
-    ${life ? `
-    <div class="card saved">
+    ${journeyBar()}
+    ${chapterArea()}
+    ${life && !life.ending ? `
+    <div class="card saved old-life">
       <div class="frame">${avatar({ ...life.p.look, gender: life.p.gender, age: life.age }, 64)}</div>
-      <div><b>${esc(life.p.name)}</b><small>${life.ending ? (life.p.gender === 'f' ? 'انتهت حياتها' : 'انتهت حياته') : `${ar(life.age)} سنة، ${esc(life.city.name)}`}، 📖 الجيل ${ar(life.gen || 1)} من ٣</small></div>
-      <button class="btn pill blue" data-act="continue-life">${life.ending ? 'النهاية' : 'كمّل'}</button>
-    </div>` : sv ? `
-    <div class="card saved">
-      <div class="frame">${avatar(sv.look, 64)}</div>
-      <div><b>${esc(sv.name)}</b><small>${ar(sv.age)} سنة، ${esc(sv.city)}</small></div>
-      <button class="btn pill blue" data-act="open-saved">ابدأ</button>
+      <div><b>⏳ ${esc(life.p.name)}</b><small>حياتك القديمة (سنة بسنة) · ${ar(life.age)} سنة</small></div>
+      <button class="btn pill blue" data-act="continue-life">كمّل</button>
     </div>` : ''}
     <nav class="bar-bottom">
       <button data-act="album"><i>📖</i><b>الألبوم</b><small>${ar(found)}/${ar(ENDINGS.length)}</small></button>
       <button data-act="tasks"><i>🎯</i><b>المهام</b><small>${ar(tk.list.filter((x) => x.done).length)}/${ar(tk.list.length)}</small></button>
       <button data-act="store"><i>🛍️</i><b>المتجر</b><small>${ar(ITEMS_N)} غرض</small></button>
+      <button data-act="sfx" class="sfx-nav ${sfxOn() ? '' : 'off'}"><i>${sfxOn() ? '🔊' : '🔇'}</i><b>الصوت</b><small>${sfxOn() ? 'شغّال' : 'مكتوم'}</small></button>
       <div class="gems"><i>💎</i><b>${ar(gems())}</b></div>
     </nav>
   </section>`;
@@ -394,7 +451,7 @@ function placeStep() {
   ${R ? `<h3 class="sec">المدينة أو المحافظة</h3>
   <div class="pills wrap">${R.places.map((c) => `<button class="${city === c.name ? 'on' : ''}" data-act="city" data-v="${c.name}">${c.extra ? '✨ ' : ''}${c.name}</button>`).join('')}</div>` : ''}
   ${P ? `<div class="card flavor">📍 <b>${P.name}:</b> ${P.flavor}</div>` : ''}
-  ${footer(background && P, 'اكتب ماضيّ')}`;
+  ${footer(background && P)}`;
 }
 
 function pastStep() {
@@ -452,26 +509,20 @@ const PACES = [[3, '⚡ قصيرة', 'كل دور ٣ سنين'], [2, '⏱️ ع�
 
 function readyStep() {
   const p = saved?.profile || S.p;
-  const past = saved?.past || S.past;
   const A = analyse(p);
-  const st = stageOf(p.age);
+  const g = p.gender;
   return `
   <div class="ready">
-    <div class="frame big">${avatar({ ...p.look, gender: p.gender, age: p.age }, 150)}</div>
+    <div class="frame big">${avatar({ ...p.look, gender: g, age: 8 }, 150)}</div>
     <h2>${esc(p.name)}</h2>
     <span class="badge">${A.title}</span>
     <div class="facts mini">
-      <div class="fact"><i>🎂</i><small>العمر</small><b>${ar(p.age)}، ${gname(st, p.gender)}</b></div>
+      <div class="fact"><i>🎂</i><small>البداية</small><b>${gx('[طفل|طفلة]، ٨ سنين', g)}</b></div>
       <div class="fact"><i>📍</i><small>المكان</small><b>${esc(p.city)}</b></div>
       <div class="fact"><i>🏠</i><small>الأسرة</small><b>${BACKGROUNDS.find((b) => b.key === p.background).name}</b></div>
-      <div class="fact money"><i>💰</i><small>الفلوس</small><b>${SAR(past.cash)}</b></div>
     </div>
-    <h3 class="sec">طول الحياة</h3>
-    <div class="pills wrap pace">${PACES.map(([v, n, d]) => `<button class="${(p.pace || 2) === v ? 'on' : ''}" data-act="pace" data-v="${v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
-    <h3 class="sec">وش حلمك في هالحياة؟</h3>
-    <div class="dreams">${DREAMS.map((d) => `<button class="dream ${p.dream === d.key ? 'on' : ''}" data-act="dream" data-v="${d.key}"><i>${d.icon}</i><b>${d.name}</b><small>${d.goal}</small></button>`).join('')}</div>
-    ${scenRow(p)}
-    <button class="btn big green" data-act="start-life">ابدأ الحياة</button>
+    <div class="card jr-card"><h3>🧭 رحلة الحياة</h3><p>${gx('[بتعيش|بتعيشين] حياتك ٧ فصول: 🧸 الطفولة ← 📚 المدرسة ← 🎒 الثانوي ← 🎓 الجامعة ← 💼 الوظيفة ← 🏠 البيت ← 👴 الشيخوخة.', g)}</p><p>${gx('كل فصل له ألعابه وزعيمه، وصفاتك فيه تعطيك مزايا (أو عيوب 😅) في الفصل اللي بعده. وبين كل فصلين «مرّت السنين»… وقرارك له أثر.', g)}</p></div>
+    <button class="btn big green" data-act="start-journey">🧸 ابدأ من الطفولة</button>
     <button class="btn big" data-act="restart">[سوّ|سوّي] شخصية ثانية</button>
     <button class="btn pill" data-act="home">الرئيسية</button>
   </div>`;
@@ -552,7 +603,14 @@ function randomLook() {
 }
 
 const actions = {
-  new() { S = fresh(); go('name'); },
+  new() { if (saved?.profile && hasProgress() && S.screen === 'home') { S.askNew = true; return go('home'); } S = fresh(); go('name'); },
+  newok() { resetJourney(); S = fresh(); go('name'); },
+  newno() { S.askNew = false; go('home'); },
+  bosslock() {},
+  sfx() { setSfx(!sfxOn()); keepScroll(() => {}); },
+  ypick(el) { pickYears(chap(), +el.dataset.v); render(); },
+  ygo() { seeYears(chap()); go('home'); },
+  'start-journey'() { localStorage.setItem(CHAP_KEY, 'child'); S = fresh(); go('home'); },
   'open-saved'() { S = fresh(); S.fromSaved = true; go('ready'); },
   home() { go('home'); },
   album() { S.atab = 'end'; S.asel = null; go('album'); },
@@ -700,7 +758,7 @@ const actions = {
       setTimeout(() => { S.analysing = false; render(); }, 1600);
       return;
     }
-    if (S.screen === 'past') save();
+    if (S.screen === 'place') { S.past = { cash: 0 }; save(); }
     go(STEPS[i + 1]);
   },
   'rand-name'() {

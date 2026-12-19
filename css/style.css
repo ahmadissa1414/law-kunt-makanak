@@ -268,7 +268,7 @@ input[type=range] { width: 100%; accent-color: var(--green-d); height: 30px; }
 .quote.jab p { font-size: 14px; }
 
 /* الشريط السفلي في البداية */
-.bar-bottom { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+.bar-bottom { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 18px; }
 .bar-bottom button, .bar-bottom .gems { border: 3px solid var(--ink); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bar-bottom i { font-style: normal; font-size: 22px; }
 .bar-bottom b { font-size: 14px; }
@@ -1768,9 +1768,41 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .lg-life small { font-size: 12px; }
 
 /* ===== مؤثرات صوتية: زر الكتم ===== */
-#sfx-tg { position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fffaf0; font-size: 18px; line-height: 1; box-shadow: 0 3px 0 var(--ink); opacity: .85; cursor: pointer; padding: 0; }
-#sfx-tg:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-#sfx-tg.off { opacity: .55; }
-body:has(.mg) #sfx-tg { display: none; }
 .mg-hud .sfx-h { background: none; border: 0; padding: 0 2px; font-size: 16px; line-height: 1; cursor: pointer; opacity: .8; }
 .mg-hud .sfx-h.off { opacity: .5; }
+
+/* ===== رحلة الحياة ===== */
+.jr { background: #fffaf0; border: 3px solid var(--ink); border-radius: 18px; padding: 10px 10px 8px; margin: 4px 0 12px; box-shadow: var(--shadow); }
+.jr-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.jr-top b { display: block; font: 700 16px 'Marhey', sans-serif; }
+.jr-top small { color: #6b5a48; font-size: 13px; }
+.jr-path { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.jr-line { position: absolute; top: 21px; right: 7%; left: 7%; height: 5px; background: #e6dccb; border-radius: 9px; }
+.jr-line i { position: absolute; top: 0; right: 0; bottom: 0; background: var(--green, #8fd18a); border-radius: 9px; }
+.jr-st { position: relative; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; color: var(--ink); }
+.jr-st span { width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fff; display: grid; place-items: center; font-size: 20px; }
+.jr-st small { font: 700 10.5px 'Marhey', sans-serif; white-space: nowrap; }
+.jr-st.done span { background: #c9efc3; }
+.jr-st.done span::after { content: '✓'; position: absolute; top: -4px; left: 50%; margin-left: 10px; background: var(--ink); color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 11px; line-height: 16px; text-align: center; }
+.jr-st.lock span { background: #eee5d6; opacity: .75; font-size: 16px; }
+.jr-st.lock small { opacity: .55; }
+.jr-st.now span { animation: jrpulse 1.6s ease-in-out infinite; background: #ffe3a3; }
+.jr-st.on span { box-shadow: 0 0 0 3px var(--orange, #ffb26b); }
+@keyframes jrpulse { 50% { transform: scale(1.1); } }
+.jr-card { text-align: center; }
+.jr-card h3 { font: 700 19px 'Marhey', sans-serif; margin: 4px 0 8px; }
+.jr-card p { line-height: 1.7; margin: 6px 0; }
+.jr-card.lock { background: #f3ece0; }
+.jr-card .quote { text-align: right; }
+.jr-card h4 { font: 700 16px 'Marhey', sans-serif; margin: 12px 0 8px; }
+.jr-tag { display: inline-block; background: var(--ink); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 13px; }
+.jr-opts { display: grid; gap: 8px; }
+.jr-opts .btn { font-size: 15px; }
+.jr-res { background: #eaf7e6; border: 2.5px solid var(--ink); border-radius: 14px; padding: 10px; margin: 10px 0; }
+.jr-res.bad { background: #fde8e4; }
+.jr-res p { margin: 6px 0; }
+.jr-res small { font-weight: 700; }
+.try-ch.locked { opacity: .6; filter: grayscale(.6); cursor: default; }
+.old-life small { font-size: 12px; }
+
+.bar-bottom .sfx-nav.off { opacity: .6; }

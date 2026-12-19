@@ -130,7 +130,6 @@ function onText(el) {
   else if (BAD_TXT.some((e) => t.startsWith(e))) sfx('buzz');
 }
 
-let toggle = null;
 function paintToggle() {
   document.querySelectorAll('#sfx-tg, .sfx-h').forEach((el) => {
     el.textContent = on ? '🔊' : '🔇';
@@ -195,12 +194,8 @@ export function initSfx() {
   });
   mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class'] });
 
-  // زر الكتم
-  toggle = document.createElement('button');
-  toggle.id = 'sfx-tg'; toggle.type = 'button';
-  document.body.appendChild(toggle); paintToggle();
   document.addEventListener('click', (e) => {
-    const t = e.target.closest?.('#sfx-tg, .sfx-h'); if (!t) return;
+    const t = e.target.closest?.('.sfx-h'); if (!t) return;
     e.stopPropagation(); e.preventDefault(); setSfx(!on);
   }, true);
 
