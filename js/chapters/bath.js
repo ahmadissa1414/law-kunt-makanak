@@ -77,11 +77,14 @@ const MODS = [
   { key: 'fast', icon: '👟', name: 'أمك لابسة رياضي', desc: 'أسرع من العادة بشوي. الله يعينك.' },
 ];
 
+const SNEEZE = 8; // ثواني قبل العطسة
 const MOM_SAY = {
   search: ['وينك يا %n%؟', 'الموية بتبرد!', 'لا تخليني أعد لثلاثة!', 'شامبو الفراولة ينتظرك!', 'أدري إنك هنا…', 'واحد… اثنين…', 'ريحتك ريحة كورة!', 'بعد الحمام فيه آيسكريم!', 'وش هالصمت المريب؟'],
   chase: ['شفتك!', '[تعال|تعالي] هنا!', 'ما [تقدر تهرب|تقدرين تهربين]!', 'لا [تركض|تركضين] بالبيت!', '[وقف|وقفي]!', 'يا %n%!!'],
-  lost: ['وين راح؟', '[اختفى|اختفت]!', 'هممم…', '[كان هنا|كانت هنا] قبل شوي!'],
+  lost: ['وين [راح|راحت]؟', '[اختفى|اختفت]!', 'هممم…', '[كان هنا|كانت هنا] قبل شوي!'],
   trip: ['آه! مين حط هذا هنا؟!', 'رجلي!', 'هذي لعبة مين؟!', 'كل يوم أقول رتبوا ألعابكم!'],
+  miss: ['مو هنا…', 'غريبة! حلفت إنه هنا', 'لا، هنا بس غبار', 'طيب طيب… بلقاك', 'مو في الدولاب… وين [راح|راحت]؟'],
+  sneeze: ['سمعت عطسة!', 'يرحمك الله… وجيتك!', 'العطسة فضحتك!', 'أها! هنا أنت[|ي]!'],
   bro: ['ماما! هنا!', '[هو|هي] هناك!', 'ماما شوفي!'],
 };
 
@@ -181,6 +184,7 @@ export function startBath(root, opts) {
 
   // ---------- الحالة ----------
   const forced = (location.hash.match(/mod=(\w+)/) || [])[1];
+  if (location.hash.includes("dbg")) window.__bath = () => S; // للاختبار فقط
   const mod = forced ? MODS.find((x) => x.key === forced) || null : Math.random() < 0.6 ? pick(MODS) : null;
   let S;
   function reset() {
@@ -189,7 +193,7 @@ export function startBath(root, opts) {
     const shuffled = spots.sort(() => Math.random() - 0.5);
     S = {
       t: 0, state: 'count', count: 3.2, over: false,
-      p: { x: 6.5, y: 18.5, vx: 0, vy: 0, z: 0, jumpT: 0, stun: 0, hidden: null, face: 1 },
+      p: { x: 6.5, y: 18.5, vx: 0, vy: 0, z: 0, jumpT: 0, stun: 0, hidden: null, face: 1, hideT: 0 },
       m: { x: 3.5, y: 2.5, state: 'search', target: null, path: [], pathT: 0, stun: 0, say: T('يا %n%! الحمام جاهز!'), sayT: 2.5, lastSeen: null, checks: [], sawHide: false },
       toys: shuffled.slice(0, toyN).map(([x, y]) => ({ x: x + 0.5, y: y + 0.5, e: pick(TOYS) })),
       coins: [], stats: { coins: 0, close: 0, trips: 0, momTrips: 0, jumps: 0, hides: 0, goodHides: 0 },
@@ -249,8 +253,9 @@ export function startBath(root, opts) {
       const h = nearHide();
       if (h) {
         p.hidden = h; p.x = h[0] + 0.5; p.y = h[1] + 0.5; S.stats.hides++;
-        // إذا أمك شافتك وانت [تتخبى|تتخبين] تعرف مكانك
-        S.m.sawHide = seesPlayer(true);
+        // إذا أمك شافتك وانت [تتخبى|تتخبين] من قريب تعرف مكانك
+        S.m.sawHide = seesPlayer(true) && Math.hypot(p.x - S.m.x, p.y - S.m.y) < 4.5;
+        p.hideT = 0;
         puff(p.x, p.y, '💨');
       }
     }
@@ -259,7 +264,7 @@ export function startBath(root, opts) {
   root.addEventListener('click', (e) => { const b = e.target.closest('.mg-b'); if (b && b.dataset.pd) { e.stopImmediatePropagation(); delete b.dataset.pd; } }, true);
 
   const nearHide = () => HIDES.find(([x, y]) => Math.hypot(x + 0.5 - S.p.x, y + 0.5 - S.p.y) < 0.8);
-  function unhide() { S.p.hidden = null; }
+  function unhide() { S.p.hidden = null; S.p.hideT = 0; }
 
   // ---------- الحركة والتصادم ----------
   const R = 0.3;
@@ -333,6 +338,16 @@ export function startBath(root, opts) {
     for (const c of S.coins) if (!p.hidden && Math.hypot(c.x - p.x, c.y - p.y) < 0.6) { c.got = true; S.stats.coins++; puff(c.x, c.y, '+١'); }
     if (S.coins.some((c) => c.got)) { S.coins = S.coins.filter((c) => !c.got); spawnCoin(); $c.textContent = ar(S.stats.coins); }
 
+    // عداد العطسة: الغبار يدغدغ خشمك إذا طولت في المخبأ
+    if (p.hidden) {
+      p.hideT += dt;
+      if (p.hideT >= SNEEZE) {
+        p.hideT = 0; puff(p.x, p.y - 0.9, '🤧'); S.shake = 0.2;
+        m.lastSeen = { x: p.x, y: p.y }; m.sawHide = true; m.state = 'hunt'; m.path = []; m.pathT = 0; m.wait = 0;
+        S.m.say = T(pick(MOM_SAY.sneeze)); S.m.sayT = 2;
+      }
+    }
+
     // أخوك الفتّان
     if (mod?.key === 'bro') { S.broT -= dt; if (S.broT <= 0) { S.broT = 9 + Math.random() * 6; m.lastSeen = { x: p.x, y: p.y }; m.state = 'hunt'; m.sawHide = !!p.hidden; m.path = []; S.m.say = T(pick(MOM_SAY.bro)); S.m.sayT = 1.8; puff(p.x, p.y - 1, '📣'); } }
 
@@ -365,7 +380,8 @@ export function startBath(root, opts) {
     }
     if (m.state === 'search') {
       if (!m.target || Math.hypot(m.target[0] + 0.5 - m.x, m.target[1] + 0.5 - m.y) < 0.4) {
-        if (m.target && Math.random() < 0.35) say('search');
+        if (m.target && p.hidden && p.hidden[0] === m.target[0] && p.hidden[1] === m.target[1] && !m.sawHide) { S.stats.goodHides++; say('miss'); m.wait = 0.6; puff(m.x, m.y - 1.1, '❓'); }
+        else if (m.target && Math.random() < 0.35) say('search');
         m.target = m.checks.length ? m.checks.shift() : Math.random() < 0.55 ? pick(HIDES) : pick(free);
         m.path = []; m.pathT = 0;
       }
@@ -387,7 +403,7 @@ export function startBath(root, opts) {
     const p = S.p, m = S.m;
     const dist = Math.hypot(p.x - m.x, p.y - m.y);
     // لقتك
-    if (dist < 0.55 && (!p.hidden || (Math.floor(m.x) === Math.floor(p.x) && Math.floor(m.y) === Math.floor(p.y)))) return finish(false);
+    if (dist < 0.55 && (!p.hidden || (m.sawHide && Math.floor(m.x) === Math.floor(p.x) && Math.floor(m.y) === Math.floor(p.y)))) return finish(false);
     // نجاة على الحافة
     if (m.state === 'chase' && dist < 1.4 && !p.hidden) S.nearFlag = true;
     if (S.nearFlag && (dist > 3 || m.state !== 'chase')) { S.nearFlag = false; if (m.stun <= 0 || dist > 3) { S.stats.close++; puff(p.x, p.y - 1, '😮‍💨'); } }
@@ -442,7 +458,12 @@ export function startBath(root, opts) {
       c.restore();
       const wob = S.p.hidden === h ? Math.sin(now / 90) * 2 : 0;
       c.font = `${ts * 0.7}px sans-serif`; c.fillText(e, cx + wob, cy);
-      if (S.p.hidden === h) { c.font = `${ts * 0.34}px sans-serif`; c.fillText('👀', cx, cy - ts * 0.55); }
+      if (S.p.hidden === h) {
+        c.font = `${ts * 0.34}px sans-serif`; c.fillText('👀', cx, cy - ts * 0.62);
+        const k = Math.min(1, S.p.hideT / SNEEZE), bw = ts * 0.8;
+        rr(c, cx - bw / 2, cy - ts * 0.42, bw, ts * 0.1, 3, 'rgba(58,42,32,.25)', false);
+        if (k > 0.02) rr(c, cx - bw / 2, cy - ts * 0.42, bw * k, ts * 0.1, 3, k > 0.75 ? '#e2574c' : k > 0.45 ? '#f0a742' : '#8cc45a', false);
+      }
     }
     // الألعاب والريالات
     for (const t of S.toys) { c.font = `${ts * 0.5}px sans-serif`; c.fillText(t.e, t.x * ts, t.y * ts); }
