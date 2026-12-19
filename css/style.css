@@ -1766,3 +1766,11 @@ button.gl-item u { text-decoration: none; color: #c0392b; font-weight: 700; }
 .lg-life div.ok { opacity: 1; }
 .lg-life i { font-style: normal; font-size: 18px; }
 .lg-life small { font-size: 12px; }
+
+/* ===== مؤثرات صوتية: زر الكتم ===== */
+#sfx-tg { position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fffaf0; font-size: 18px; line-height: 1; box-shadow: 0 3px 0 var(--ink); opacity: .85; cursor: pointer; padding: 0; }
+#sfx-tg:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+#sfx-tg.off { opacity: .55; }
+body:has(.mg) #sfx-tg { display: none; }
+.mg-hud .sfx-h { background: none; border: 0; padding: 0 2px; font-size: 16px; line-height: 1; cursor: pointer; opacity: .8; }
+.mg-hud .sfx-h.off { opacity: .5; }

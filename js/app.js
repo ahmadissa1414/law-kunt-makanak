@@ -71,6 +71,7 @@ import { today, swapTask } from './tasks.js';
 import { archive } from './life/ui.js';
 import { DREAMS } from './life/dreams.js';
 import { ENDINGS } from './life/endings.js';
+import { initSfx } from './sfx.js';
 
 const KEY = 'lkm.v1';
 const STEPS = ['name', 'age', 'look', 'traits', 'analysis', 'place', 'past', 'ready'];
@@ -778,6 +779,7 @@ app.addEventListener('click', (e) => {
   actions[el.dataset.act]?.(el);
 });
 
+initSfx();
 render();
 
 if ('serviceWorker' in navigator) {

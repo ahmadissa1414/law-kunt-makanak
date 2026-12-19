@@ -5,6 +5,7 @@ import { avatar } from '../avatar.js';
 import { NARRATORS } from '../data.js';
 import { gx, ar, pick } from '../text.js';
 import { perksJob, perkHtmlJob, loadJob, saveJob, patchJob, myJob, salaryOf } from './job.js';
+import { sfx } from '../sfx.js';
 
 const CRIT = [['done', '🎯', 'الإنجاز'], ['team', '🤝', 'التعاون'], ['commit', '⏰', 'الالتزام'], ['init', '💡', 'المبادرة']];
 const EVID = [
@@ -98,6 +99,7 @@ export function startReview(root, opts) {
   }
   function answerTough(i) {
     const v = TOUGH[S.tq][1][i][1];
+    sfx(v === 2 ? 'ding' : v === 0 ? 'buzz' : 'tick');
     S.tough += v; S.score += v * 25 + (P.has('honest') && v === 2 ? 15 : 0);
     S.tq++;
     if (S.tq < TOUGH.length) return drawTough();

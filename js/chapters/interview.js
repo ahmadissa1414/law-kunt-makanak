@@ -5,6 +5,7 @@ import { avatar, defaultLook } from '../avatar.js';
 import { NARRATORS } from '../data.js';
 import { gx, ar, pick } from '../text.js';
 import { perksJob, perkHtmlJob, saveJob, myJob } from './job.js';
+import { sfx } from '../sfx.js';
 
 const TYPES = {
   formal: { name: 'رسمي[|ة]', clues: ['يطالع[|ت] الساعة كل شوي ⌚', 'يكتب[|تكتب] ملاحظات قصيرة جداً ✍️', 'ما [يبتسم|تبتسم] كثير 😐'], like: { short: 3, numbers: 2, story: 0 } },
@@ -104,6 +105,7 @@ export function startInterview(root, opts) {
       if (S.type === 'friendly' && st === 'numbers' && d < 9) line = '«ممم… أرقام كثير 😅»';
     }
     S.imp = Math.max(0, Math.min(100, S.imp + d));
+    sfx(d >= 8 ? 'ding' : d < 0 ? 'buzz' : 'tick');
     S.log.push(st);
     face(mood); bub(line);
     $('#iv-stage').innerHTML = '';

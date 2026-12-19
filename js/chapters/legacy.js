@@ -5,6 +5,7 @@ import { avatar, defaultLook } from '../avatar.js';
 import { NARRATORS } from '../data.js';
 import { gx, ar, pick } from '../text.js';
 import { perksOld, perkHtmlOld, saveOld, patchOld, lifeSummary } from './old.js';
+import { sfx } from '../sfx.js';
 
 // [الحفيد، السؤال، [[جواب، قيمة]…]] القيمة: 2 حكيم، 1 يضحّك، -1 غلط
 const QS = [
@@ -73,7 +74,7 @@ export function startLegacy(root, opts) {
   }
   function answer(i) {
     const v = S.qs[S.qi][1][i][1];
-    if (v === 2) { S.wise++; S.score += 60; } else if (v === 1) { S.laughs++; S.score += P.has('social') ? 30 : 20; } else { S.wrong++; }
+    if (v === 2) { S.wise++; S.score += 60; } else if (v === 1) { S.laughs++; S.score += P.has('social') ? 30 : 20; } else { S.wrong++; sfx('buzz'); }
     const k = KIDS[S.qi % KIDS.length];
     const line = v === 2 ? pick(['«آهاا! ما كنت أدري» 🤔', '«حفظتها!» 👍', '«[جدو يعرف|جدتي تعرف] كل شي!» 🤩']) : v === 1 ? pick(['«ههههههه» 😂', '«[جدو يمزح|جدتي تمزح]!» 🤣']) : pick(['«متأكد[|ة]؟» 🤨', '«أمي تقول غير كذا…» 😅']);
     $('#lg-stage').innerHTML = T(`<div class="pt-res"><b>${k.n}</b><p>${line}</p></div>`);
