@@ -7,7 +7,7 @@ import { gx, ar, pick } from '../text.js';
 import { perksUni, perkHtmlUni, saveUni } from './uni.js';
 
 const COLS = 4, ROWS = 4, DOOR = 15;
-const PLAN_T = 55, DAY_T = 42;
+const PLAN_T = 75, DAY_T = 50;
 const BOOTHS = [
   { k: 'reg', icon: '📝', name: 'التسجيل', rule: 'جنب الباب 🚪' },
   { k: 'stage', icon: '🎤', name: 'المسرح', rule: 'الصف الأول، وعلى فيش ⚡' },
@@ -186,7 +186,7 @@ export function startEvent(root, opts) {
     let sum = free.reduce((a, [, w]) => a + w, 0), x = Math.random() * sum, b = free[0][0];
     for (const [bb, w] of free) { x -= w; if (x <= 0) { b = bb; break; } }
     const text = !r[b.k] && Math.random() < 0.6 ? BAD[b.k] : pick(CRISES[b.k]);
-    const max = (P.has('calm') ? 9 : 7) * (S.mod?.key === 'rush' ? 0.85 : 1);
+    const max = (P.has('calm') ? 13 : 10) * (S.mod?.key === 'rush' ? 0.85 : 1);
     S.crises.push({ id: ++S.uid, k: b.k, icon: b.icon, text, t: max, max, who: null });
   }
   root.addEventListener('pointerdown', (e) => {

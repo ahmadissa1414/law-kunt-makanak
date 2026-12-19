@@ -7,7 +7,7 @@ import { ar, pick } from '../text.js';
 import { loadChild } from './bath.js';
 
 const SAVE_KEY = 'lkm.ch1.v1';
-const DUR = 90;
+const DUR = 105;
 const LEN = 440;
 const INK = '#3a2a20';
 

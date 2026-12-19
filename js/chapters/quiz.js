@@ -6,7 +6,7 @@ import { gx, ar, pick } from '../text.js';
 import { perks, perkHtml, questions, saveSchool, times } from './school.js';
 
 const N_Q = 12;
-const Q_TIME = 9;
+const Q_TIME = 13;
 
 const MODS = [
   { key: 'angry', icon: '😤', name: 'المعلم[|ة] معصب[|ة]', desc: 'وقت كل سؤال أقل بثانيتين!' },

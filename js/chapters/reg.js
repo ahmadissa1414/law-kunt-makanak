@@ -5,7 +5,7 @@ import { NARRATORS } from '../data.js';
 import { gx, ar, pick } from '../text.js';
 import { perksUni, perkHtmlUni, saveUni, myMajor } from './uni.js';
 
-const DUR = 45;
+const DUR = 70;
 const NEED = 5;
 const DAYS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس'];
 const DSHORT = ['ح', 'ن', 'ث', 'ر', 'خ'];
@@ -153,7 +153,7 @@ export function startReg(root, opts) {
     if (S.t <= 0) return finish();
     if (S.open > 0) { S.open -= dt; if (S.open <= 0) say('🟢 النظام فتح! [سجّل|سجّلي]!'); return; }
     // المقاعد
-    const rate = (S.mod?.key === 'rush' ? 1.6 : 1) * 0.55;
+    const rate = (S.mod?.key === 'rush' ? 1.6 : 1) * 0.38;
     for (const c of S.courses) for (const s of c.secs) {
       if (s.seats <= 0) continue;
       if (Math.random() < dt * rate * (s.r === 3 ? 1.6 : s.r === 1 ? 0.5 : 1) * (s.sol ? 0.6 : 1)) s.seats -= 1;

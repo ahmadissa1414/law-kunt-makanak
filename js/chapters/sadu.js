@@ -12,7 +12,7 @@ const COLORS = [
   { k: 3, c: '#d9a441', n: 'ذهبي' },
 ];
 const ROUNDS = [5, 6, 7];
-const ROUND_T = 30;
+const ROUND_T = 42;
 const MODS = [
   { key: 'borrow', icon: '🖍️', name: 'الألوان مستلفة', desc: 'زميلتك بتستلف لون منك شوي في اللوحة الثانية.' },
   { key: 'spill', icon: '💧', name: 'كاسة الماي', desc: 'في اللوحة الثانية بينكب ماي على سطر من رسمتك!' },
@@ -107,7 +107,7 @@ export function startSadu(root, opts) {
     S.target = pattern(S.n);
     S.mine = S.target.map((row) => row.map(() => -1));
     S.t = ROUND_T + (P.has('speed') ? 5 : 0);
-    S.show = (S.mod?.key === 'quick' ? 3 : 5) + (P.has('mind') ? 3 : 0) - (P.has('sleepy') ? 1 : 0) + S.r;
+    S.show = (S.mod?.key === 'quick' ? 5 : 7) + (P.has('mind') ? 3 : 0) - (P.has('sleepy') ? 1 : 0) + S.r;
     S.state = 'show'; S.borrowed = -1; S.spilled = false;
     $('#sd-r').textContent = ar(S.r + 1);
     draw(true); drawPal();

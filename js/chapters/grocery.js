@@ -7,7 +7,7 @@ import { gx, ar, pick } from '../text.js';
 import { loadChild } from './bath.js';
 
 const SAVE_KEY = 'lkm.ch1.v1';
-const DUR = 60;
+const DUR = 80;
 const CASH = 10;
 const INK = '#3a2a20';
 
@@ -226,7 +226,7 @@ export function startGrocery(root, opts) {
     shuffle(TEMPT).slice(0, TSLOT.length).forEach((id, i) => slots.push({ x: TSLOT[i][0], y: TSLOT[i][1], id, gone: false, known: false, tempt: true }));
     const fp = shuffle(free.filter(([x, y]) => y > 1 && y < 14 && !(x === 6 && y >= 2 && y <= 12) && y !== 7));
     S = {
-      t: 0, state: 'memo', memoT: 7,
+      t: 0, state: 'memo', memoT: 10,
       p: { x: DOOR.x, y: DOOR.y, face: 1, stun: 0, slip: 0, sx: 0, sy: 0, lx: 0, ly: -1 },
       list, slots, bag: [],
       cat: { x: 1.5, y: 15.5, path: [], pathT: 0, target: null, cd: 0, face: 1 },

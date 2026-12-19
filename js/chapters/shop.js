@@ -89,7 +89,7 @@ export function startShop(root, opts) {
     } else {
       dm = { type: 'ask', who, text: '«وش أحلى شي عندك؟»', a: [['💬 أنصحها بصدق', 'honest'], ['✨ «كله! وخلال ساعة!»', 'promise'], ['👀 أتجاهل', 'ignore']] };
     }
-    dm.id = ++uid; dm.t = (S.mod?.key === 'battery' ? 6 : 9) + (P.has('calm') ? 2 : 0); dm.max = dm.t;
+    dm.id = ++uid; dm.t = (S.mod?.key === 'battery' ? 9 : 13) + (P.has('calm') ? 2 : 0); dm.max = dm.t;
     S.dms.push(dm);
     if (S.dms.length > 3) { S.dms.shift(); S.ignored++; rate(3); }
     drawDMs();
@@ -101,10 +101,10 @@ export function startShop(root, opts) {
     const d = S.dms.find((x) => x.id === id); if (!d || S.state !== 'play') return;
     S.dms = S.dms.filter((x) => x !== d);
     S.replied++;
-    if (a === 'accept') { S.orders.push({ id: ++uid, who: d.who, q: d.q, t: 28, max: 28, promised: false }); say(`📦 طلب جديد من ${d.who}!`); }
+    if (a === 'accept') { S.orders.push({ id: ++uid, who: d.who, q: d.q, t: 38, max: 38, promised: false }); say(`📦 طلب جديد من ${d.who}!`); }
     if (a === 'refuse') { S.refused++; rate(4); say(`🙏 ${d.who}: «ولا يهمك، مرة ثانية»`); }
-    if (a === 'fair') { S.fairDeal++; S.orders.push({ id: ++uid, who: d.who, q: 1, t: 24, max: 24, mul: 0.9 }); rate(4.6); say(`🤝 ${d.who}: «تم! أبي قطعة»`); }
-    if (a === 'cave') { S.orders.push({ id: ++uid, who: d.who, q: 1, t: 24, max: 24, mul: 0.5 }); rate(4.8); say('😬 بعتيها بنص السعر… ربحك راح'); }
+    if (a === 'fair') { S.fairDeal++; S.orders.push({ id: ++uid, who: d.who, q: 1, t: 32, max: 32, mul: 0.9 }); rate(4.6); say(`🤝 ${d.who}: «تم! أبي قطعة»`); }
+    if (a === 'cave') { S.orders.push({ id: ++uid, who: d.who, q: 1, t: 32, max: 32, mul: 0.5 }); rate(4.8); say('😬 بعتيها بنص السعر… ربحك راح'); }
     if (a === 'sorry') { rate(4); if (S.stock > 0) S.stock--; say('🙏 اعتذرتي وأعطيتيها هدية… سامحتك 💕'); }
     if (a === 'rude') { S.rude++; rate(1.5); say(`😡 ${d.who} كتبت تقييم: «أسلوب سيء!» ⭐`); }
     if (a === 'honest') { rate(4.7); say(pick(['💬 «شكراً على الصراحة! 💕»', '💬 «حلو، بطلب قريب»'])); if (Math.random() < 0.45) S.dmT = Math.min(S.dmT, 0.6); }
@@ -171,7 +171,7 @@ export function startShop(root, opts) {
     if (S.spike > 0) S.spike -= dt;
     if (S.dmT <= 0) { S.dmT = 4.2 + Math.random() * 2.5; newDM(); }
     // شكوى من الوعود
-    if (S.complaint > 0 && Math.random() < dt / 9) { S.complaint--; S.dms.push({ id: ++uid, type: 'cmp', who: pick(NAMES), text: '«قلتي خلال ساعة! وين طلبي؟! 😠»', a: [['🙏 أعتذر، وأعطيك هدية', 'sorry'], ['😤 مو ذنبي', 'rude']], t: 8, max: 8 }); }
+    if (S.complaint > 0 && Math.random() < dt / 9) { S.complaint--; S.dms.push({ id: ++uid, type: 'cmp', who: pick(NAMES), text: '«قلتي خلال ساعة! وين طلبي؟! 😠»', a: [['🙏 أعتذر، وأعطيك هدية', 'sorry'], ['😤 مو ذنبي', 'rude']], t: 12, max: 12 }); }
     let redraw = false;
     for (const d of S.dms) { d.t -= dt; if (d.t <= 0) { S.ignored++; rate(2.5); d.gone = true; redraw = true; } }
     if (redraw) { S.dms = S.dms.filter((d) => !d.gone); say('⌛ رسالة ما انردت… الزبونة راحت'); }

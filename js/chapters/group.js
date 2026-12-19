@@ -6,7 +6,7 @@ import { NARRATORS } from '../data.js';
 import { gx, ar, pick } from '../text.js';
 import { perksUni, perkHtmlUni, saveUni, myMajor } from './uni.js';
 
-const DAY = 12;
+const DAY = 16;
 const NDAYS = 5;
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
 const KINDS = {

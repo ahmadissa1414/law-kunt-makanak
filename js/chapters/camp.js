@@ -5,7 +5,7 @@ import { NARRATORS } from '../data.js';
 import { ar, pick, gx } from '../text.js';
 import { perksHS, perkHtmlHS, saveHS } from './hs.js';
 
-const STAGE_T = 22;
+const STAGE_T = 30;
 const PEOPLE = [
   { n: 'عمك سعد', age: 52, look: { gender: 'm', age: 52, skin: 1, head: 'shemagh', beard: 2 } },
   { n: 'أبو ناصر (جار)', age: 45, look: { gender: 'm', age: 45, skin: 2, head: 'ghutra', beard: 1 } },

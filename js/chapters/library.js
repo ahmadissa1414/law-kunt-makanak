@@ -170,7 +170,7 @@ export function startLibrary(root, opts) {
       S.reqT -= dt;
       if (S.reqT <= 0) {
         const s = pick(S.subs.filter((x) => S.shelf[x.k] > 0)) || pick(S.subs);
-        const max = P.has('trust') ? 11 : 8;
+        const max = P.has('trust') ? 15 : 12;
         S.req = { k: s.k, title: pick(s.books), t: max, max }; drawReq();
       }
     }

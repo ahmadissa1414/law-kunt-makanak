@@ -6,7 +6,7 @@ import { NARRATORS } from '../data.js';
 import { gx, ar, pick } from '../text.js';
 import { perks, perkHtml, saveSchool, FACTS, WISDOM, times } from './school.js';
 
-const RATE = 2.3; // كلمة بالثانية
+const RATE = 1.9; // كلمة بالثانية
 const shuffle = (a) => a.slice().sort(() => Math.random() - 0.5);
 
 const MODS = [

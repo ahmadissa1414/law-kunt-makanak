@@ -118,7 +118,7 @@ export function startKitchen(root, opts) {
     const pool = ['coffee', 'coffee', 'tea', 'mint', 'luq', 'dates'];
     const order = [];
     while (order.length < n) { const k = pick(pool); if (!order.includes(k)) order.push(k); }
-    const pat = vip ? 16 : 34 - Math.min(10, S.served * 1.2);
+    const pat = vip ? 22 : 45 - Math.min(10, S.served * 1.2);
     return { name: gn, svg: avatar({ ...defaultLook('f', 45), ...gl }, 50), order, got: [], pat, max: pat, vip, mood: '' };
   }
   function gSay(t, hold = 3) { $gsay.textContent = t; $gsay.classList.remove('pop'); void $gsay.offsetWidth; $gsay.classList.add('pop'); S.gHold = hold; }

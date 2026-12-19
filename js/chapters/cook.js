@@ -12,9 +12,9 @@ const ING = {
   spice: ['🫙', 'بهارات'], water: ['💧', 'موية'], choc: ['🍫', 'شوكولاتة'], milk: ['🥛', 'حليب'],
 };
 const DISHES = [
-  { icon: '🍳', name: 'شكشوكة', steps: ['oil', 'onion', 'tomato', 'egg', 'salt'], t: 32 },
-  { icon: '🍝', name: 'مكرونة بالصلصة', steps: ['water', 'pasta', 'oil', 'garlic', 'sauce', 'cheese'], t: 38 },
-  { icon: '🍛', name: 'كبسة دجاج', steps: ['oil', 'onion', 'chicken', 'spice', 'tomato', 'water', 'rice'], t: 46 },
+  { icon: '🍳', name: 'شكشوكة', steps: ['oil', 'onion', 'tomato', 'egg', 'salt'], t: 45 },
+  { icon: '🍝', name: 'مكرونة بالصلصة', steps: ['water', 'pasta', 'oil', 'garlic', 'sauce', 'cheese'], t: 54 },
+  { icon: '🍛', name: 'كبسة دجاج', steps: ['oil', 'onion', 'chicken', 'spice', 'tomato', 'water', 'rice'], t: 64 },
 ];
 const WRONG = {
   choc: '«شوكولاتة؟! 🍫 وش ذا يا شيف؟»', milk: '«حليب بالطبخة؟! 🥛 بطني يعورني من الحين»', cheese: '«جبن؟ مو وقته! 🧀»', egg: '«بيض؟! هذي مو شكشوكة 🥚»',
@@ -70,7 +70,7 @@ export function startCook(root, opts) {
       ${S.mod ? `<p class="gl-mod">${S.mod.icon} <b>${S.mod.name}</b>: ${S.mod.desc}</p>` : ''}
       <div class="mg-actions"><button class="btn big green" data-mg="go">📱 رد على أمك</button><button class="btn pill" data-mg="exit">رجوع</button></div>`);
   }
-  const memoT = () => (S.mod?.key === 'call' ? 2.5 : 5) + (P.has('brain') || P.has('organized') ? 2 : 0) + S.di * 0.8;
+  const memoT = () => (S.mod?.key === 'call' ? 4 : 7) + (P.has('brain') || P.has('organized') ? 2 : 0) + S.di * 0.8;
   function nextDish() {
     if (S.dish) S.taste.push(Math.max(0, Math.round(S.cur)));
     S.di++;
@@ -165,7 +165,7 @@ export function startCook(root, opts) {
     S.hunger = Math.max(0, S.t / (S.dish.t + 8) * 100);
     if (S.t <= 0) { S.late++; S.cur -= 25; say('😩 الشباب طلبوا بيتزا… وطبختك بردت'); S.step = S.dish.steps.length; S.phase = 'done'; return serve(); }
     if (S.phase === 'heat') {
-      S.heat += dt * (S.mod?.key === 'lowgas' ? 0.28 : 0.4) * (P.has('nervy') ? 1.15 : 1);
+      S.heat += dt * (S.mod?.key === 'lowgas' ? 0.22 : 0.3) * (P.has('nervy') ? 1.15 : 1);
       const h = $('#ck-h'); const [lo, hi] = zone();
       h.style.width = `${Math.min(100, S.heat / 1.15 * 100)}%`;
       h.className = S.heat < lo ? '' : S.heat <= hi ? 'ok' : 'hot';

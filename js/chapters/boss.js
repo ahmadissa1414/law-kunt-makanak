@@ -6,7 +6,7 @@ import { gx, ar, pick } from '../text.js';
 import { loadChild } from './bath.js';
 
 const SAVE_KEY = 'lkm.ch1.v1';
-const TURN = 12;
+const TURN = 16;
 
 const shuffle = (a) => a.slice().sort(() => Math.random() - 0.5);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

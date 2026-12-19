@@ -7,7 +7,7 @@ import { gx, ar, pick } from '../text.js';
 import { perks, perkHtml, questions, loadSchool, SCHOOL_KEY, times } from './school.js';
 
 const PER = 6;
-const Q_TIME = 10;
+const Q_TIME = 14;
 const PAPERS = [
   { icon: '📐', name: 'الرياضيات', math: 1, level: 3 },
   { icon: '🔬', name: 'العلوم والثقافة', math: 0, level: 2 },

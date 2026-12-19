@@ -164,7 +164,7 @@ export function startTracks(root, opts) {
       ${perkHtmlHS(P, uses)}
       <div class="mg-actions"><button class="btn big green" data-mg="go">🚀 يلا!</button><button class="btn pill" data-mg="exit">رجوع</button></div>`);
   }
-  const dur = () => Math.max(2.6, 4.6 - S.i * 0.1) + (P.has('brain') ? 0.5 : 0) - (P.has('nervy') ? 0.3 : 0);
+  const dur = () => Math.max(4, 6.5 - S.i * 0.1) + (P.has('brain') ? 0.5 : 0) - (P.has('nervy') ? 0.3 : 0);
   function next() {
     clean?.(); clean = null;
     S.i++;

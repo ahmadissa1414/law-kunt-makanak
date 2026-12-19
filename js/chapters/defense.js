@@ -22,9 +22,9 @@ const GRP_Q = {
 };
 const DODGE = 'سؤال ممتاز! بنضيفه في التوصيات 😌';
 const PANEL = [
-  { n: '[المشرف|المشرفة]', role: 'طيب[|ة]، يبيك تنجح', t: 11, look: { skin: 1, beard: 2, glasses: true, scarf: 4 } },
-  { n: '[الممتحن|الممتحنة] الخارجي[|ة]', role: 'صعب[|ة]… ما يرحم', t: 8, look: { skin: 3, beard: 1, glasses: false, scarf: 0 } },
-  { n: 'عضو اللجنة', role: 'يحب التفاصيل 🔍', t: 9.5, look: { skin: 2, beard: 3, glasses: true, scarf: 7 } },
+  { n: '[المشرف|المشرفة]', role: 'طيب[|ة]، يبيك تنجح', t: 15, look: { skin: 1, beard: 2, glasses: true, scarf: 4 } },
+  { n: '[الممتحن|الممتحنة] الخارجي[|ة]', role: 'صعب[|ة]… ما يرحم', t: 12, look: { skin: 3, beard: 1, glasses: false, scarf: 0 } },
+  { n: 'عضو اللجنة', role: 'يحب التفاصيل 🔍', t: 13, look: { skin: 2, beard: 3, glasses: true, scarf: 7 } },
 ];
 const GOOD_U = ['regpro', 'compact', 'goodprofs', 'teamlead', 'honestleader', 'soloworker', 'teamglue', 'zoompro', 'sharpanswer', 'present', 'chefU', 'memorycook', 'carefulcook', 'plannerG', 'eventqueen', 'delegator', 'hostess'];
 const BAD_U = ['regfail', 'creditthief', 'burnoutU', 'memeU', 'zoomsleep', 'smokeboy', 'hungryroom', 'chaosG'];
@@ -66,7 +66,7 @@ export function startDefense(root, opts) {
     const gq = shuffle(GEN_Q).slice(0, 4), mq = shuffle(GRP_Q[Mj.grp] || GRP_Q.gen);
     // كل عضو سؤالين
     const qs = [[0, gq[0]], [1, mq[0]], [2, gq[1]], [1, gq[2]], [2, mq[1]], [0, gq[3]]].map(([who, q]) => ({ who, q, opts: shuffle([['good', q[1]], ['dodge', DODGE], ['bad', q[2]]]) }));
-    S = { state: 'intro', mod, phase: 'slides', t: 22, order: shuffle(SLIDES.map((s, i) => i)), next: 0, slideErr: 0, nerve: P.has('nervy') ? 25 : 10, qs, qi: 0, qt: 0, good: 0, dodge: 0, bad: 0, late: 0, breaths: 0, cap: 0, capDir: 1 };
+    S = { state: 'intro', mod, phase: 'slides', t: 32, order: shuffle(SLIDES.map((s, i) => i)), next: 0, slideErr: 0, nerve: P.has('nervy') ? 25 : 10, qs, qi: 0, qt: 0, good: 0, dodge: 0, bad: 0, late: 0, breaths: 0, cap: 0, capDir: 1 };
     $('#mg-mod').textContent = mod ? T(`${mod.icon} ${mod.name}`) : '';
     $('#df-stage').innerHTML = ''; $('#df-ph').textContent = '📑 العرض'; $('#df-foot').hidden = false;
     const uses = { brain: 'الجواب القوي يبان', calm: 'التوتر يطلع أبطأ', social: 'المشرف يساعدك مرة', organized: 'وقت أكثر لترتيب الشرايح', honest: 'اللجنة تصدقك', creative: 'عرضك يلفت النظر', procrast: 'جهزت متأخر… وقت أقل', nervy: 'تبدأ[|ين] متوتر[|ة]', shady: 'اللجنة تشك فيك' };

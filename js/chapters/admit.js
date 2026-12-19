@@ -6,7 +6,7 @@ import { gx, ar, pick } from '../text.js';
 import { perksHS, perkHtmlHS, loadHS, patchHS, TRACKS } from './hs.js';
 
 const NQ = 16;
-const TOTAL_T = 130;
+const TOTAL_T = 180;
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const CMP = ['القيمة (أ) أكبر', 'القيمة (ب) أكبر', 'القيمتان متساويتان', 'المعطيات غير كافية'];

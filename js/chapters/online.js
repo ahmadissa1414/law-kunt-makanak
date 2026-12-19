@@ -6,7 +6,7 @@ import { NARRATORS } from '../data.js';
 import { gx, ar, pick } from '../text.js';
 import { perksUni, perkHtmlUni, saveUni, myMajor } from './uni.js';
 
-const DUR = 80;
+const DUR = 100;
 const NOISE = [
   ['👩', '«يا [ولدي|بنتي]! الغدا جاهز!!» 📣'], ['🥤', 'أمك شغّلت الخلاط… ززززز'], ['🎮', 'أخوك: «قووووووول!!» ⚽'], ['🔔', 'جرس الباب… «طلب التوصيل!» 🛵'],
   ['👶', 'ولد خالتك الصغير يصيح 😭'], ['🧹', 'العاملة شغّلت المكنسة'], ['🐐', 'جدك فاتح مقطع ماعز بأعلى صوت 😂'], ['📞', 'أبوك يتكلم بالجوال: «هلا والله! هلا!»'],
@@ -78,11 +78,11 @@ export function startOnline(root, opts) {
     let ni = 0, ci = 0, qi = 0;
     for (const k of kinds) {
       const e = { k, at: t };
-      if (k === 'noise') { e.d = noises[ni++ % noises.length]; e.dur = 3.5; }
-      if (k === 'cam') { e.d = cams[ci++ % cams.length]; e.dur = 3; }
-      if (k === 'name') { e.q = qs[qi++ % qs.length]; e.dur = 10; }
-      if (k === 'attend') e.dur = 4.5;
-      if (k === 'cams') e.dur = 3.5;
+      if (k === 'noise') { e.d = noises[ni++ % noises.length]; e.dur = 5; }
+      if (k === 'cam') { e.d = cams[ci++ % cams.length]; e.dur = 4.5; }
+      if (k === 'name') { e.q = qs[qi++ % qs.length]; e.dur = 14; }
+      if (k === 'attend') e.dur = 7;
+      if (k === 'cams') e.dur = 5;
       ev.push(e);
       t += e.dur + 1.2 + Math.random() * 1.6;
     }
@@ -147,7 +147,7 @@ export function startOnline(root, opts) {
     else { S.score -= 5; bub(`«لا… الجواب: ${c.q[1]} 😐»`); }
     c.t = Math.min(c.t, 1);
   }
-  $('#on-mic').addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.state !== 'play') return; delay(() => { S.mic = !S.mic; drawCtl(); const c = S.cur; if (c?.k === 'name' && c.phase === 'mic' && S.mic) { c.phase = 'ans'; c.opts = shuffle([c.q[1], ...c.q[2]]); $('#on-q').innerHTML = T(`<p>❓ ${c.q[0]}</p><div>${c.opts.map((o, i) => `<button class="btn pill ${P.has('brain') && o === c.q[1] ? 'hint' : ''}" data-ans="${i}">${o}</button>`).join('')}</div>`); bub('«تفضّل[|ي]… سؤال:»'); c.t = Math.max(c.t, 6); } }); });
+  $('#on-mic').addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.state !== 'play') return; delay(() => { S.mic = !S.mic; drawCtl(); const c = S.cur; if (c?.k === 'name' && c.phase === 'mic' && S.mic) { c.phase = 'ans'; c.opts = shuffle([c.q[1], ...c.q[2]]); $('#on-q').innerHTML = T(`<p>❓ ${c.q[0]}</p><div>${c.opts.map((o, i) => `<button class="btn pill ${P.has('brain') && o === c.q[1] ? 'hint' : ''}" data-ans="${i}">${o}</button>`).join('')}</div>`); bub('«تفضّل[|ي]… سؤال:»'); c.t = Math.max(c.t, 9); } }); });
   $('#on-cam').addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.state !== 'play') return; delay(() => { S.cam = !S.cam; drawCtl(); }); });
   $('#on-chat').addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.state !== 'play') return; const c = S.cur; if (c?.k === 'attend' && !c.done) { c.done = true; S.att++; S.score += 15; S.ok++; $('#on-chat').classList.remove('ready'); bub('✍️ «حاضر[|ة]» — [الدكتور|الدكتورة]: «تمام 👍»'); drawCtl(); } else bub('✍️ كتبت «حاضر»… بس محد سأل 😂'); });
   root.addEventListener('pointerdown', (e) => { const a = e.target.closest('[data-ans]'); if (a) { e.preventDefault(); answer(+a.dataset.ans); drawCtl(); } });
@@ -169,9 +169,9 @@ export function startOnline(root, opts) {
     if (c) {
       c.t -= dt;
       const grace = c.dur - c.t;
-      if (c.k === 'noise' && S.mic && grace > 1.1 && !c.hit) { c.hit = true; shame(pick(['😂 الكل سمع البيت! «هههههه»', '😂 الشات: «وش هالصوت؟!» 🤣', '😂 [الدكتور|الدكتورة]: «سكّر المايك لو سمحت!» 😑'])); }
-      if (c.k === 'cam' && S.cam && grace > 1.1 && !c.hit) { c.hit = true; shame(pick(['📸 أحد صوّر الشاشة… بتنتشر 😂', '😂 الكل شاف! الشات: «🤣🤣🤣»'])); }
-      if (c.k === 'name' && c.phase === 'mic' && grace > 3.8) { c.done = false; c.t = 0; }
+      if (c.k === 'noise' && S.mic && grace > 2 && !c.hit) { c.hit = true; shame(pick(['😂 الكل سمع البيت! «هههههه»', '😂 الشات: «وش هالصوت؟!» 🤣', '😂 [الدكتور|الدكتورة]: «سكّر المايك لو سمحت!» 😑'])); }
+      if (c.k === 'cam' && S.cam && grace > 2 && !c.hit) { c.hit = true; shame(pick(['📸 أحد صوّر الشاشة… بتنتشر 😂', '😂 الكل شاف! الشات: «🤣🤣🤣»'])); }
+      if (c.k === 'name' && c.phase === 'mic' && grace > 6) { c.done = false; c.t = 0; }
       if (c.k === 'name' && c.phase === 'ans' && c.t <= 0 && !c.done) { c.done = true; S.qn++; S.score -= 5; $('#on-q').innerHTML = ''; bub('«… طيب، نكمل 🙄»'); }
       if (c.t <= 0) endEv();
     }
