@@ -1817,3 +1817,4 @@ button.jr-m { cursor: pointer; }
 .phase-info { text-align: center; font: 700 14px 'Marhey', sans-serif; background: #fff4dc; border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px; }
 .phase-end h4 { font: 700 16px 'Marhey', sans-serif; margin: 10px 0 6px; }
 .phase-end ul { text-align: right; }
+.sec-sub { font: 700 15px 'Marhey', sans-serif; margin: 12px 0 6px; color: #6b5a48; }

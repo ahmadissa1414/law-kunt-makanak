@@ -523,6 +523,13 @@ function quote(nar, text) {
   return `<div class="quote"><div class="frame sm">${avatar(nar.look, 54)}</div><div><b>${nar.name}</b><p>«${text}»</p></div></div>`;
 }
 
+// المدن والمحافظات أول، وبعدها القرى مجمّعة تحت عنوان
+function placeGroups(places, city) {
+  const pill = (c) => `<button class="${city === c.name ? 'on' : ''}" data-act="city" data-v="${c.name}">${c.extra ? '✨ ' : ''}${c.name}</button>`;
+  const groups = [...new Set(places.map((c) => c.grp || ''))];
+  return groups.map((gname) => `${gname ? `<h4 class="sec-sub">${gname === 'وادي جازان' ? '🌾 قرى وادي جازان' : '🏡 قرى'}</h4>` : ''}<div class="pills wrap">${places.filter((c) => (c.grp || '') === gname).map(pill).join('')}</div>`).join('');
+}
+
 function placeStep() {
   const { background, region, city } = S.p;
   const R = REGIONS.find((r) => r.key === region);
@@ -535,7 +542,7 @@ function placeStep() {
   <h3 class="sec">المنطقة</h3>
   <div class="pills wrap">${REGIONS.map((r) => `<button class="${region === r.key ? 'on' : ''}" data-act="region" data-v="${r.key}">${r.name}</button>`).join('')}</div>
   ${R ? `<h3 class="sec">المدينة أو المحافظة</h3>
-  <div class="pills wrap">${R.places.map((c) => `<button class="${city === c.name ? 'on' : ''}" data-act="city" data-v="${c.name}">${c.extra ? '✨ ' : ''}${c.name}</button>`).join('')}</div>` : ''}
+  ${placeGroups(R.places, city)}` : ''}
   ${P ? `<div class="card flavor">📍 <b>${P.name}:</b> ${P.flavor}</div>` : ''}
   ${footer(background && P)}`;
 }
