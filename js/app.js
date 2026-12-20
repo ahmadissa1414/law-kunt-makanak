@@ -207,6 +207,19 @@ function nextGame(cur) {
 }
 // لازم تعدي المرحلة عشان تروح للي بعدها. خسرت مرتين ورا بعض؟ يطلع لك خيار تسحب عليها
 const FAIL_KEY = 'lkm.fails.v1';
+// زر التخطي بعد خسارتين: جملة تتغير وما تتكرر
+const SKIP_LINES = [
+  '🙈 هذي مو يومك… [روح|روحي] للي بعدها',
+  '🍩 نأجلها مثل الريجيم… من بكرة',
+  '🤫 نعديها بالمرّة ونرجع لها بعدين',
+  '😌 [طنّشها|طنّشيها] الحين… وكرامتك محفوظة',
+  '😏 خلها تزعل شوي… الجاي أحلى',
+  '🏳️ مو كل معركة نخوضها… يلا الجاي',
+  '⏭️ [فكّنا|فكّينا] منها، نشوف اللي بعدها',
+  '🧳 [شيل|شيلي] شنطتك ونكمل المشوار',
+  '😮‍💨 خلاص، نعطيها استراحة ونكمل',
+  '🤝 بيني وبينك… محد بيدري، [كمّل|كمّلي]',
+];
 const loadFails = () => { try { return JSON.parse(localStorage.getItem(FAIL_KEY)) || {}; } catch { return {}; } };
 function addNext(root, cur) {
   const over = root.querySelector('.mg-over.show');
@@ -231,7 +244,7 @@ function addNext(root, cur) {
     again.closest('.mg-actions')?.insertAdjacentHTML('beforebegin', `<p class="mg-need">${gx('🔒 لازم [تعدي|تعدين] هالمرحلة عشان [تروح|تروحين] للي بعدها… [جرّب|جرّبي] مرة ثانية 💪', g)}</p>`);
     return;
   }
-  again.insertAdjacentHTML('afterend', `<button class="btn pill mg-skip" data-mg="nextg" data-v="${n.act}">${gx('😤 [اسحب|اسحبي] على هالقرف و[روح|روحي] للي بعده', g)}<small>${n.label}</small></button>`);
+  again.insertAdjacentHTML('afterend', `<button class="btn pill mg-skip" data-mg="nextg" data-v="${n.act}">${gx(pick(SKIP_LINES), g)}<small>${n.label}</small></button>`);
 }
 // نضغط زر الخروج حق اللعبة نفسها عشان توقف كل شي عندها، وبعدين onExit يفتح اللي بعدها
 document.addEventListener('click', (e) => {
