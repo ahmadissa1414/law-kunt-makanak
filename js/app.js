@@ -74,7 +74,7 @@ import { DREAMS } from './life/dreams.js';
 import { ENDINGS } from './life/endings.js';
 import { initSfx, sfxOn, setSfx } from './sfx.js';
 import { ensureL, journeyL, loadL, saveL, newJourneyLife, statTraits, meters, ageTo } from './lifelink.js';
-import { newYear, heirOf, netWorth as netW } from './life/engine.js';
+import { newYear, heirOf, netWorth as netW, tpFor } from './life/engine.js';
 import { ORDER, CH, unlocked, current, isDone, doneCount, hasProgress, played, bossOpen, BOSS_NEED, winsOf, markWin, wonN, BOSS_ACTS, skipsOf, markSkip, YEARS, needsYears, yearsPick, pickYears, seeYears, resetJourney } from './journey.js';
 
 const KEY = 'lkm.v1';
@@ -904,7 +904,7 @@ const actions = {
       const SC_AT = { sc_farm: 'school', sc_viral: 'hs', sc_newcity: 'uni', sc_broke: 'job', sc_scholar: 'home', sc_twins: 'home' };
       if (L.scPending && SC_AT[L.scPending] === c) { applyScenario(L, L.scPending); L.scPending = null; }
     }
-    L.tp = Math.max(L.tp || 0, 0) || 3;
+    L.tp = Math.max(L.tp || 0, 0) || tpFor(L);
     saveL(L);
     lifeUI.open(L); window.scrollTo(0, 0);
   },

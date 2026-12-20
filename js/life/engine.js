@@ -125,7 +125,7 @@ export function startLife(profile, past) {
 export const hist = (L) => (L.h ||= { debtYears: 0, joblessYears: 0, retiredYears: 0, stressYears: 0, calmYears: 0, happyYears: 0, healthyYears: 0, maxJob: 0, jobs: 0, married: false, maxKids: 0, maxDebt: 0 });
 export const acts = (L, id) => L.acts?.[id] || 0;
 
-export const tpFor = (L) => (isKid(L) ? 3 : 5);
+export const tpFor = (L) => (isKid(L) ? 4 : 5);
 
 export function fx(L, o = {}) {
   for (const k of ['health', 'happy', 'rep', 'stress']) if (o[k]) L.st[k] = clamp(L.st[k] + o[k]);
