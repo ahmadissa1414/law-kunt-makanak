@@ -38,7 +38,16 @@ export function played(c) {
   if (c === 'child' && sv.plays > 0) n++;
   return n;
 }
-export const bossOpen = (c) => DBG() || isDone(c) || played(c) >= BOSS_NEED;
+// الفوز: الزعيم ينفتح لما تفوز في ٣ ألعاب من الفصل (مو بس تلعبها)
+const WIN_KEY = 'lkm.wins.v1';
+export const BOSS_ACTS = ['boss', 'finals', 'admit', 'def', 'rvw', 'eid', 'lgcy'];
+export const winsOf = (c) => read(WIN_KEY, {})[c] || [];
+export function markWin(c, act) {
+  const w = read(WIN_KEY, {}); w[c] = w[c] || [];
+  if (!w[c].includes(act)) { w[c].push(act); localStorage.setItem(WIN_KEY, JSON.stringify(w)); }
+}
+export const wonN = (c) => winsOf(c).filter((a) => !BOSS_ACTS.includes(a)).length;
+export const bossOpen = (c) => DBG() || isDone(c) || wonN(c) >= BOSS_NEED;
 
 // ---------- مرّت السنين ----------
 // كل خيار يزيد صفة (t) في الفصل اللي قبل بمقدار ٢، فتتحول لميزة أو عيب في الفصل الجاي.
@@ -121,5 +130,7 @@ export function resetJourney() {
   Object.values(SAVE).forEach((k) => localStorage.removeItem(k));
   localStorage.removeItem(J_KEY);
   localStorage.removeItem('lkm.life.v1');
+  localStorage.removeItem(WIN_KEY);
+  localStorage.removeItem('lkm.fails.v1');
   localStorage.setItem('lkm.chap', 'child');
 }

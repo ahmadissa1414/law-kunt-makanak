@@ -75,7 +75,7 @@ import { ENDINGS } from './life/endings.js';
 import { initSfx, sfxOn, setSfx } from './sfx.js';
 import { ensureL, journeyL, loadL, saveL, newJourneyLife, statTraits, meters, ageTo } from './lifelink.js';
 import { newYear, heirOf, netWorth as netW } from './life/engine.js';
-import { ORDER, CH, unlocked, current, isDone, doneCount, hasProgress, played, bossOpen, BOSS_NEED, YEARS, needsYears, yearsPick, pickYears, seeYears, resetJourney } from './journey.js';
+import { ORDER, CH, unlocked, current, isDone, doneCount, hasProgress, played, bossOpen, BOSS_NEED, winsOf, markWin, wonN, BOSS_ACTS, YEARS, needsYears, yearsPick, pickYears, seeYears, resetJourney } from './journey.js';
 
 const KEY = 'lkm.v1';
 const STEPS = ['name', 'look', 'traits', 'analysis', 'place', 'ready'];
@@ -178,6 +178,7 @@ function school(screen, fn) {
   app.innerHTML = '<div class="mg-root"></div>';
   const age = CH[chap()]?.age ?? pr.look?.age;
   const lk = pr.look ? { ...pr.look, gender: g, age, beard: g === 'm' && age >= 20 ? (pr.look.beard || 1) : g === 'm' && age < 18 ? 0 : pr.look.beard } : pr.look;
+  LEFT_LINE = {};
   const root = app.firstChild;
   const mo = new MutationObserver(() => addNext(root, screen));
   mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
@@ -189,8 +190,9 @@ function school(screen, fn) {
 }
 
 // ---------- «التالي»: بعد نتيجة اللعبة، زر ينقلك دايركت للعبة اللي بعدها في الفصل ----------
+function chapOf(act) { return ORDER.find((c) => chapBtns(c).includes(`data-act="${act}"`)) || chap(); }
 function nextGame(cur) {
-  const c = chap();
+  const c = chapOf(cur);
   const box = document.createElement('div'); box.innerHTML = chapBtns(c);
   const list = [...box.querySelectorAll('[data-act]')].filter((b) => actions[b.dataset.act] && b.dataset.act !== 'bosslock');
   const i = list.findIndex((b) => b.dataset.act === cur);
@@ -216,7 +218,7 @@ function addNext(root, cur) {
   const g = who()[0] || 'm';
   const F = loadFails();
   const lost = card.classList.contains('lose');
-  if (lost) F[cur] = (F[cur] || 0) + 1; else delete F[cur];
+  if (lost) F[cur] = (F[cur] || 0) + 1; else { delete F[cur]; markWin(chapOf(cur), cur); }
   localStorage.setItem(FAIL_KEY, JSON.stringify(F));
   const n = nextGame(cur);
   if (!n) return;
@@ -402,6 +404,47 @@ function chapterArea() {
   return endC && (chap() === 'old' || loadL()?.ending) ? endC + body : body;
 }
 
+// ---------- الألعاب اللي باقي ما فزت فيها: اختيارية، مع جملة تتغير وما تتكرر ----------
+const LEFT_LINES = [
+  'هذي اللي باقي ما [خلصتها|خلصتيها] 👀',
+  'ورّنا شطارتك في هالمراحل 😏',
+  'هالألعاب تناظرك وتقول: «نسيتنا؟» 🥲',
+  'باقي لك شغلات معلّقة… مثل غسيل أمس 🧺',
+  'أمك تسأل: [خلصت|خلصتي] اللي عليك؟ لا [تكذب|تكذبين] 🙄',
+  'هذولي زعلانين منك لأنك [طنشتهم|طنشتيهم] 😤',
+  'للحين ما [فزت|فزتي] فيها… بس حنا مصدقين فيك 🤞',
+  'جدتك تقول: اللي يبدا شي يكمّله 👵',
+  'قائمة «بسويها بكرة» حقتك 📝',
+  'هذي حلقات ما [شفتها|شفتيها] من المسلسل 📺',
+  'تحدي: [خلصها|خلصيها] قبل يبرد الشاهي ☕',
+  'هالألعاب كاتبة فيك قصيدة عتاب 📜',
+  'لو كنت مكانك كان [خلصتها|خلصتيها] من زمان 😌',
+  'مثل الواجب اللي تحت السرير… للحين موجود 📚',
+  'شكلها صعبة؟ ولا بس كسل؟ 🤔',
+  'أبو عرّيف يراهن إنك ما [بتخلصها|بتخلصينها] 🤨',
+  'تنتظرك مثل المندي ينتظر الضيوف 🍗',
+  'ما فيه مستحيل… فيه بس «للحين» ⏳',
+  'تبي تقول إنك [خلصت|خلصتي] الفصل؟ مو بدون هذولي 😏',
+  'حتى جوالك يقول: عندك تحديثات معلّقة 🔄',
+  'هذي اللي [هربت|هربتي] منها… رجعت لك 👻',
+  '[كمّلها|كمّليها] ونفتخر فيك قدام العيلة 🏆',
+  'الجماعة في القروب يسألون: [خلصتها|خلصتيها] ولا للحين؟ 📱',
+  'ترى الحظ يحب اللي يحاولون مرة ثانية 🍀',
+  'خلّنا نقفل هالملف… [ورنا|ورينا] وش عندك 📂',
+];
+let LEFT_LINE = {};
+function leftCard(c, h) {
+  const W = winsOf(c);
+  if (!W.length && !isDone(c)) return '';
+  const g = who()[0];
+  const left = [...h.matchAll(/<button class="btn big try-ch(?![^"]*boss)[^"]*" data-act="([a-z]+)"><span>([^<]*)<\/span>/g)]
+    .filter(([, a]) => !W.includes(a) && actions[a]);
+  if (!left.length) return '';
+  if (!LEFT_LINE[c]) LEFT_LINE[c] = gx(pick(LEFT_LINES), g);
+  const chips = left.map(([, a, t]) => { const ic = t.trim().split(/\s/)[0]; const nm = t.includes(':') ? t.split(':').pop().trim() : t; return `<button class="left-chip" data-act="${a}">${ic} ${nm}</button>`; }).join('');
+  return `<div class="card left-card"><b>${LEFT_LINE[c]}</b><small>${gx('اختيارية… [العبها|العبيها] متى ما [بغيت|بغيتي]', g)}</small><div class="left-chips">${chips}</div></div>`;
+}
+
 function chapterBody() {
   const c = chap(); const g = who()[0];
   if (S.askNew) {
@@ -419,10 +462,14 @@ function chapterBody() {
   }
   if (needsYears(c)) return yearsCard(c);
   let h = chapBtns(c);
+  // الألعاب اللي فزت فيها عليها ✅
+  const W = winsOf(c);
+  h = h.replace(/<button class="btn big try-ch([^"]*)" data-act="([a-z]+)">/g, (m, cls, a) => W.includes(a) && !BOSS_ACTS.includes(a) ? `<button class="btn big try-ch${cls} won" data-act="${a}">` : m);
+  h = leftCard(c, h) + h;
   if (!bossOpen(c)) {
-    const n = played(c);
+    const n = wonN(c);
     h = h.replace(/<button class="btn big try-ch boss" data-act="[a-z]+"><span>([^<]*)<\/span><small>[^<]*<\/small><\/button>/,
-      (_, title) => `<button class="btn big try-ch boss locked" data-act="bosslock"><span>🔒 ${title.replace(/^\S+\s/, '')}</span><small>${gx(`[العب|العبي] ${ar(BOSS_NEED)} ألعاب من الفصل أول (${ar(Math.min(n, BOSS_NEED))}/${ar(BOSS_NEED)})`, g)}</small></button>`);
+      (_, title) => `<button class="btn big try-ch boss locked" data-act="bosslock"><span>🔒 ${title.replace(/^\S+\s/, '')}</span><small>${gx(`[اكسب|اكسبي] ${ar(BOSS_NEED)} ألعاب من الفصل أول (${ar(Math.min(n, BOSS_NEED))}/${ar(BOSS_NEED)})`, g)}</small></button>`);
   }
   return h;
 }

@@ -1875,3 +1875,11 @@ button.jr-m { cursor: pointer; }
 .mg-need { margin: 10px 0 2px; background: #fff4dc; border: 2px dashed var(--ink); border-radius: 12px; padding: 6px 10px; font-weight: 700; font-size: 14px; }
 .btn.mg-skip { display: block; width: 100%; margin-top: 8px; background: #ffd9a8; font-size: 15px; }
 .btn.mg-skip small { display: block; font-size: 12px; font-weight: 600; opacity: .75; }
+
+/* الألعاب اللي باقي ما فزت فيها */
+.left-card { background: #fff7e3; border-style: dashed; margin: 0 0 12px; text-align: center; }
+.left-card b { display: block; font: 700 16px 'Marhey', sans-serif; }
+.left-card small { display: block; color: #6b5a48; font-size: 12.5px; margin: 2px 0 8px; }
+.left-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.left-chip { border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 4px 10px; font: 700 13px 'Tajawal', sans-serif; color: var(--ink); box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
+.try-ch.won > span::after { content: ' ✅'; }
