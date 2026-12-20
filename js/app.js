@@ -227,10 +227,13 @@ function addHelp(root, cur, g) {
 }
 function helpHTML(cur, g) {
   const H = HELP[cur]; const t = (x) => gx(x, g);
+  // ⏱️ علامة جنب السطر اللي فيه وقت، تضغطها وتطلع التفاصيل
+  const tm = (at) => (H.time && H.time.at === at ? ` <button class="hp-tm" data-hp="time">⏱️ ${t(H.time.rows[0][1])}</button>` : '');
+  const tbox = (at) => (H.time && H.time.at === at ? `<div class="hp-tbox" hidden><b>${t(H.time.title)}</b><table>${H.time.rows.map(([a, b]) => `<tr><td>${t(a)}</td><td>${t(b)}</td></tr>`).join('')}</table>${H.time.note ? `<small>${t(H.time.note)}</small>` : ''}</div>` : '');
   return `<div class="hp-over"><div class="hp-card">
     <h2>📘 شرح اللعبة</h2>
-    <section><h3>🎯 وش المطلوب؟</h3><p>${t(H.goal)}</p></section>
-    <section><h3>🎮 كيف [تلعب|تلعبين]؟</h3><ul>${H.how.map((x) => `<li>${t(x)}</li>`).join('')}</ul></section>
+    <section><h3>🎯 وش المطلوب؟</h3><p>${t(H.goal)}${tm('goal')}</p>${tbox('goal')}</section>
+    <section><h3>🎮 كيف [تلعب|تلعبين]؟</h3><ul>${H.how.map((x, i) => `<li>${t(x)}${tm(i)}${tbox(i)}</li>`).join('')}</ul></section>
     <section><h3>⚠️ العقبات وكيف [تتجاوزها|تتجاوزينها]</h3><ul class="hp-traps">${H.traps.map(([a, b]) => `<li><b>${t(a)}</b><span>✅ ${t(b)}</span></li>`).join('')}</ul></section>
     <section class="hp-win"><h3>🏆 كيف [تفوز|تفوزين]؟</h3><p>${t(H.win)}</p></section>
     <button class="btn big green" data-hp="close">👍 فهمت</button>
@@ -242,6 +245,7 @@ document.addEventListener('click', (e) => {
   e.stopPropagation(); e.preventDefault();
   const root = b.closest('.mg-root') || document.querySelector('.mg-root');
   if (b.dataset.hp === 'close') { root?.querySelector('.hp-over')?.remove(); return; }
+  if (b.dataset.hp === 'time') { const x = root?.querySelector('.hp-tbox'); if (x) x.hidden = !x.hidden; return; }
   if (!root || root.querySelector('.hp-over')) return;
   root.insertAdjacentHTML('beforeend', helpHTML(S.screen, S.hpG || who()[0] || 'm'));
 }, true);

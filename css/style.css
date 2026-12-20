@@ -1958,3 +1958,10 @@ button.jr-m { cursor: pointer; font: 700 12.5px 'Marhey', sans-serif; }
 .hp-traps li:last-child { border-bottom: 0; padding-bottom: 0; }
 .hp-traps span { color: #2f6b2a; font-weight: 700; font-size: 14px; }
 .hp-win { background: #e3f6d6 !important; }
+.hp-tm { display: inline-flex; align-items: center; gap: 3px; margin: 0 4px; padding: 1px 9px; border: 2px solid var(--ink); border-radius: 999px; background: #ffe9a8; font: 700 13px 'Tajawal', sans-serif; color: var(--ink); cursor: pointer; vertical-align: middle; }
+.hp-tbox { margin-top: 6px; background: #fff8e1; border: 2px dashed var(--ink); border-radius: 12px; padding: 8px 10px; display: grid; gap: 6px; }
+.hp-tbox table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.hp-tbox td { padding: 4px 2px; border-bottom: 1px solid #ecdcc0; }
+.hp-tbox td:last-child { text-align: left; font-weight: 700; white-space: nowrap; }
+.hp-tbox tr:last-child td { border-bottom: 0; }
+.hp-tbox small { color: #7a6650; line-height: 1.5; }
