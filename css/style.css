@@ -1921,3 +1921,17 @@ button.jr-m { cursor: pointer; }
 .set-row { width: 100%; display: flex; align-items: center; justify-content: space-between; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; padding: 10px 14px; margin-bottom: 14px; font: inherit; color: var(--ink); cursor: pointer; }
 .set-row span { border: 2px solid var(--ink); border-radius: 999px; background: #eee5d6; padding: 2px 14px; font-weight: 700; }
 .set-row span.on { background: var(--green); }
+
+/* شرح العدادات */
+button.jr-m { cursor: pointer; font: 700 12.5px 'Marhey', sans-serif; }
+.mt-card { text-align: start; }
+.mt-card .mt-ic { text-align: center; font-size: 44px; line-height: 1.1; }
+.mt-card h3 { text-align: center; margin: 2px 0 8px; }
+.mt-v { border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px; background: #fff; }
+.mt-v.hi { background: #dff3d8; } .mt-v.lo { background: #fde0da; }
+.mt-card p { margin: 4px 0; line-height: 1.6; }
+.mt-now { background: #fff4dc; border: 2px dashed var(--ink); border-radius: 12px; padding: 6px 10px; font-weight: 700; }
+.mt-card h4 { font: 700 15px 'Marhey', sans-serif; margin: 10px 0 4px; }
+.mt-card ul { margin: 0 0 6px; padding-inline-start: 4px; list-style: none; }
+.mt-card li { margin: 4px 0; font-size: 14px; }
+.mt-card .btn { margin-top: 8px; }

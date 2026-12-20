@@ -389,12 +389,46 @@ function journeyBar() {
   </div>`;
 }
 
+// شرح العداد لما تضغطه: وش يعني، ووش حالته، ووش بيأثر عليه
+function meterInfo(k, g) {
+  const L = journeyL(); if (!L) return '';
+  const m = meters(L); const v = m[k];
+  const tone = (v2, hi, lo) => (v2 >= hi ? 'hi' : v2 < lo ? 'lo' : '');
+  const I = {
+    cash: { ic: '💰', name: 'فلوسك', val: SAR(v), t: '',
+      what: 'اللي في جيبك الحين. تجيك من مصروفك، وبعدين من راتبك لما [تتوظف|تتوظفين].',
+      now: m.net !== v ? `وكل اللي [تملكه|تملكينه] (بيت وأغراض وفلوس): ${SAR(m.net)}` : '',
+      eff: ['🏠 تحتاجها لمواقف الحياة: بيت، مشروع، أزمة طايحة فجأة', '🏁 تأثر على نهاية حياتك في الألبوم'] },
+    health: { ic: '❤️', name: 'صحتك', val: ar(v), t: tone(v, 70, 35),
+      what: 'كيف جسمك. تنزل مع السهر والأكل الغلط والضغط، وتطلع مع الرياضة والنوم الزين.',
+      now: v >= 70 ? '👍 صحتك عالية… [كمّل|كمّلي] كذا' : v < 35 ? '😟 صحتك منخفضة! [انتبه|انتبهي] لها' : '🙂 صحتك وسط',
+      eff: ['😵 إذا نزلت تحت ٣٥ يصير عندك عيب في الفصل الجاي', '🏁 تأثر على نهاية حياتك… وعلى كم [تعيش|تعيشين]'] },
+    happy: { ic: '😊', name: 'سعادتك', val: ar(v), t: tone(v, 70, 35),
+      what: 'مزاجك ورضاك عن حياتك. تطلع مع العيلة والأصحاب والأشياء اللي [تحبها|تحبينها].',
+      now: v >= 68 ? '😄 مزاجك حلو… هذا يعطيك ميزة' : v < 35 ? '😔 مزاجك تعبان… [سوّ|سوّي] شي [تحبه|تحبينه]' : '🙂 مزاجك عادي',
+      eff: ['✨ إذا وصلت ٦٨ أو أكثر تاخذ ميزة اجتماعية في الفصل الجاي', '🏁 تأثر على نهاية حياتك'] },
+    rep: { ic: '⭐', name: 'سمعتك', val: ar(v), t: tone(v, 70, 35),
+      what: 'كيف الناس يشوفونك. تطلع لما [تكون|تكونين] صادق[|ة] و[تساعد|تساعدين]، وتنزل مع الغش والمشاكل.',
+      now: v >= 65 ? '🌟 سمعتك طيبة… هذا يعطيك ميزة' : v < 35 ? '😬 سمعتك مو زينة… [صلّحها|صلّحيها]' : '🙂 سمعتك عادية',
+      eff: ['✨ إذا وصلت ٦٥ أو أكثر تاخذ ميزة السمعة في الفصل الجاي', '🏁 تأثر على نهاية حياتك'] },
+  }[k];
+  if (!I) return '';
+  return `<div class="set-over"><div class="set-bg" data-act="setclose"></div><div class="set-card mt-card">
+    <div class="mt-ic">${I.ic}</div><h3>${I.name}: <span class="mt-v ${I.t}">${I.val}</span></h3>
+    <p>${gx(I.what, g)}</p>${I.now ? `<p class="mt-now">${gx(I.now, g)}</p>` : ''}
+    <h4>وش يأثر عليه؟</h4><ul>${I.eff.map((e) => `<li>${gx(e, g)}</li>`).join('')}</ul>
+    <p class="mk-small">${gx('📈 يتغير مع نتايج الفصول، واختياراتك في «مرّت السنين»', g)}</p>
+    ${k === 'cash' ? `<button class="btn big blue" data-act="jlife">📖 تفاصيل حياتك</button>` : ''}
+    <button class="btn big" data-act="setclose">فهمت 👍</button></div></div>`;
+}
+
 // عدادات حياتك (من محرك السنين)
 function lifeMeters(g) {
   const L = journeyL(); if (!L) return '';
   const m = meters(L);
   const lvl = (v) => (v >= 70 ? 'hi' : v < 35 ? 'lo' : '');
-  return `<div class="jr-meters"><button data-act="jlife" class="jr-m"><i>💰</i>${SAR(m.cash)}</button><span class="jr-m ${lvl(m.health)}"><i>❤️</i>${ar(m.health)}</span><span class="jr-m ${lvl(m.happy)}"><i>😊</i>${ar(m.happy)}</span><span class="jr-m ${lvl(m.rep)}"><i>⭐</i>${ar(m.rep)}</span>${(L.gen || 1) > 1 ? `<span class="jr-m">📖 الجيل ${ar(L.gen)}</span>` : ''}</div>`;
+  const b = (k, ic, v, cls = '') => `<button data-act="meter" data-v="${k}" class="jr-m ${cls}"><i>${ic}</i>${v}</button>`;
+  return `<div class="jr-meters">${b('cash', '💰', SAR(m.cash))}${b('health', '❤️', ar(m.health), lvl(m.health))}${b('happy', '😊', ar(m.happy), lvl(m.happy))}${b('rep', '⭐', ar(m.rep), lvl(m.rep))}${(L.gen || 1) > 1 ? `<span class="jr-m">📖 الجيل ${ar(L.gen)}</span>` : ''}</div>`;
 }
 
 function journeyEndCard(g) {
@@ -556,7 +590,8 @@ function home() {
   ${S.settings ? `<div class="set-over"><div class="set-bg" data-act="setclose"></div><div class="set-card">
     <h3>⚙️ الإعدادات</h3>
     <button class="set-row" data-act="sfx"><b>${sfxOn() ? '🔊' : '🔇'} المؤثرات الصوتية</b><span class="${sfxOn() ? 'on' : ''}">${sfxOn() ? 'شغّالة' : 'مطفية'}</span></button>
-    <button class="btn big" data-act="setclose">رجوع</button></div></div>` : ''}`;
+    <button class="btn big" data-act="setclose">رجوع</button></div></div>` : ''}
+  ${S.meter ? meterInfo(S.meter, who()[0]) : ''}`;
 }
 
 function nameStep() {
@@ -848,7 +883,8 @@ const actions = {
   bosslock() {},
   sfx() { setSfx(!sfxOn()); keepScroll(() => {}); },
   settings() { S.settings = true; keepScroll(() => {}); },
-  setclose() { S.settings = false; keepScroll(() => {}); },
+  setclose() { S.settings = false; S.meter = null; keepScroll(() => {}); },
+  meter(el) { S.meter = el.dataset.v; keepScroll(() => {}); },
   ypick(el) { pickYears(chap(), +el.dataset.v); render(); },
   ygo() { seeYears(chap()); go('home'); },
   ylive() {
@@ -870,7 +906,7 @@ const actions = {
     ageTo(L, Math.max(L.age, 70 + Math.floor(Math.random() * 18)), newYear);
     saveL(L); lifeUI.endJourney(L); window.scrollTo(0, 0);
   },
-  jlife() { const L = journeyL(); if (L) { lifeUI.open(L); window.scrollTo(0, 0); } },
+  jlife() { S.meter = null; const L = journeyL(); if (L) { lifeUI.open(L); window.scrollTo(0, 0); } },
   'start-journey'() { resetJourney(); newJourneyLife(saved.profile, 8, { scPending: saved.profile.scenario || null }); localStorage.setItem(CHAP_KEY, 'child'); S = fresh(); go('home'); },
   'open-saved'() { S = fresh(); S.fromSaved = true; go('ready'); },
   home() { go('home'); },
