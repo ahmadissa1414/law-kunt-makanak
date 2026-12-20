@@ -1938,3 +1938,9 @@ button.jr-m { cursor: pointer; font: 700 12.5px 'Marhey', sans-serif; }
 /* «مرّت السنين»: أزرار السنة تحت سطر الباقي */
 .phase-foot .footer { position: static; background: none; padding: 0; margin-top: 0; }
 .phase-foot .footer.two:has(> :only-child) { grid-template-columns: 1fr; }
+/* ختم الفوز/الخسارة فوق كرت النتيجة */
+.mg-verdict { display: grid; gap: 4px; margin: -2px 0 10px; padding: 8px 12px; border: 2.5px solid var(--ink); border-radius: 14px; text-align: center; transform: rotate(-1deg); box-shadow: 3px 3px 0 var(--ink); }
+.mg-verdict b { font: 800 19px 'Marhey', sans-serif; }
+.mg-verdict span { font-size: 14px; font-weight: 700; line-height: 1.5; }
+.mg-verdict.win { background: #d9f5c8; }
+.mg-verdict.lose { background: #ffd9d2; }

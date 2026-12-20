@@ -63,6 +63,7 @@ if (owns('pk_cities')) unlockCities();
 import { analyse } from './analysis.js';
 import { writePast, pastLimits } from './past.js';
 import { gx, ar, SAR, pick, esc, gname } from './text.js';
+import { verdictHTML } from './verdict.js';
 import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { GEN_TAG, genOf } from './life/roasts.js';
 import { albumScreen } from './album.js';
@@ -240,6 +241,7 @@ function addNext(root, cur) {
   const lost = card.classList.contains('lose');
   if (lost) F[cur] = (F[cur] || 0) + 1; else { delete F[cur]; markWin(chapOf(cur), cur); }
   localStorage.setItem(FAIL_KEY, JSON.stringify(F));
+  card.insertAdjacentHTML('afterbegin', verdictHTML(cur, lost, g, card.textContent));
   const n = nextGame(cur);
   if (!n) return;
   if (!lost) {
