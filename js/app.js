@@ -589,7 +589,6 @@ function home() {
       <div><b>⏳ ${esc(life.p.name)}</b><small>حياتك القديمة (سنة بسنة) · ${ar(life.age)} سنة</small></div>
       <button class="btn pill blue" data-act="continue-life">كمّل</button>
     </div>` : ''}
-    ${sv && !S.askNew ? `<button class="new-link" data-act="new">🌱 حياة جديدة</button>` : ''}
     <nav class="bar-bottom">
       <button data-act="album"><i>📖</i><b>الألبوم</b><small>${ar(found)}/${ar(ENDINGS.length)}</small></button>
       <button data-act="tasks"><i>🎯</i><b>المهام</b><small>${ar(tk.list.filter((x) => x.done).length)}/${ar(tk.list.length)}</small></button>
@@ -599,6 +598,7 @@ function home() {
   ${S.settings ? `<div class="set-over"><div class="set-bg" data-act="setclose"></div><div class="set-card">
     <h3>⚙️ الإعدادات</h3>
     <button class="set-row" data-act="sfx"><b>${sfxOn() ? '🔊' : '🔇'} المؤثرات الصوتية</b><span class="${sfxOn() ? 'on' : ''}">${sfxOn() ? 'شغّالة' : 'مطفية'}</span></button>
+    ${sv ? `<button class="set-row" data-act="new"><b>🌱 حياة جديدة</b><span>${gx('[ابدأ|ابدئي] من الصفر', who()[0] || 'm')}</span></button>` : ''}
     <button class="btn big" data-act="setclose">رجوع</button></div></div>` : ''}
   ${S.meter ? meterInfo(S.meter, who()[0]) : ''}`;
 }
@@ -886,7 +886,7 @@ function randomLook() {
 }
 
 const actions = {
-  new() { if (saved?.profile && hasProgress() && S.screen === 'home') { S.askNew = true; return go('home'); } S = fresh(); go('name'); },
+  new() { S.settings = false; if (saved?.profile && hasProgress() && S.screen === 'home') { S.askNew = true; return go('home'); } S = fresh(); go('name'); },
   newok() { resetJourney(); S = fresh(); go('name'); },
   newno() { S.askNew = false; go('home'); },
   bosslock() {},
