@@ -203,15 +203,33 @@ function nextGame(cur) {
   }
   return null;
 }
+// لازم تعدي المرحلة عشان تروح للي بعدها. خسرت مرتين ورا بعض؟ يطلع لك خيار تسحب عليها
+const FAIL_KEY = 'lkm.fails.v1';
+const loadFails = () => { try { return JSON.parse(localStorage.getItem(FAIL_KEY)) || {}; } catch { return {}; } };
 function addNext(root, cur) {
   const over = root.querySelector('.mg-over.show');
-  if (!over || over.querySelector('[data-mg=nextg]')) return;
+  const card = over?.querySelector('.mg-card');
+  if (!card || card.dataset.nx) return;
   const again = over.querySelector('[data-mg=again]');
   if (!again) return;
+  card.dataset.nx = '1';
+  const g = who()[0] || 'm';
+  const F = loadFails();
+  const lost = card.classList.contains('lose');
+  if (lost) F[cur] = (F[cur] || 0) + 1; else delete F[cur];
+  localStorage.setItem(FAIL_KEY, JSON.stringify(F));
   const n = nextGame(cur);
   if (!n) return;
-  again.insertAdjacentHTML('beforebegin', `<button class="btn big green mg-next" data-mg="nextg" data-v="${n.act}">${n.boss ? '👑 الزعيم' : '⏭️ التالي'}: ${n.label}</button>`);
-  again.classList.remove('big', 'green'); again.classList.add('pill');
+  if (!lost) {
+    again.insertAdjacentHTML('beforebegin', `<button class="btn big green mg-next" data-mg="nextg" data-v="${n.act}">${n.boss ? '👑 الزعيم' : '⏭️ التالي'}: ${n.label}</button>`);
+    again.classList.remove('big', 'green'); again.classList.add('pill');
+    return;
+  }
+  if (F[cur] < 2) {
+    again.closest('.mg-actions')?.insertAdjacentHTML('beforebegin', `<p class="mg-need">${gx('🔒 لازم [تعدي|تعدين] هالمرحلة عشان [تروح|تروحين] للي بعدها… [جرّب|جرّبي] مرة ثانية 💪', g)}</p>`);
+    return;
+  }
+  again.insertAdjacentHTML('afterend', `<button class="btn pill mg-skip" data-mg="nextg" data-v="${n.act}">${gx('😤 [اسحب|اسحبي] على هالقرف و[روح|روحي] للي بعده', g)}<small>${n.label}</small></button>`);
 }
 // نضغط زر الخروج حق اللعبة نفسها عشان توقف كل شي عندها، وبعدين onExit يفتح اللي بعدها
 document.addEventListener('click', (e) => {

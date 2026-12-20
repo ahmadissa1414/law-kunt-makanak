@@ -143,7 +143,7 @@ export function startRadio(root, opts) {
   function flash(t) { const f = document.createElement('div'); f.className = 'rd-flash'; f.textContent = T(t); $yard.appendChild(f); setTimeout(() => f.remove(), 1200); }
   function stumble() {
     S.stumbles++; S.hold = false; S.lockT = 0.7; $mic.classList.remove('on');
-    nerve(P.has('focus') ? 0.1 : 0.15, pick(['أأأ… أأ… 😳', 'ت… تـ… تعلم 😵', '*كحة* 😅', 'هههه الطلاب ضحكوا!']));
+    nerve(P.has('focus') ? 0.1 : 0.15, pick(['أأأ… أأ… 😳', 'تد… تـ… تدرون 😵', '*كحة* 😅', 'هههه الطلاب ضحكوا!']));
     S.crowd = 0.7; drawYard();
   }
 

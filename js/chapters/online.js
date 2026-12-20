@@ -143,7 +143,7 @@ export function startOnline(root, opts) {
     c.done = true; S.qn++;
     const ok = c.opts[k] === c.q[1];
     $('#on-q').innerHTML = '';
-    if (ok) { S.qok++; S.ok++; S.score += 30; bub(pick(['«ممتاز! 👏»', '«صح عليك!»', '«أحسنت… هذا الطالب[|ة] المتابع[|ة]»'])); }
+    if (ok) { S.qok++; S.ok++; S.score += 30; bub(pick(['«ممتاز! 👏»', '«صح عليك!»', '«كفو… هذا الطالب[|ة] اللي يتابع»'])); }
     else { S.score -= 5; bub(`«لا… الجواب: ${c.q[1]} 😐»`); }
     c.t = Math.min(c.t, 1);
   }

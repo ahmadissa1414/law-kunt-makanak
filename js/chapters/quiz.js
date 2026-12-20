@@ -127,7 +127,7 @@ export function startQuiz(root, opts) {
       S.ok++; S.streak++; S.best = Math.max(S.best, S.streak);
       const pts = (10 + Math.round(Math.max(0, S.left)) + Math.min(5, S.streak - 1) * 2) * (S.gold ? 2 : 1);
       S.score += pts;
-      $board.textContent = pick(['صح! ✔️', 'ممتاز!', 'أحسنت!', 'برافو!']) + ` +${ar(pts)}`;
+      $board.textContent = pick(['صح! ✔️', 'ممتاز!', 'كفو!', 'برافو!']) + ` +${ar(pts)}`;
     } else {
       S.streak = 0;
       $board.textContent = k < 0 ? '⏰ خلص الوقت!' : 'غلط ❌';

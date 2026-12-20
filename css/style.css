@@ -1870,3 +1870,8 @@ button.jr-m { cursor: pointer; }
   .wk-btns { padding: 4px 14px calc(4px + env(safe-area-inset-bottom)); }
   .wk-btns .btn.big { font-size: 18px; padding: 2px 8px; min-height: 0; }
 }
+
+/* بعد الخسارة: لازم تعدي المرحلة */
+.mg-need { margin: 10px 0 2px; background: #fff4dc; border: 2px dashed var(--ink); border-radius: 12px; padding: 6px 10px; font-weight: 700; font-size: 14px; }
+.btn.mg-skip { display: block; width: 100%; margin-top: 8px; background: #ffd9a8; font-size: 15px; }
+.btn.mg-skip small { display: block; font-size: 12px; font-weight: 600; opacity: .75; }

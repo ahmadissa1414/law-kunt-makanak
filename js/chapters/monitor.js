@@ -208,7 +208,7 @@ export function startMonitor(root, opts) {
     if (S.peeksBad) R.push(`👀 الأستاذ شاف الفوضى من الباب ${times(S.peeksBad)}`);
     if (S.bribed) R.push('🍫 أخذت الشوكولاتة… والكل عرف');
     card(`<h2>${S.boss ? '😱 المدير دخل!' : tier === 'good' ? '🏅 أهدأ فصل!' : tier === 'mid' ? '🙂 مشّيتها' : '😵 فوضى!'}</h2>
-      <div class="quote"><div class="frame sm">${S.boss ? boss : teacher}</div><div><b>${S.boss ? 'المدير' : 'الأستاذ'}</b><p>«${S.boss ? 'وش هالإزعاج؟! مين العريف هنا؟!' : tier === 'good' ? 'ما شاء الله، فصل هادي! أحسنت يا عريف.' : tier === 'mid' ? 'سمعت شوي إزعاج… بس مقبولة.' : 'الصوت واصل لغرفة المعلمين!'}»</p></div></div>
+      <div class="quote"><div class="frame sm">${S.boss ? boss : teacher}</div><div><b>${S.boss ? 'المدير' : 'الأستاذ'}</b><p>«${S.boss ? 'وش هالإزعاج؟! مين العريف هنا؟!' : tier === 'good' ? 'ما شاء الله، فصل هادي! كفو يا عريف.' : tier === 'mid' ? 'سمعت شوي إزعاج… بس مقبولة.' : 'الصوت واصل لغرفة المعلمين!'}»</p></div></div>
       <div class="mg-score"><b>${ar(score)}</b><small>نقطة${best ? ' · رقم قياسي جديد! 🏆' : ''}</small></div>
       <ul class="bs-report">${R.map((x) => `<li>${x}</li>`).join('')}</ul>
       <h3>وش بان من شخصيتك؟</h3>
