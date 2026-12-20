@@ -57,7 +57,7 @@ const TIPS = {
     'قلت لك… وما [سمعت|سمعتي]. قلت لك ثاني… وما [سمعت|سمعتي]. قلت لك ثالث… إيه أكيد ما [سمعت|سمعتي].', 'أنا ما أحب أقول «ما قلت لك»… كذب، أحبها مرة.', 'دفتري فيه كل نصيحة عطيتك إياها، وكلها عليها علامة «ما انسمعت».'],
 };
 
-export function createLifeUI({ app, goHome, onNewLife, onPhaseGo, phaseEndLines, onHeir }) {
+export function createLifeUI({ app, goHome, onNewLife, onPhaseGo, phaseEndLines, onHeir, ageCap }) {
   let L = null;
   let V = { view: 'life' };
 
@@ -141,17 +141,28 @@ export function createLifeUI({ app, goHome, onNewLife, onPhaseGo, phaseEndLines,
       <div class="acts">${acts.map((a) => `<button class="act" data-l="act" data-id="${a.id}" ${L.tp <= 0 ? 'disabled' : ''}><i>${a.icon}</i>${t(a.name)}</button>`).join('')}</div>
       ${V.toast ? `<div class="toast2" onclick="this.remove()">${t(V.toast)}</div>` : ''}
       ${V.toast && V.jab ? nq(V.jab[0], V.jab[1], 'jab') : ''}
-      ${L.phase ? phaseFoot() : `<div class="footer two"><button class="btn big green" data-l="year">${{ 1: 'سنة جديدة +١', 2: 'كمّل +سنتين', 3: 'كمّل +٣ سنين' }[L.pace || 1]}</button><button class="btn ff" data-l="ff">⏩ ٥ سنين</button></div>
-      <p class="whisper">${t('«⏩» [يقدّم|يقدّمين] ٥ سنين، ويوقف إذا صار شي مهم.')}</p>`}`;
+      ${L.phase ? phaseFoot() : capped() ? capFoot() : `<div class="footer two"><button class="btn big green" data-l="year">${{ 1: 'سنة جديدة +١', 2: 'كمّل +سنتين', 3: 'كمّل +٣ سنين' }[L.pace || 1]}</button><button class="btn ff" data-l="ff">⏩ ${ffN() === 5 ? '٥ سنين' : ffN() === 1 ? 'سنة' : `${ar(ffN())} سنين`}</button></div>
+      <p class="whisper">${t(cap() != null ? `[تقدر|تقدرين] [تكبر|تكبرين] لين عمر ${ar(cap().age)}… بعدها لازم [تخلص|تخلصين] زعيم الفصل.` : '«⏩» [يقدّم|يقدّمين] ٥ سنين، ويوقف إذا صار شي مهم.')}</p>`}`;
   }
 
-  // «مرّت السنين»: كم سنة يقدّم كل دور
-  const phaseStep = () => { const P = L.phase; const left = Math.max(1, P.turns - P.done); return Math.max(1, Math.ceil((P.target - L.age) / left)); };
+  // سقف العمر في الرحلة: ما [تكبر|تكبرين] لعمر الفصل الجاي لين [تخلص|تخلصين] زعيم فصلك
+  const cap = () => (L.journey && !L.phase && ageCap ? ageCap(L) : null);
+  const capped = () => { const c = cap(); return c != null && L.age >= c.age; };
+  const room = () => { const c = cap(); return c != null ? Math.max(0, c.age - L.age) : Infinity; };
+  const ffN = () => Math.max(1, Math.min(5, room()));
+  function capFoot() {
+    const c = cap();
+    return `<div class="phase-foot"><div class="phase-info">${t(c.done ? `🎉 [خلصت|خلصتي] الفصل! [ارجع|ارجعي] للرئيسية و[عش|عيشي] «مرّت السنين» لين عمر ${ar(c.next)}` : `🔒 [وصلت|وصلتي] عمر ${ar(L.age)}… عشان [توصل|توصلين] عمر ${ar(c.next)} لازم [تغلب|تغلبين] زعيم الفصل أول`)}</div>
+      <button class="btn big green" data-l="home">🏠 ${t("[ارجع|ارجعي] للفصل")}</button></div>`;
+  }
+  // «مرّت السنين»: [تعيش|تعيشين] السنين سنة سنة (أو ٥ ٥) لين توصل عمر الفصل الجاي
+  const phaseStep = () => Math.max(1, Math.min(L.pace || 1, L.phase.target - L.age));
+  const phaseFF = () => Math.max(1, Math.min(5, L.phase.target - L.age));
   function phaseFoot() {
-    const P = L.phase; const k = phaseStep(); const rem = P.target - L.age;
+    const P = L.phase; const rem = P.target - L.age;
     return `<div class="phase-foot"><div class="phase-info">⏳ باقي ${ar(rem)} ${rem <= 10 && rem > 2 ? 'سنين' : 'سنة'} على فصل ${P.name} ${P.icon} (عمر ${ar(P.target)})</div>
-      <button class="btn big green" data-l="year">${k >= rem ? `${P.icon} [عش|عيشي] آخر ${k === 1 ? 'سنة' : `${ar(k)} سنين`}` : `⏳ [عش|عيشي] ${k === 1 ? 'سنة' : `${ar(k)} سنين`}`}</button></div>
-      <p class="whisper">${t('[وزّع|وزّعي] نقاط وقتك قبل ما [تكمل|تكملين]… كل شي [تسويه|تسوينه] يأثر على الفصل الجاي.')}</p>`;
+      <div class="footer two"><button class="btn big green" data-l="year">${phaseStep() >= rem ? `${P.icon} آخر سنة!` : phaseStep() === 1 ? 'سنة جديدة +١' : `كمّل +${ar(phaseStep())}`}</button>${rem > 1 ? `<button class="btn ff" data-l="ff">⏩ ${phaseFF() === 5 ? '٥ سنين' : `${ar(phaseFF())} ${phaseFF() > 2 ? 'سنين' : 'سنة'}`}</button>` : ''}</div></div>
+      <p class="whisper">${t('[وزّع|وزّعي] نقاط وقتك كل سنة… كل شي [تسويه|تسوينه] يأثر على الفصل الجاي.')}</p>`;
   }
   function phaseEndView() {
     const P = V.pend;
@@ -436,7 +447,7 @@ export function createLifeUI({ app, goHome, onNewLife, onPhaseGo, phaseEndLines,
     if (a === 'year') {
       L.yearSeed = false;
       if (L.phase) { const k = phaseStep(); L.phase.done++; advance(L, pickEvents, k, () => sig('year')); }
-      else advance(L, pickEvents, L.pace || 1, () => sig('year'));
+      else { if (capped()) return; advance(L, pickEvents, Math.max(1, Math.min(L.pace || 1, room())), () => sig('year')); }
       if (L.dead && L.journey) { L.dead = null; L.st.health = Math.max(L.st.health, 15); }
       if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
       return nextInQueue();
@@ -457,7 +468,9 @@ export function createLifeUI({ app, goHome, onNewLife, onPhaseGo, phaseEndLines,
     }
     if (a === 'ff') {
       L.yearSeed = false;
-      advance(L, pickEvents, 5, () => sig('year'));
+      if (!L.phase && capped()) return;
+      advance(L, pickEvents, L.phase ? phaseFF() : ffN(), () => sig('year'));
+      if (L.dead && L.journey) { L.dead = null; L.st.health = Math.max(L.st.health, 15); }
       if (L.dead) L.queue = L.queue.filter((q) => q.id === 'death');
       return nextInQueue();
     }

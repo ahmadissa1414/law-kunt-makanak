@@ -104,6 +104,13 @@ const lifeUI = createLifeUI({
   onPhaseGo: (c) => { if (c) { seeYears(c); localStorage.setItem(CHAP_KEY, c); const w = track('phase', journeyL(), { to: c }); if (w.length) S.pops = w; } go('home'); window.scrollTo(0, 0); },
   phaseEndLines: (L) => statTraits(L, L.phase.to).map((x) => gx(x, L.p.gender)),
   onHeir: (L) => heirJourney(L),
+  // قبل الزعيم: تكبر لين قبل عمر الفصل الجاي بسنة. بعد الزعيم: «مرّت السنين» من الرئيسية
+  ageCap: () => {
+    const c = current();
+    if (needsYears(c)) return { age: CH[c].age - 1, next: CH[c].age, done: true };
+    const nx = ORDER[ORDER.indexOf(c) + 1];
+    return nx ? { age: CH[nx].age - 1, next: CH[nx].age, done: false } : null;
+  },
 });
 
 // تكمل الرحلة بأحد عيالك: يبدأ من طفولته، وياخذ نصيب من الورث
