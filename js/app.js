@@ -178,8 +178,51 @@ function school(screen, fn) {
   app.innerHTML = '<div class="mg-root"></div>';
   const age = CH[chap()]?.age ?? pr.look?.age;
   const lk = pr.look ? { ...pr.look, gender: g, age, beard: g === 'm' && age >= 20 ? (pr.look.beard || 1) : g === 'm' && age < 18 ? 0 : pr.look.beard } : pr.look;
-  fn(app.firstChild, { gender: g, name: pr.name, look: lk, onExit: () => { trackGames(before); go('home'); } });
+  const root = app.firstChild;
+  const mo = new MutationObserver(() => addNext(root, screen));
+  mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  fn(root, { gender: g, name: pr.name, look: lk, onExit: () => {
+    mo.disconnect(); trackGames(before);
+    const nx = S.goNext; S.goNext = null;
+    if (nx && actions[nx]) { actions[nx](); window.scrollTo(0, 0); } else go('home');
+  } });
 }
+
+// ---------- «التالي»: بعد نتيجة اللعبة، زر ينقلك دايركت للعبة اللي بعدها في الفصل ----------
+function nextGame(cur) {
+  const c = chap();
+  const box = document.createElement('div'); box.innerHTML = chapBtns(c);
+  const list = [...box.querySelectorAll('[data-act]')].filter((b) => actions[b.dataset.act] && b.dataset.act !== 'bosslock');
+  const i = list.findIndex((b) => b.dataset.act === cur);
+  if (i < 0) return null;
+  for (const b of list.slice(i + 1)) {
+    if (b.classList.contains('boss') && !bossOpen(c)) continue;
+    const t = (b.querySelector('span')?.textContent || '').trim();
+    const ic = t.split(/\s/)[0]; const name = t.includes(':') ? t.split(':').pop().trim() : t;
+    return { act: b.dataset.act, label: `${ic} ${name}`, boss: b.classList.contains('boss') };
+  }
+  return null;
+}
+function addNext(root, cur) {
+  const over = root.querySelector('.mg-over.show');
+  if (!over || over.querySelector('[data-mg=nextg]')) return;
+  const again = over.querySelector('[data-mg=again]');
+  if (!again) return;
+  const n = nextGame(cur);
+  if (!n) return;
+  again.insertAdjacentHTML('beforebegin', `<button class="btn big green mg-next" data-mg="nextg" data-v="${n.act}">${n.boss ? '👑 الزعيم' : '⏭️ التالي'}: ${n.label}</button>`);
+  again.classList.remove('big', 'green'); again.classList.add('pill');
+}
+// نضغط زر الخروج حق اللعبة نفسها عشان توقف كل شي عندها، وبعدين onExit يفتح اللي بعدها
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mg=nextg]');
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  S.goNext = b.dataset.v;
+  const root = b.closest('.mg-root');
+  const ex = root?.querySelector('.mg-over.show [data-mg=exit]') || root?.querySelector('.mg-x[data-mg=exit], [data-mg=exit]');
+  if (ex) ex.click(); else { S.goNext = null; actions[b.dataset.v]?.(); }
+}, true);
 
 function go(screen) {
   S.screen = screen;
@@ -731,59 +774,13 @@ const actions = {
   home() { go('home'); },
   album() { S.atab = 'end'; S.asel = null; go('album'); },
   tasks() { go('tasks'); },
-  bath() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    const g = pr.gender || who()[0] || 'm';
-    S.screen = 'bath';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startBath(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
-  foot() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    S.screen = 'foot';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startFootball(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
-  bus() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    const g = pr.gender || who()[0] || 'm';
-    S.screen = 'bus';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startBus(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
-  mkt() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    const g = pr.gender || who()[0] || 'm';
-    S.screen = 'mkt';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startMarket(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
-  rope() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    S.screen = 'rope';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startRope(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
-  kit() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    S.screen = 'kit';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startKitchen(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
-  boss() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    const g = pr.gender || who()[0] || 'm';
-    S.screen = 'boss';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startBoss(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
+  bath() { school('bath', startBath); },
+  foot() { school('foot', startFootball); },
+  bus() { school('bus', startBus); },
+  mkt() { school('mkt', startMarket); },
+  rope() { school('rope', startRope); },
+  kit() { school('kit', startKitchen); },
+  boss() { school('boss', startBoss); },
   chap(b) { localStorage.setItem(CHAP_KEY, b.dataset.v); go('home'); },
   quiz() { school('quiz', startQuiz); },
   radio() { school('radio', startRadio); },
@@ -824,21 +821,8 @@ const actions = {
   domi() { school('domi', startDomino); },
   albm() { school('albm', startAlbum); },
   lgcy() { school('lgcy', startLegacy); },
-  bike() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    S.screen = 'bike';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startBike(app.firstChild, { name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
-  groc() {
-    const life = loadLife();
-    const pr = saved?.profile || life?.p || {};
-    const g = pr.gender || who()[0] || 'm';
-    S.screen = 'groc';
-    app.innerHTML = '<div class="mg-root"></div>';
-    startGrocery(app.firstChild, { gender: g, name: pr.name, look: pr.look, onExit: () => go('home') });
-  },
+  bike() { school('bike', startBike); },
+  groc() { school('groc', startGrocery); },
   store(el) {
     if (S.screen !== 'store') S.storeFrom = S.screen;
     S.scat = el.dataset.v || (S.screen === 'look' ? 'look' : S.scat || 'look');
