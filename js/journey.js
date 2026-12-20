@@ -45,6 +45,15 @@ export const winsOf = (c) => read(WIN_KEY, {})[c] || [];
 export function markWin(c, act) {
   const w = read(WIN_KEY, {}); w[c] = w[c] || [];
   if (!w[c].includes(act)) { w[c].push(act); localStorage.setItem(WIN_KEY, JSON.stringify(w)); }
+  const k = read(SKIP_KEY, {});
+  if (k[c]?.includes(act)) { k[c] = k[c].filter((a) => a !== act); localStorage.setItem(SKIP_KEY, JSON.stringify(k)); }
+}
+// الألعاب اللي خسرت فيها مرتين و«تخطيتها»
+const SKIP_KEY = 'lkm.skips.v1';
+export const skipsOf = (c) => read(SKIP_KEY, {})[c] || [];
+export function markSkip(c, act) {
+  const k = read(SKIP_KEY, {}); k[c] = k[c] || [];
+  if (!k[c].includes(act) && !winsOf(c).includes(act)) { k[c].push(act); localStorage.setItem(SKIP_KEY, JSON.stringify(k)); }
 }
 export const wonN = (c) => winsOf(c).filter((a) => !BOSS_ACTS.includes(a)).length;
 export const bossOpen = (c) => DBG() || isDone(c) || wonN(c) >= BOSS_NEED;
@@ -131,6 +140,7 @@ export function resetJourney() {
   localStorage.removeItem(J_KEY);
   localStorage.removeItem('lkm.life.v1');
   localStorage.removeItem(WIN_KEY);
+  localStorage.removeItem(SKIP_KEY);
   localStorage.removeItem('lkm.fails.v1');
   localStorage.setItem('lkm.chap', 'child');
 }

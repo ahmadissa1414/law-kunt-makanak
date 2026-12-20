@@ -1883,3 +1883,41 @@ button.jr-m { cursor: pointer; }
 .left-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .left-chip { border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 4px 10px; font: 700 13px 'Tajawal', sans-serif; color: var(--ink); box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
 .try-ch.won > span::after { content: ' ✅'; }
+
+/* ===== الصفحة الرئيسية الجديدة ===== */
+.home-top { display: flex; justify-content: flex-start; margin: 4px 0 8px; }
+.gem-pill { border: 2px solid var(--ink); border-radius: 999px; background: #e7d9f7; padding: 2px 12px; font: 700 15px 'Marhey', sans-serif; color: var(--ink); box-shadow: 0 2px 0 var(--ink); cursor: pointer; }
+.jr-gear { margin-inline-start: auto; align-self: flex-start; border: 2px solid var(--ink); border-radius: 12px; background: #fff; width: 38px; height: 38px; font-size: 19px; box-shadow: 0 2px 0 var(--ink); cursor: pointer; flex: none; }
+.nx-card { background: #fff4dc; border: 3px solid var(--ink); border-radius: 22px; box-shadow: var(--shadow); padding: 14px; text-align: center; margin: 0 0 14px; }
+.nx-card.boss { background: #ffe3a3; }
+.nx-card.won { background: #e6f6e1; }
+.nx-ic { font-size: 54px; line-height: 1.15; margin: 8px 0 0; }
+.nx-card h3 { font: 700 23px 'Marhey', sans-serif; margin: 2px 0; }
+.nx-card p { margin: 0 0 10px; color: #6b5a48; font-size: 14px; }
+.gm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 6px 2px 8px; }
+.gm-head b { font: 700 16px 'Marhey', sans-serif; }
+.gm-head small { color: #6b5a48; font-size: 12.5px; white-space: nowrap; }
+.gm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gm-t { position: relative; border: 2.5px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 0 3px 0 var(--ink); padding: 10px 6px 8px; text-align: center; color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.gm-t i { font-style: normal; font-size: 30px; line-height: 1.2; }
+.gm-t b { font: 700 14px 'Marhey', sans-serif; line-height: 1.35; }
+.gm-t small { color: #6b5a48; font-size: 11.5px; line-height: 1.3; }
+.gm-t:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.gm-t.won { background: #e6f6e1; }
+.gm-t.won:not(.gm-boss)::after { content: '✅'; position: absolute; top: 6px; left: 8px; font-size: 15px; }
+.gm-t.skip { background: #f3ece0; }
+.gm-t.now { background: #fff4dc; box-shadow: 0 0 0 3px #ffb26b, 0 3px 0 var(--ink); }
+.gm-boss { grid-column: 1 / -1; flex-direction: row; gap: 10px; text-align: start; padding: 10px 14px; background: #efe6d6; }
+.gm-boss > div { display: flex; flex-direction: column; min-width: 0; }
+.gm-boss i { font-size: 32px; }
+.gm-boss.open { background: #ffe3a3; }
+.gm-boss .st { margin-inline-start: auto; font-size: 17px; letter-spacing: 2px; white-space: nowrap; }
+.new-link { display: block; margin: 18px auto 0; background: none; border: 0; color: #8a7865; font: 600 13px 'Tajawal', sans-serif; text-decoration: underline; cursor: pointer; }
+.bar-bottom { grid-template-columns: repeat(3, 1fr); }
+.set-over { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.set-bg { position: absolute; inset: 0; background: rgba(58,42,32,.4); }
+.set-card { position: relative; width: 100%; max-width: 400px; background: var(--card); border: 3px solid var(--ink); border-radius: 22px; box-shadow: var(--shadow); padding: 16px; text-align: center; animation: pop .3s ease-out; }
+.set-card h3 { font: 700 22px 'Marhey', sans-serif; margin: 0 0 12px; }
+.set-row { width: 100%; display: flex; align-items: center; justify-content: space-between; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; padding: 10px 14px; margin-bottom: 14px; font: inherit; color: var(--ink); cursor: pointer; }
+.set-row span { border: 2px solid var(--ink); border-radius: 999px; background: #eee5d6; padding: 2px 14px; font-weight: 700; }
+.set-row span.on { background: var(--green); }

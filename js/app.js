@@ -75,7 +75,7 @@ import { ENDINGS } from './life/endings.js';
 import { initSfx, sfxOn, setSfx } from './sfx.js';
 import { ensureL, journeyL, loadL, saveL, newJourneyLife, statTraits, meters, ageTo } from './lifelink.js';
 import { newYear, heirOf, netWorth as netW } from './life/engine.js';
-import { ORDER, CH, unlocked, current, isDone, doneCount, hasProgress, played, bossOpen, BOSS_NEED, winsOf, markWin, wonN, BOSS_ACTS, YEARS, needsYears, yearsPick, pickYears, seeYears, resetJourney } from './journey.js';
+import { ORDER, CH, unlocked, current, isDone, doneCount, hasProgress, played, bossOpen, BOSS_NEED, winsOf, markWin, wonN, BOSS_ACTS, skipsOf, markSkip, YEARS, needsYears, yearsPick, pickYears, seeYears, resetJourney } from './journey.js';
 
 const KEY = 'lkm.v1';
 const STEPS = ['name', 'look', 'traits', 'analysis', 'place', 'ready'];
@@ -252,6 +252,7 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   e.stopPropagation(); e.preventDefault();
   S.goNext = b.dataset.v;
+  if (b.classList.contains('mg-skip') && S.screen) markSkip(chapOf(S.screen), S.screen);
   const root = b.closest('.mg-root');
   const ex = root?.querySelector('.mg-over.show [data-mg=exit]') || root?.querySelector('.mg-x[data-mg=exit], [data-mg=exit]');
   if (ex) ex.click(); else { S.goNext = null; actions[b.dataset.v]?.(); }
@@ -379,7 +380,7 @@ function journeyBar() {
   const c = chap(); const g = who()[0]; const n = doneCount();
   const pr = saved?.profile;
   return `<div class="jr">
-    <div class="jr-top">${pr ? `<div class="frame sm">${avatar({ ...pr.look, gender: pr.gender, age: CH[current()].age }, 44)}</div>` : ''}<div><b>🧭 رحلة حياتك${pr ? ` · ${esc(pr.name)}` : ''}</b><small>${gx(n >= 7 ? '🏁 [خلصت|خلصتي] الرحلة كلها! [تقدر|تقدرين] تعيد أي فصل' : `[وصلت|وصلتي] الفصل ${ar(ORDER.indexOf(current()) + 1)} من ٧`, g)}</small></div></div>
+    <div class="jr-top">${pr ? `<div class="frame sm">${avatar({ ...pr.look, gender: pr.gender, age: CH[current()].age }, 44)}</div>` : ''}<div><b>🧭 رحلة حياتك${pr ? ` · ${esc(pr.name)}` : ''}</b><small>${gx(n >= 7 ? '🏁 [خلصت|خلصتي] الرحلة كلها! [تقدر|تقدرين] تعيد أي فصل' : `[وصلت|وصلتي] الفصل ${ar(ORDER.indexOf(current()) + 1)} من ٧`, g)}</small></div>${pr ? `<button class="jr-gear" data-act="settings" aria-label="الإعدادات">⚙️</button>` : ''}</div>
     ${lifeMeters(g)}
     <div class="jr-path"><i class="jr-line"><i style="width:${Math.round((n / 6) * 100)}%"></i></i>${ORDER.map((k) => {
       const st = isDone(k) ? 'done' : unlocked(k) ? 'open' : 'lock';
@@ -417,45 +418,74 @@ function chapterArea() {
   return endC && (chap() === 'old' || loadL()?.ending) ? endC + body : body;
 }
 
-// ---------- الألعاب اللي باقي ما فزت فيها: اختيارية، مع جملة تتغير وما تتكرر ----------
-const LEFT_LINES = [
-  'هذي اللي باقي ما [خلصتها|خلصتيها] 👀',
-  'ورّنا شطارتك في هالمراحل 😏',
+// ---------- الألعاب اللي تخطيتها: جملة مضحكة تتغير وما تتكرر ----------
+const SKIP_HEADS = [
+  'هذي اللي [هربت|هربتي] منها… رجعت لك 👻',
   'هالألعاب تناظرك وتقول: «نسيتنا؟» 🥲',
   'باقي لك شغلات معلّقة… مثل غسيل أمس 🧺',
-  'أمك تسأل: [خلصت|خلصتي] اللي عليك؟ لا [تكذب|تكذبين] 🙄',
   'هذولي زعلانين منك لأنك [طنشتهم|طنشتيهم] 😤',
-  'للحين ما [فزت|فزتي] فيها… بس حنا مصدقين فيك 🤞',
   'جدتك تقول: اللي يبدا شي يكمّله 👵',
   'قائمة «بسويها بكرة» حقتك 📝',
-  'هذي حلقات ما [شفتها|شفتيها] من المسلسل 📺',
-  'تحدي: [خلصها|خلصيها] قبل يبرد الشاهي ☕',
   'هالألعاب كاتبة فيك قصيدة عتاب 📜',
-  'لو كنت مكانك كان [خلصتها|خلصتيها] من زمان 😌',
   'مثل الواجب اللي تحت السرير… للحين موجود 📚',
   'شكلها صعبة؟ ولا بس كسل؟ 🤔',
   'أبو عرّيف يراهن إنك ما [بتخلصها|بتخلصينها] 🤨',
-  'تنتظرك مثل المندي ينتظر الضيوف 🍗',
   'ما فيه مستحيل… فيه بس «للحين» ⏳',
-  'تبي تقول إنك [خلصت|خلصتي] الفصل؟ مو بدون هذولي 😏',
   'حتى جوالك يقول: عندك تحديثات معلّقة 🔄',
-  'هذي اللي [هربت|هربتي] منها… رجعت لك 👻',
-  '[كمّلها|كمّليها] ونفتخر فيك قدام العيلة 🏆',
-  'الجماعة في القروب يسألون: [خلصتها|خلصتيها] ولا للحين؟ 📱',
+  'ورّنا شطارتك في هالمراحل 😏',
   'ترى الحظ يحب اللي يحاولون مرة ثانية 🍀',
   'خلّنا نقفل هالملف… [ورنا|ورينا] وش عندك 📂',
+  'هذي اللي باقي ما [خلصتها|خلصتيها] 👀',
 ];
 let LEFT_LINE = {};
-function leftCard(c, h) {
-  const W = winsOf(c);
-  if (!W.length && !isDone(c)) return '';
-  const g = who()[0];
-  const left = [...h.matchAll(/<button class="btn big try-ch(?![^"]*boss)[^"]*" data-act="([a-z]+)"><span>([^<]*)<\/span>/g)]
-    .filter(([, a]) => !W.includes(a) && actions[a]);
-  if (!left.length) return '';
-  if (!LEFT_LINE[c]) LEFT_LINE[c] = gx(pick(LEFT_LINES), g);
-  const chips = left.map(([, a, t]) => { const ic = t.trim().split(/\s/)[0]; const nm = t.includes(':') ? t.split(':').pop().trim() : t; return `<button class="left-chip" data-act="${a}">${ic} ${nm}</button>`; }).join('');
-  return `<div class="card left-card"><b>${LEFT_LINE[c]}</b><small>${gx('اختيارية… [العبها|العبيها] متى ما [بغيت|بغيتي]', g)}</small><div class="left-chips">${chips}</div></div>`;
+
+// نقرا أزرار الفصل (العنوان والوصف) عشان نبني المربعات منها
+function chapGames(c) {
+  const box = document.createElement('div'); box.innerHTML = chapBtns(c);
+  return [...box.querySelectorAll('button.try-ch[data-act]')].filter((b) => actions[b.dataset.act]).map((b) => {
+    const t = (b.querySelector('span')?.textContent || '').trim(); const sm = (b.querySelector('small')?.textContent || '').trim();
+    const ic = t.split(/\s/)[0]; const name = t.includes(':') ? t.split(':').pop().trim() : t.replace(ic, '').trim();
+    const parts = sm.split('·').map((x) => x.trim());
+    return { act: b.dataset.act, ic, name, desc: parts[parts.length - 1], best: parts.find((x) => x.includes('أحسن') || x.includes('أعلى')) || '', boss: b.classList.contains('boss') };
+  });
+}
+
+function gamesHome(c) {
+  const g = who()[0]; const W = winsOf(c); const K = skipsOf(c); const F = loadFails();
+  const all = chapGames(c); const games = all.filter((x) => !x.boss); const boss = all.find((x) => x.boss);
+  const open = bossOpen(c); const done = isDone(c);
+  let next = games.find((x) => !W.includes(x.act) && !K.includes(x.act));
+  if (!next && boss && open && !done) next = boss;
+  if (!next) next = games.find((x) => K.includes(x.act) && !W.includes(x.act));
+  let h = '';
+  if (next) {
+    h += `<div class="nx-card ${next.boss ? 'boss' : ''}"><span class="jr-tag">${next.boss ? '👑 وقت الزعيم!' : K.includes(next.act) ? '🔁 نرجع لها؟' : '🎯 اللعبة الجاية'}</span><div class="nx-ic">${next.ic}</div><h3>${next.name}</h3><p>${next.desc}</p>
+      <button class="btn big green" data-act="${next.act}">▶️ ${gx('يلا نلعب', g)}</button></div>`;
+  } else if (done) {
+    h += `<div class="nx-card won"><span class="jr-tag">🏆 ${gx('[خلّصت|خلّصتي] الفصل', g)}</span><div class="nx-ic">${CH[c].ic}</div><h3>${gx('كل ألعاب فصل ' + CH[c].name + ' [فزت|فزتي] فيها!', g)}</h3><p>${gx('[العب|العبي] أي وحدة مرة ثانية متى ما [بغيت|بغيتي] 😎', g)}</p></div>`;
+  }
+  const left = games.filter((x) => K.includes(x.act) && !W.includes(x.act));
+  if (left.length) {
+    if (!LEFT_LINE[c]) LEFT_LINE[c] = gx(pick(SKIP_HEADS), g);
+    h += `<div class="card left-card"><b>${LEFT_LINE[c]}</b><small>${gx('ألعاب [تخطيتها|تخطيتيها]… اختيارية، [العبها|العبيها] متى ما [بغيت|بغيتي]', g)}</small><div class="left-chips">${left.map((x) => `<button class="left-chip" data-act="${x.act}">${x.ic} ${x.name}</button>`).join('')}</div></div>`;
+  }
+  const wn = games.filter((x) => W.includes(x.act)).length;
+  h += `<div class="gm-head"><b>${CH[c].ic} ${gx('ألعاب فصل', g)} ${CH[c].name}</b><small>${ar(wn)} من ${ar(games.length)} ✅</small></div><div class="gm-grid">`;
+  h += games.map((x) => {
+    const won = W.includes(x.act); const sk = K.includes(x.act) && !won;
+    const sub = won ? (x.best || gx('[فزت|فزتي] فيها', g)) : sk ? gx('⏭️ [تخطيتها|تخطيتيها]', g) : F[x.act] ? gx('💪 [حاول|حاولي] مرة ثانية', g) : 'جديدة';
+    return `<button class="gm-t ${won ? 'won' : ''} ${sk ? 'skip' : ''} ${next && next.act === x.act ? 'now' : ''}" data-act="${x.act}"><i>${x.ic}</i><b>${x.name}</b><small>${sub}</small></button>`;
+  }).join('');
+  if (boss) {
+    const n = Math.min(wonN(c), BOSS_NEED);
+    const stars = '⭐'.repeat(n) + '☆'.repeat(BOSS_NEED - n);
+    h += done
+      ? `<button class="gm-t gm-boss won" data-act="${boss.act}"><i>${boss.ic}</i><div><b>${gx('الزعيم:', g)} ${boss.name}</b><small>${boss.best || gx('[فزت|فزتي] عليه 🏆', g)}</small></div><span class="st">✅</span></button>`
+      : open
+        ? `<button class="gm-t gm-boss open ${next === boss ? 'now' : ''}" data-act="${boss.act}"><i>${boss.ic}</i><div><b>${gx('الزعيم:', g)} ${boss.name}</b><small>${gx('انفتح! [واجهه|واجهيه] 💪', g)}</small></div><span class="st">${stars}</span></button>`
+        : `<button class="gm-t gm-boss locked" data-act="bosslock"><i>🔒</i><div><b>${gx('الزعيم:', g)} ${boss.name}</b><small>${gx(`[اكسب|اكسبي] ${ar(BOSS_NEED)} ألعاب عشان ينفتح`, g)}</small></div><span class="st">${stars}</span></button>`;
+  }
+  return h + '</div>';
 }
 
 function chapterBody() {
@@ -474,17 +504,7 @@ function chapterBody() {
       <button class="btn pill blue" data-act="chap" data-v="${current()}">${CH[current()].ic} ${gx('[روح|روحي] لفصل', g)} ${CH[current()].name}</button></div>`;
   }
   if (needsYears(c)) return yearsCard(c);
-  let h = chapBtns(c);
-  // الألعاب اللي فزت فيها عليها ✅
-  const W = winsOf(c);
-  h = h.replace(/<button class="btn big try-ch([^"]*)" data-act="([a-z]+)">/g, (m, cls, a) => W.includes(a) && !BOSS_ACTS.includes(a) ? `<button class="btn big try-ch${cls} won" data-act="${a}">` : m);
-  h = leftCard(c, h) + h;
-  if (!bossOpen(c)) {
-    const n = wonN(c);
-    h = h.replace(/<button class="btn big try-ch boss" data-act="[a-z]+"><span>([^<]*)<\/span><small>[^<]*<\/small><\/button>/,
-      (_, title) => `<button class="btn big try-ch boss locked" data-act="bosslock"><span>🔒 ${title.replace(/^\S+\s/, '')}</span><small>${gx(`[اكسب|اكسبي] ${ar(BOSS_NEED)} ألعاب من الفصل أول (${ar(Math.min(n, BOSS_NEED))}/${ar(BOSS_NEED)})`, g)}</small></button>`);
-  }
-  return h;
+  return gamesHome(c);
 }
 
 // «مرّت السنين»: قرار واحد بين الفصلين، وأثره يطلع في الفصل الجاي
@@ -515,10 +535,9 @@ function home() {
   S.pops = null;
   return `${pops}
   <section class="home">
-    <div class="wall">${faces}</div>
+    ${sv ? `<div class="home-top"><button class="gem-pill" data-act="store">💎 ${ar(gems())}</button></div>` : `<div class="wall">${faces}</div>
     <h1 class="logo">لو كنت مكانك</h1>
-    <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>
-    <button class="btn big green" data-act="new">حياة جديدة</button>
+    <p class="tag">عِش حياة كاملة… بقراراتك انت، وعواقبها بعد.</p>`}
     ${journeyBar()}
     ${chapterArea()}
     ${life && !life.journey && !life.ending ? `
@@ -527,14 +546,17 @@ function home() {
       <div><b>⏳ ${esc(life.p.name)}</b><small>حياتك القديمة (سنة بسنة) · ${ar(life.age)} سنة</small></div>
       <button class="btn pill blue" data-act="continue-life">كمّل</button>
     </div>` : ''}
+    ${sv && !S.askNew ? `<button class="new-link" data-act="new">🌱 حياة جديدة</button>` : ''}
     <nav class="bar-bottom">
       <button data-act="album"><i>📖</i><b>الألبوم</b><small>${ar(found)}/${ar(ENDINGS.length)}</small></button>
       <button data-act="tasks"><i>🎯</i><b>المهام</b><small>${ar(tk.list.filter((x) => x.done).length)}/${ar(tk.list.length)}</small></button>
       <button data-act="store"><i>🛍️</i><b>المتجر</b><small>${ar(ITEMS_N)} غرض</small></button>
-      <button data-act="sfx" class="sfx-nav ${sfxOn() ? '' : 'off'}"><i>${sfxOn() ? '🔊' : '🔇'}</i><b>الصوت</b><small>${sfxOn() ? 'شغّال' : 'مكتوم'}</small></button>
-      <div class="gems"><i>💎</i><b>${ar(gems())}</b></div>
     </nav>
-  </section>`;
+  </section>
+  ${S.settings ? `<div class="set-over"><div class="set-bg" data-act="setclose"></div><div class="set-card">
+    <h3>⚙️ الإعدادات</h3>
+    <button class="set-row" data-act="sfx"><b>${sfxOn() ? '🔊' : '🔇'} المؤثرات الصوتية</b><span class="${sfxOn() ? 'on' : ''}">${sfxOn() ? 'شغّالة' : 'مطفية'}</span></button>
+    <button class="btn big" data-act="setclose">رجوع</button></div></div>` : ''}`;
 }
 
 function nameStep() {
@@ -825,6 +847,8 @@ const actions = {
   newno() { S.askNew = false; go('home'); },
   bosslock() {},
   sfx() { setSfx(!sfxOn()); keepScroll(() => {}); },
+  settings() { S.settings = true; keepScroll(() => {}); },
+  setclose() { S.settings = false; keepScroll(() => {}); },
   ypick(el) { pickYears(chap(), +el.dataset.v); render(); },
   ygo() { seeYears(chap()); go('home'); },
   ylive() {
