@@ -58,7 +58,7 @@ export function tasksScreen(gender, curAge) {
           <div class="t-top"><span class="tier">${TIER_NAME[t.tier]}</span><span class="gem">💎 ${ar(GEMS[t.tier] * (x2 ? 2 : 1))}</span></div>
           <p>${x.done ? '✅ ' : ''}${t.text}</p>
           ${t.n > 1 ? `<div class="bar"><i style="width:${pc}%"></i></div><small>${ar(Math.min(x.p, t.n))} من ${ar(t.n)}${t.scope === 'life' ? '، في حياة وحدة' : t.scope === 'year' ? '، في نفس السنة' : ''}</small>` : ''}
-          ${!x.done && !s.swap ? `<button class="btn pill" data-act="tswap" data-i="${i}">🔄 [بدّل|بدّلي] هالمهمة (مرة باليوم)</button>` : ''}
+          ${!x.done ? `<div class="t-acts"><button class="btn pill green t-go" data-act="tgo" data-i="${i}">🚀 [روح|روحي] للمهمة</button>${!s.swap ? `<button class="btn pill t-swap" data-act="tswap" data-i="${i}">🔄 [بدّل|بدّلي] <small>(مرة باليوم)</small></button>` : ''}</div>` : ''}
         </div>`;
       }).join('')}
     </div>

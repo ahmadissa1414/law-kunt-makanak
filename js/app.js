@@ -69,7 +69,7 @@ import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { GEN_TAG, genOf } from './life/roasts.js';
 import { albumScreen } from './album.js';
 import { tasksScreen } from './tasksui.js';
-import { today, swapTask, track, setTaskCtx, GAMES } from './tasks.js';
+import { today, swapTask, track, setTaskCtx, GAMES, taskById } from './tasks.js';
 import { applyScenario } from './life/scenarios.js';
 import { archive } from './life/ui.js';
 import { DREAMS } from './life/dreams.js';
@@ -882,6 +882,7 @@ function render() {
   setTaskCtx({ g: who()[0], open: saved?.profile ? unlocked : null });
   const views = { name: nameStep, age: ageStep, look: lookStep, traits: traitsStep, analysis: analysisStep, place: placeStep, past: pastStep, ready: readyStep };
   app.innerHTML = S.screen === 'home' ? home() : S.screen === 'album' ? albumScreen(S) : S.screen === 'tasks' ? tasksScreen(...who()) : S.screen === 'store' ? storeScreen(S, who()[0]) : t(shell(views[S.screen]()));
+  if (S.toast) { app.insertAdjacentHTML('beforeend', `<div class="toast2" onclick="this.remove()">${S.toast}</div>`); S.toast = null; }
   const nm = document.getElementById('name');
   if (nm) nm.addEventListener('input', () => {
     S.p.name = nm.value;
@@ -1040,6 +1041,21 @@ const actions = {
   pace(el) { saved.profile.pace = +el.dataset.v; localStorage.setItem(KEY, JSON.stringify(saved)); keepScroll(() => {}); },
   dream(el) { saved.profile.dream = saved.profile.dream === el.dataset.v ? null : el.dataset.v; localStorage.setItem(KEY, JSON.stringify(saved)); keepScroll(() => {}); },
   tswap(el) { swapTask(+el.dataset.i, who()[1]); render(); },
+  // «روح للمهمة»: مهمة لعبة تفتح اللعبة، والباقي يفتح شاشة الحياة
+  tgo(el) {
+    const x = today(who()[1]).list[+el.dataset.i]; const t = x && taskById(x.id); if (!t) return;
+    if (t.kind === 'game') {
+      const act = [...chapBtns(t.chap).matchAll(/data-act="([a-z]+)"><span>([^<]*)<\/span>/g)].find(([, , n]) => n.includes(t.text.match(/«([^»]*)»/)?.[1] || '§'))?.[1];
+      if (!unlocked(t.chap)) { S.toast = gx(`🔒 فصل ${CH[t.chap].name} للحين مقفل… [كمّل|كمّلي] رحلتك لين توصله`, who()[0]); return go('home'); }
+      localStorage.setItem(CHAP_KEY, t.chap);
+      if (act && actions[act] && (!BOSS_ACTS.includes(act) || bossOpen(t.chap))) return actions[act]();
+      if (act && BOSS_ACTS.includes(act)) S.toast = gx(`👑 الزعيم للحين مقفل… [اكسب|اكسبي] ${ar(BOSS_NEED)} ألعاب من الفصل أول`, who()[0]);
+      return go('home');
+    }
+    if (journeyL()) return actions.jlife();
+    if (loadLife()) return actions['continue-life']();
+    go('home');
+  },
   atab(el) { S.atab = el.dataset.v; S.asel = null; render(); },
   acard(el) { S.asel = S.asel === el.dataset.v ? null : el.dataset.v; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   restart() { S = fresh(); go('name'); },

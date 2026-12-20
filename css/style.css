@@ -1965,3 +1965,8 @@ button.jr-m { cursor: pointer; font: 700 12.5px 'Marhey', sans-serif; }
 .hp-tbox td:last-child { text-align: left; font-weight: 700; white-space: nowrap; }
 .hp-tbox tr:last-child td { border-bottom: 0; }
 .hp-tbox small { color: #7a6650; line-height: 1.5; }
+/* أزرار المهمة: «روح للمهمة» يمين، «بدّل» في الزاوية اليسار */
+.t-acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.t-acts .t-go { padding-inline: 16px; }
+.t-acts .t-swap { margin-inline-start: auto; font-size: 13px; padding: 5px 10px; }
+.t-acts .t-swap small { font-size: 11px; opacity: .7; }
