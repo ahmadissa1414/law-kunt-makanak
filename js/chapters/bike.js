@@ -103,11 +103,11 @@ export function startBike(root, opts) {
     </div>
     <canvas id="mg-cv"></canvas>
     <div class="bk-pad left">
-      <button class="mg-b bk-bell" data-k="bell">🔔<small>جرس</small></button>
       <button class="mg-b bk-brake" data-k="brake">🛑<small>بريك</small></button>
+      <button class="mg-b bk-jump" data-k="jump">⬆️<small>نط</small></button>
     </div>
     <div class="bk-pad right">
-      <button class="mg-b bk-jump" data-k="jump">⬆️<small>نط</small></button>
+      <button class="mg-b bk-bell" data-k="bell">🔔<small>جرس</small></button>
       <button class="mg-b bk-go" data-k="go">🚲<small id="bk-gl">دعس</small></button>
     </div>
     <div class="mg-over" id="mg-over"></div>
