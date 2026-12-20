@@ -1944,3 +1944,17 @@ button.jr-m { cursor: pointer; font: 700 12.5px 'Marhey', sans-serif; }
 .mg-verdict span { font-size: 14px; font-weight: 700; line-height: 1.5; }
 .mg-verdict.win { background: #d9f5c8; }
 .mg-verdict.lose { background: #ffd9d2; }
+/* شرح اللعبة */
+.btn.mg-help { background: #cfe6ff; }
+.hp-over { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 14px; background: rgba(58,42,32,.45); overflow-y: auto; }
+.hp-card { width: min(560px, 100%); margin: auto 0; background: #fffaf1; border: 3px solid var(--ink); border-radius: 20px; box-shadow: var(--shadow); padding: 16px 16px 14px; display: grid; gap: 10px; }
+.hp-card h2 { text-align: center; margin: 0; }
+.hp-card section { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 8px 12px; }
+.hp-card h3 { margin: 0 0 6px; font-size: 16px; }
+.hp-card p { margin: 0; line-height: 1.7; }
+.hp-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; line-height: 1.6; }
+.hp-traps { list-style: none; padding: 0 !important; }
+.hp-traps li { display: grid; gap: 2px; border-bottom: 1.5px dashed #d9c9b3; padding-bottom: 5px; }
+.hp-traps li:last-child { border-bottom: 0; padding-bottom: 0; }
+.hp-traps span { color: #2f6b2a; font-weight: 700; font-size: 14px; }
+.hp-win { background: #e3f6d6 !important; }

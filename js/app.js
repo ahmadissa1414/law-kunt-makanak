@@ -64,6 +64,7 @@ import { analyse } from './analysis.js';
 import { writePast, pastLimits } from './past.js';
 import { gx, ar, SAR, pick, esc, gname } from './text.js';
 import { verdictHTML } from './verdict.js';
+import { HELP } from './help.js';
 import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { GEN_TAG, genOf } from './life/roasts.js';
 import { albumScreen } from './album.js';
@@ -186,16 +187,64 @@ function school(screen, fn) {
   app.innerHTML = '<div class="mg-root"></div>';
   const age = CH[chap()]?.age ?? pr.look?.age;
   const lk = pr.look ? { ...pr.look, gender: g, age, beard: g === 'm' && age >= 20 ? (pr.look.beard || 1) : g === 'm' && age < 18 ? 0 : pr.look.beard } : pr.look;
-  LEFT_LINE = {};
+  LEFT_LINE = {}; S.hpG = g;
   const root = app.firstChild;
-  const mo = new MutationObserver(() => addNext(root, screen));
-  mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
-  fn(root, { gender: g, name: pr.name, look: lk, onExit: () => {
+  const mo = new MutationObserver(() => { addNext(root, screen); addHelp(root, screen, g); });
+  const onExit = () => {
     mo.disconnect(); trackGames(before);
     const nx = S.goNext; S.goNext = null;
     if (nx && actions[nx]) { actions[nx](); window.scrollTo(0, 0); } else go('home');
-  } });
+  };
+  const run = () => { mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); fn(root, { gender: g, name: pr.name, look: lk, onExit }); };
+  // ألعاب تبدأ على طول بدون شاشة بداية: نسوي لها شاشة فيها «ابدأ» و«شرح اللعبة»
+  if (NO_INTRO[screen]) {
+    root.innerHTML = `<div class="mg"><div class="mg-over show"><div class="mg-card">
+      <h2>${NO_INTRO[screen]}</h2><p>${gx(HELP[screen].goal, g)}</p>
+      <div class="mg-actions"><button class="btn big green" data-pre="go">▶️ ${gx('[ابدأ|ابدئي] اللعبة', g)}</button><button class="btn big blue mg-help" data-hp="open">📘 شرح اللعبة</button><button class="btn pill" data-pre="exit">رجوع</button></div>
+    </div></div></div>`;
+    root.addEventListener('click', function pre(e) {
+      const b = e.target.closest('[data-pre]'); if (!b) return;
+      root.removeEventListener('click', pre);
+      if (b.dataset.pre === 'exit') return go('home');
+      root.innerHTML = ''; run();
+    });
+    return;
+  }
+  run();
 }
+const NO_INTRO = { bath: '🛁 موعد الحمام' };
+
+// ---------- «📘 شرح اللعبة»: زر جنب زر البداية في شاشة بداية كل لعبة ----------
+function addHelp(root, cur, g) {
+  if (!HELP[cur]) return;
+  const card = root.querySelector('.mg-over.show .mg-card');
+  if (!card || card.querySelector('[data-hp]') || card.querySelector('[data-mg=again]')) return;
+  const btn = `<button class="btn big blue mg-help" data-hp="open">📘 شرح اللعبة</button>`;
+  const back = [...card.querySelectorAll('.mg-actions [data-mg=exit]')].find((b) => b.textContent.trim() === 'رجوع');
+  // مشوار البقالة: شاشة القائمة ما فيها «رجوع»، فنحط الزر بعد «حفظتها»
+  if (!back) { const go = cur === 'groc' && card.querySelector('.mg-actions [data-mg=go]'); if (go) go.insertAdjacentHTML('afterend', btn); return; }
+  back.insertAdjacentHTML('beforebegin', btn);
+}
+function helpHTML(cur, g) {
+  const H = HELP[cur]; const t = (x) => gx(x, g);
+  return `<div class="hp-over"><div class="hp-card">
+    <h2>📘 شرح اللعبة</h2>
+    <section><h3>🎯 وش المطلوب؟</h3><p>${t(H.goal)}</p></section>
+    <section><h3>🎮 كيف [تلعب|تلعبين]؟</h3><ul>${H.how.map((x) => `<li>${t(x)}</li>`).join('')}</ul></section>
+    <section><h3>⚠️ العقبات وكيف [تتجاوزها|تتجاوزينها]</h3><ul class="hp-traps">${H.traps.map(([a, b]) => `<li><b>${t(a)}</b><span>✅ ${t(b)}</span></li>`).join('')}</ul></section>
+    <section class="hp-win"><h3>🏆 كيف [تفوز|تفوزين]؟</h3><p>${t(H.win)}</p></section>
+    <button class="btn big green" data-hp="close">👍 فهمت</button>
+  </div></div>`.replace(/<h3>([^<]*)<\/h3>/g, (m, x) => `<h3>${t(x)}</h3>`);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hp]');
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const root = b.closest('.mg-root') || document.querySelector('.mg-root');
+  if (b.dataset.hp === 'close') { root?.querySelector('.hp-over')?.remove(); return; }
+  if (!root || root.querySelector('.hp-over')) return;
+  root.insertAdjacentHTML('beforeend', helpHTML(S.screen, S.hpG || who()[0] || 'm'));
+}, true);
 
 // ---------- «التالي»: بعد نتيجة اللعبة، زر ينقلك دايركت للعبة اللي بعدها في الفصل ----------
 function chapOf(act) { return ORDER.find((c) => chapBtns(c).includes(`data-act="${act}"`)) || chap(); }
