@@ -91,5 +91,5 @@ export function verdictHTML(act, lost, g, text = '') {
   const hit = W.find((x) => Array.isArray(x) && x[0] instanceof RegExp && x[0].test(text));
   const plain = W.filter((x) => typeof x === 'string').concat(...W.filter((x) => Array.isArray(x) && !(x[0] instanceof RegExp)));
   const pool = hit ? hit[1] : plain.length ? plain : GEN;
-  return `<div class="mg-verdict lose"><b>${head}</b><span>🤦 السبب: ${gx(pick(pool), g)}</span></div>`;
+  return `<div class="mg-verdict lose"><b>${head}</b><span>🤦 ${gx(pick(pool), g)}</span></div>`;
 }
