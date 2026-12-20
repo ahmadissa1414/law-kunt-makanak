@@ -67,7 +67,7 @@ import { createLifeUI, loadLife, album, gems } from './life/ui.js';
 import { GEN_TAG, genOf } from './life/roasts.js';
 import { albumScreen } from './album.js';
 import { tasksScreen } from './tasksui.js';
-import { today, swapTask, track, setTaskCtx } from './tasks.js';
+import { today, swapTask, track, setTaskCtx, GAMES } from './tasks.js';
 import { applyScenario } from './life/scenarios.js';
 import { archive } from './life/ui.js';
 import { DREAMS } from './life/dreams.js';
@@ -1001,6 +1001,22 @@ app.addEventListener('click', (e) => {
   if (!el || el.disabled) return;
   actions[el.dataset.act]?.(el);
 });
+
+// مرة وحدة: اللي لعبوا قبل نظام «لازم تفوز» ما يتأثرون. كل لعبة لعبوها قبل تنحسب فوز
+(function migrateWins() {
+  const MIG = 'lkm.winsmig.v1';
+  if (localStorage.getItem(MIG)) return;
+  localStorage.setItem(MIG, '1');
+  if (!saved?.profile) return;
+  const sv = snapCh();
+  for (const [c, key, name, , boss] of GAMES) {
+    if (boss) continue;
+    const plays = key === '_bath' ? sv.child.plays : sv[c]?.[key]?.plays;
+    if (!(plays > 0)) continue;
+    const m = [...chapBtns(c).matchAll(/data-act="([a-z]+)"><span>([^<]*)<\/span>/g)].find(([, , t]) => t.includes(name));
+    if (m) markWin(c, m[1]);
+  }
+})();
 
 initSfx();
 render();
