@@ -228,7 +228,7 @@ function addHelp(root, cur, g) {
 function helpHTML(cur, g) {
   const H = HELP[cur]; const t = (x) => gx(x, g);
   // ⏱️ علامة جنب السطر اللي فيه وقت، تضغطها وتطلع التفاصيل
-  const tm = (at) => (H.time && H.time.at === at ? ` <button class="hp-tm" data-hp="time">⏱️ ${t(H.time.rows[0][1])}</button>` : '');
+  const tm = (at) => (H.time && H.time.at === at ? ` <button class="hp-tm" data-hp="time">${H.time.chip === 'بدون وقت' ? '⏳' : '⏱️'} ${t(H.time.chip || H.time.rows[0][1])}</button>` : '');
   const tbox = (at) => (H.time && H.time.at === at ? `<div class="hp-tbox" hidden><b>${t(H.time.title)}</b><table>${H.time.rows.map(([a, b]) => `<tr><td>${t(a)}</td><td>${t(b)}</td></tr>`).join('')}</table>${H.time.note ? `<small>${t(H.time.note)}</small>` : ''}</div>` : '');
   return `<div class="hp-over"><div class="hp-card">
     <h2>📘 شرح اللعبة</h2>
